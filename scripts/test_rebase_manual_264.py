@@ -73,6 +73,18 @@ class DataLayer {
         self.assertIn("web263FlushPreloadQueue", result)
         self.assertIn("soundBuffers.preload", result)
 
+    def test_chunk_status_recipe_anchors_full_chunk_promotion(self):
+        source = """class ChunkStatusTasks {
+   void full() {
+            holder.replaceProtoChunk(new ImposterProtoChunk(levelChunk));
+   }
+}
+"""
+        result = tool._chunk_status_tasks(source)
+        self.assertIn("web263SectionHash(levelChunk)", result)
+        with self.assertRaises(ValueError):
+            tool._chunk_status_tasks(source + source)
+
 
 if __name__ == "__main__":
     unittest.main()
