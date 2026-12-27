@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Report 26.4 patch families that replay to exact manifest output hashes.
+"""Report and optionally materialize 26.4 patch families that replay exactly.
 
-This tool is deliberately read-only. It never edits patches/manifest.json or
-copies generated Java into a build tree. Give it a Vineflower raw-source
-directory and it emits a JSON report describing exact candidates, mismatches,
-and missing families.
+The default report mode never edits patches/manifest.json or generated sources.
+With ``--emit-dir``, exact candidates are written below an isolated build
+directory. Mismatched and missing families are never emitted.
 """
 import argparse
 import json
 import os
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +37,7 @@ def analyze(manifest_path, raw_dir, patch_dir):
     report = {
         "minecraft": manifest.get("minecraft", {}).get("version"),
         "raw_dir": str(raw_dir),
+        "patch_dir": str(patch_dir),
         "counts": {"families": len(classes), "exact": 0, "raw_missing": 0,
                     "raw_mismatch": 0, "output_mismatch": 0, "invalid": 0},
         "exact": [],
@@ -87,12 +88,46 @@ def analyze(manifest_path, raw_dir, patch_dir):
     return report
 
 
+def _mapped_output_path(path, suffix):
+    """Map a legacy 26.3 output root to the isolated target suffix."""
+    normalized = str(path).replace("\\", "/")
+    mapped = re.sub(r"\b(port|game)263(?=/)",
+                    lambda match: match.group(1) + suffix, normalized)
+    mapped = mapped.replace("target_teavm_263/", "target_teavm_" + suffix + "/")
+    if mapped == normalized:
+        raise ValueError("output path is not a versioned 26.3 root: " + normalized)
+    return Path(*mapped.split("/"))
+
+
+def emit_exact_sources(report, output_dir, suffix="264"):
+    """Write only output-hash-exact candidates into an isolated build tree."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    emitted = []
+    for item in report.get("exact", ()):
+        source = Path(item["source"])
+        raw = source.read_text(encoding="utf-8")
+        for output in item.get("outputs", ()):
+            generated = apply_edits(raw, json.loads(
+                (Path(report["patch_dir"]) / output["edits"]).read_text(encoding="utf-8")))
+            if io_utils.text_sha256(generated) != output.get("expected"):
+                raise ValueError("exact candidate changed while emitting: " + item["class"])
+            relative = _mapped_output_path(output["path"], suffix)
+            destination = output_dir / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(generated, encoding="utf-8", newline="")
+            emitted.append(str(relative).replace("\\", "/"))
+    return emitted
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", default=str(ROOT / "patches" / "manifest.json"))
     parser.add_argument("--raw-dir", default=str(ROOT / "build" / "raw264"))
     parser.add_argument("--patch-dir", default=str(ROOT / "patches"))
     parser.add_argument("--output", help="write the JSON report to this path")
+    parser.add_argument("--emit-dir", help="optionally emit exact candidates below this build directory")
+    parser.add_argument("--emit-suffix", default="264", help="version suffix for --emit-dir (default: 264)")
     args = parser.parse_args(argv)
     report = analyze(args.manifest, args.raw_dir, args.patch_dir)
     encoded = json.dumps(report, indent=2, sort_keys=True) + "\n"
@@ -102,6 +137,9 @@ def main(argv=None):
         output.write_text(encoded, encoding="utf-8")
     else:
         print(encoded, end="")
+    if args.emit_dir:
+        emitted = emit_exact_sources(report, args.emit_dir, args.emit_suffix)
+        print("EMIT264: %d exact output files under %s" % (len(emitted), args.emit_dir), file=sys.stderr)
     counts = report["counts"]
     print("REBASE264: %d families, %d exact, %d missing, %d output mismatches, %d invalid" %
           (counts["families"], counts["exact"], counts["raw_missing"],

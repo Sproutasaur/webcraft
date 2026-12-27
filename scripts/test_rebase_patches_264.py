@@ -40,6 +40,35 @@ class RebaseReportTests(unittest.TestCase):
             self.assertFalse(report["exact"][0]["raw_match"])
             self.assertEqual(report["counts"]["raw_mismatch"], 1)
 
+            emitted_dir = root / "emitted"
+            emitted = rebase_patches_264.emit_exact_sources(report, emitted_dir)
+            self.assertEqual(emitted, ["target_teavm_264/src/main/java/p/A.java"])
+            self.assertEqual(
+                (emitted_dir / emitted[0]).read_text(encoding="utf-8"), generated)
+
+    def test_emit_revalidates_source_and_rejects_unmapped_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "A.java"
+            source.write_text("class A {}\n", encoding="utf-8")
+            edits = root / "a.json"
+            edits.write_text("[]", encoding="utf-8")
+            generated = source.read_text(encoding="utf-8")
+            report = {
+                "patch_dir": str(root),
+                "exact": [{"class": "A", "source": str(source), "outputs": [{
+                    "path": "bad/A.java", "edits": "a.json",
+                    "expected": io_utils.text_sha256(generated),
+                }]}],
+            }
+            with self.assertRaises(ValueError):
+                rebase_patches_264.emit_exact_sources(report, root / "out")
+
+            source.write_text("class A { int changed; }\n", encoding="utf-8")
+            report["exact"][0]["outputs"][0]["path"] = "port263/java/A.java"
+            with self.assertRaises(ValueError):
+                rebase_patches_264.emit_exact_sources(report, root / "out")
+
     def test_missing_and_mismatched_families_are_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
