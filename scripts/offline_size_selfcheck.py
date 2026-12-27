@@ -1033,13 +1033,13 @@ const arg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
                     png_limg = limg_bytes[off : off + png_limg_len]
                     off += png_limg_len
                     uhex_sec = limg_bytes[off : off + uhex_len]
-                    pano_tag = pano_limg[:6].decode("ascii", "replace") if pano_len >= 6 else "none"
                     native_magics = (
                         getattr(mxz, "DEFLATE_CONTAINER_MAGIC", b"MCDC001\x00"),
                         getattr(mxz, "GZIP_CONTAINER_MAGIC", b"MCGC001\x00"),
                         getattr(mxz, "CONTAINER_MAGIC", b"MCXC001\x00"),
                         getattr(mxz, "RAW_CONTAINER_MAGIC", b"MCSC001\x00"),
                     )
+                    pano_tag = pano_limg[:6].decode("ascii", "replace") if pano_len >= 6 else "none"
                     if pano_len > 0 and pano_limg[:8] in native_magics:
                         try:
                             native_pano_entries = mxz.unpack_container(pano_limg)
