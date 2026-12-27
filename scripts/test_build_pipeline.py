@@ -1377,7 +1377,7 @@ class CommandLine(Workspace):
         maven_marker = self.write("build/teavm/maven/org/teavm/teavm-core/test/teavm-core-test.jar", b"jar")
         self.write("build/teavm/source/.git/config", b"gitdir")
         inputs = SimpleNamespace(manifest={"compiler": recipe}, maven=str(self.build / "teavm" / "maven"),
-                                 force=True, need=lambda _: "java")
+                                 build_root=self.build, force=True, need=lambda _: "java")
         with patch.object(build, "BUILD", self.build), patch.object(build, "PATCHES", patch_file.parent), \
                 patch.object(subprocess, "check_output", return_value="abc\n"), \
                 patch.object(build, "run") as run:

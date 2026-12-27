@@ -499,7 +499,7 @@ def step_compiler(inputs):
     env = dict(os.environ, JAVA_HOME=inputs.need("jdk17"))
     # Keep the local Maven repository across compiler rebuilds. It contains
     # downloaded Gradle dependencies and can be several hundred megabytes.
-    # Only the checked-out source and the generated stamp need to be replaced.
+    # Keep the pinned TeaVM checkout too, resetting it before each patch.
     teavm_root = os.path.join(build_root, "teavm")
     source = os.path.join(teavm_root, "source")
     git = ["git", "-C", source, "-c", "core.autocrlf=false", "-c", "core.longpaths=true"]
