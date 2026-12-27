@@ -314,9 +314,13 @@ class Inputs:
             self.port_version = json.load(f)
         mc = self.manifest["minecraft"]
         try:
+            manifest_topology = BuildTopology(mc["version"])
             self.topology = BuildTopology(mc["version"], args.topology)
         except (KeyError, ValueError) as error:
             fail("invalid Minecraft topology: %s" % error)
+        if self.topology.suffix != manifest_topology.suffix:
+            fail("--topology %s does not match the manifest target %s" %
+                 (args.topology, manifest_topology.minecraft_line))
         self.minecraft_dir = os.path.abspath(args.minecraft_dir or default_minecraft_dir())
         self.jar = os.path.abspath(args.jar or os.path.join(
             self.minecraft_dir, "versions", mc["version"], mc["version"] + ".jar"))
