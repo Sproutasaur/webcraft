@@ -562,6 +562,8 @@ def verify_bundle(
                 ew_raw = wsc05.unpack_wsc05(ew_flat, ppmd_decode=ppmd_dec_cb)
                 if ew_raw[:4] != b"\0asm":
                     raise ValueError("WSC05 engine Wasm has invalid magic")
+                if engine_meta.get("wasmSha256") != hashlib.sha256(ew_raw).hexdigest():
+                    raise ValueError("WSC05 engine Wasm SHA-256 metadata mismatch")
                 if engine_meta.get("wasmRawSize") != len(ew_raw):
                     raise ValueError("WSC05 engine raw size metadata mismatch")
                 if engine_meta.get("wasmWsc05Size") != len(ew_flat):
@@ -576,6 +578,8 @@ def verify_bundle(
                 ew_raw = gzip.decompress(ew_packed)
                 if ew_raw[:4] != b"\0asm":
                     raise ValueError("gzip engine Wasm has invalid magic")
+                if engine_meta.get("wasmSha256") and engine_meta["wasmSha256"] != hashlib.sha256(ew_raw).hexdigest():
+                    raise ValueError("gzip engine Wasm SHA-256 metadata mismatch")
                 print(f"  [PASS] p-engine-wasm decode({ew_enc}) + gzip: {len(ew_packed):,} -> {len(ew_raw):,} B")
             else:
                 raise ValueError(f"unsupported p-engine wasmFormat {ew_format!r}")

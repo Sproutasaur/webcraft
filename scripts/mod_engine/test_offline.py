@@ -171,6 +171,7 @@ class EnginePayload(unittest.TestCase):
             updated, packed = bundle._pack_mod_engine_wsc05(meta, payloads)
         info = json.loads(updated)
         self.assertEqual(info["wasmFormat"], "wsc05-xz")
+        self.assertEqual(info["wasmSha256"], hashlib.sha256(raw).hexdigest())
         self.assertEqual(info["wasmRawSize"], len(raw))
         self.assertEqual(info["wasmWsc05Size"], len(b"WSC05-FIXTURE"))
         self.assertEqual(info["wasmPackedSize"], len(b"MCXC-FIXTURE"))

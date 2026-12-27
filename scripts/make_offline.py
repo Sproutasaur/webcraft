@@ -6368,6 +6368,7 @@ def _pack_mod_engine_wsc05(meta_text, payloads):
     if not isinstance(meta, dict):
         raise ValueError("mod engine metadata is not an object")
     meta["wasmFormat"] = "wsc05-xz"
+    meta["wasmSha256"] = hashlib.sha256(raw).hexdigest()
     meta["wasmRawSize"] = len(raw)
     meta["wasmWsc05Size"] = len(flat)
     meta["wasmPackedSize"] = len(packed)
