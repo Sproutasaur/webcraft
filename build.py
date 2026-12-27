@@ -399,8 +399,11 @@ def step_sources(inputs):
     inputs.check_jar()
     try:
         raw = decompile(inputs, os.path.join(inputs.build_root, "raw"))
-        source_cache.apply_patches(inputs.manifest, raw, ROOT, PATCHES, os.path.join(inputs.build_root, "sources.json"),
-                                   force=getattr(inputs, "force", False))
+        source_cache.apply_patches(
+            inputs.manifest, raw, ROOT, PATCHES,
+            os.path.join(inputs.build_root, "sources.json"),
+            force=getattr(inputs, "force", False),
+            managed_roots=inputs.topology.expected_output_roots())
     except ValueError as error:
         fail(str(error))
 

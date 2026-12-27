@@ -29,7 +29,7 @@ import minecraft_xz as mx
 import ogvp_v7
 import serve_minecraft_web as server
 import webgpu_stage_wgsl as wgsl
-from buildlib import artifacts, engine_cache, io_utils, tools
+from buildlib import artifacts, engine_cache, io_utils, sources as source_cache, tools
 
 
 class Workspace(unittest.TestCase):
@@ -47,6 +47,26 @@ class Workspace(unittest.TestCase):
 
 
 class Helpers(Workspace):
+    def test_retired_cleanup_uses_active_topology_roots(self):
+        patches = self.root / "patches"
+        patches.mkdir()
+        raw = {"p/A": "p/A\n"}
+        edits = [{"start": 0, "delete": 0, "insert": "+"}]
+        io_utils.write_stamp(patches / "a.json", edits)
+        output = {"path": "legacy/java/p/A.java", "edits": "a.json",
+                  "sha256": io_utils.text_sha256("+p/A\n")}
+        manifest = {"classes": {"p/A": {"raw": io_utils.text_sha256(raw["p/A"]),
+                                           "outputs": [output]}}}
+        io_utils.write_stamp(patches / "manifest.json", manifest)
+        stamp = self.root / "sources.json"
+        source_cache.apply_patches(manifest, raw, self.root, patches, stamp,
+                                   managed_roots={"legacy/java"})
+        legacy = self.root / output["path"]
+        self.assertTrue(legacy.exists())
+        source_cache.apply_patches({"classes": {}}, raw, self.root, patches, stamp,
+                                   managed_roots={"legacy/java"})
+        self.assertFalse(legacy.exists())
+
     def test_inline_js_minifier_discards_stale_cache_without_strict(self):
         source = '"use strict";\n(function () { return 1; }());\n'
         key = ("js", io_utils.text_sha256(source))
