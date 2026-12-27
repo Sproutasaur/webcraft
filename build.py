@@ -541,7 +541,7 @@ def step_link(inputs):
         wrapper, "--daemon" if getattr(inputs, "daemon", False) else "--no-daemon", "--console=plain",
         "-Dmaven.repo.local=" + inputs.maven,
         "-Porg.gradle.java.installations.paths=%s,%s" % (inputs.jdk17, inputs.need("jdk25")),
-        "-P%s.reconstructedJar=%s" % (inputs.topology.game_property, inputs.patched_jar),
+        "-P%s.reconstructedJar=%s" % (inputs.topology.game_project, inputs.patched_jar),
         "-P%s.linkMemoryMb=%d" % (inputs.topology.gradle_namespace, inputs.link_memory_mb),
     ]
     if getattr(inputs, "wasm_full", False):
