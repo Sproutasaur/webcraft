@@ -47,6 +47,32 @@ class DataLayer {
             self.assertEqual(len(files), 1)
             self.assertTrue((out / "port264/java/net/minecraft/util/Util.java").is_file())
 
+    def test_particle_and_sound_recipes_add_one_hook_each(self):
+        particle = """class ParticleEngine {
+   private final RandomSource random = RandomSource.create();
+   public Particle createParticle(
+      final ParticleOptions options, final double x, final double y, final double z, final double xa, final double ya, final double za
+   ) {
+      Particle particle = this.makeParticle(options, x, y, z, xa, ya, za);
+      return particle;
+   }
+}
+"""
+        result = tool._particle_engine(particle)
+        self.assertIn("webParticleAddHook", result)
+        self.assertIn("return null", result)
+        sound = """class SoundEngine {
+   private boolean loaded;
+   private final List<Sound> preloadQueue = new ArrayList<>();
+   public void requestPreload(final Sound sound) {
+      this.preloadQueue.add(sound);
+   }
+}
+"""
+        result = tool._sound_engine(sound)
+        self.assertIn("web263FlushPreloadQueue", result)
+        self.assertIn("soundBuffers.preload", result)
+
 
 if __name__ == "__main__":
     unittest.main()

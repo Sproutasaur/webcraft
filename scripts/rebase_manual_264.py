@@ -165,6 +165,42 @@ def _data_layer(source):
     return _once(source, set_anchor, set_replacement, "DataLayer set fast path")
 
 
+def _particle_engine(source):
+    field_anchor = "   private final RandomSource random = RandomSource.create();\n"
+    fields = field_anchor + """
+   public interface WebParticleAddHook {
+      boolean onParticleAdd(ParticleOptions options, double x, double y, double z, double vx, double vy, double vz);
+   }
+   public static @Nullable WebParticleAddHook webParticleAddHook;
+"""
+    source = _once(source, field_anchor, fields, "ParticleEngine hook")
+    create_anchor = """   ) {
+      Particle particle = this.makeParticle(options, x, y, z, xa, ya, za);
+"""
+    create_replacement = """   ) {
+      if (webParticleAddHook != null && webParticleAddHook.onParticleAdd(options, x, y, z, xa, ya, za)) {
+         return null;
+      }
+      Particle particle = this.makeParticle(options, x, y, z, xa, ya, za);
+"""
+    return _once(source, create_anchor, create_replacement, "ParticleEngine add hook")
+
+
+def _sound_engine(source):
+    anchor = """   public void requestPreload(final Sound sound) {
+      this.preloadQueue.add(sound);
+   }
+"""
+    replacement = anchor + """
+   public void web263FlushPreloadQueue() {
+      if (this.loaded && !this.preloadQueue.isEmpty()) {
+         this.soundBuffers.preload(this.preloadQueue).thenRun(this.preloadQueue::clear);
+      }
+   }
+"""
+    return _once(source, anchor, replacement, "SoundEngine preload hook")
+
+
 RECIPES = {
     "net/minecraft/client/gui/screens/LevelLoadingScreen": _level_loading_screen,
     "net/minecraft/util/profiling/ActiveProfiler": _active_profiler,
@@ -172,6 +208,8 @@ RECIPES = {
     "net/minecraft/client/gui/screens/DeathScreen": _death_screen,
     "net/minecraft/util/Util": _util,
     "net/minecraft/world/level/chunk/DataLayer": _data_layer,
+    "net/minecraft/client/particle/ParticleEngine": _particle_engine,
+    "net/minecraft/client/sounds/SoundEngine": _sound_engine,
 }
 
 
