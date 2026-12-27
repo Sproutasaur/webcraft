@@ -476,9 +476,10 @@ def step_jar(inputs):
 
 def step_compiler(inputs):
     recipe = inputs.manifest["compiler"]
+    build_root = getattr(inputs, "build_root", BUILD)
     version_jar = os.path.join(inputs.maven, "org", "teavm", "teavm-core", recipe["version"],
                                "teavm-core-%s.jar" % recipe["version"])
-    stamp = os.path.join(inputs.build_root, "teavm", "built.txt")
+    stamp = os.path.join(build_root, "teavm", "built.txt")
     patch = os.path.join(PATCHES, "compiler.patch")
     if sha(patch) != recipe["patch_sha256"]:
         fail("patches/compiler.patch was altered (check out the repository without line-ending conversion)")
@@ -499,7 +500,7 @@ def step_compiler(inputs):
     # Keep the local Maven repository across compiler rebuilds. It contains
     # downloaded Gradle dependencies and can be several hundred megabytes.
     # Only the checked-out source and the generated stamp need to be replaced.
-    teavm_root = os.path.join(inputs.build_root, "teavm")
+    teavm_root = os.path.join(build_root, "teavm")
     source = os.path.join(teavm_root, "source")
     git = ["git", "-C", source, "-c", "core.autocrlf=false", "-c", "core.longpaths=true"]
     # Keep the shallow checkout between compiler rebuilds. A patch change still
