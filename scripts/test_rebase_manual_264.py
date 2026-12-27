@@ -1,7 +1,9 @@
 import tempfile
 from pathlib import Path
 import unittest
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rebase_manual_264 as tool
 
 
@@ -39,13 +41,13 @@ class DataLayer {
     def test_materialize_isolated_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            raw = root / "net/minecraft/util/Util.java"
+            raw = root / "net/minecraft/client/gui/screens/LevelLoadingScreen.java"
             raw.parent.mkdir(parents=True)
-            raw.write_text("""import java.net.URI;\nimport java.util.Set;\nimport java.util.function.Predicate;\nclass Util {\n   private static final Set<String> ALLOWED_UNTRUSTED_LINK_PROTOCOLS = Set.of(\"http\", \"https\");\n}\n""", encoding="utf-8")
+            raw.write_text("""class LevelLoadingScreen {\n   public void update(final LevelLoadTracker loadTracker, final LevelLoadingScreen.Reason reason) {\n      this.loadTracker = loadTracker;\n      this.reason = reason;\n   }\n}\n""", encoding="utf-8")
             out = root / "out"
-            files = tool.materialize(root, out, ["net/minecraft/util/Util"])
+            files = tool.materialize(root, out, ["net/minecraft/client/gui/screens/LevelLoadingScreen"])
             self.assertEqual(len(files), 1)
-            self.assertTrue((out / "port264/java/net/minecraft/util/Util.java").is_file())
+            self.assertTrue((out / "port264/java/net/minecraft/client/gui/screens/LevelLoadingScreen.java").is_file())
 
     def test_particle_and_sound_recipes_add_one_hook_each(self):
         particle = """class ParticleEngine {
@@ -72,19 +74,6 @@ class DataLayer {
         result = tool._sound_engine(sound)
         self.assertIn("web263FlushPreloadQueue", result)
         self.assertIn("soundBuffers.preload", result)
-
-    def test_chunk_status_recipe_anchors_full_chunk_promotion(self):
-        source = """class ChunkStatusTasks {
-   void full() {
-            holder.replaceProtoChunk(new ImposterProtoChunk(levelChunk));
-   }
-}
-"""
-        result = tool._chunk_status_tasks(source)
-        self.assertIn("web263SectionHash(levelChunk)", result)
-        with self.assertRaises(ValueError):
-            tool._chunk_status_tasks(source + source)
-
 
 if __name__ == "__main__":
     unittest.main()

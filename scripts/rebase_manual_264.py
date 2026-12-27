@@ -63,21 +63,6 @@ def _screenshot(source):
     return _once(source, write_anchor, write_replacement, "Screenshot save hook")
 
 
-def _death_screen(source):
-    anchor = "      this.minecraft.disconnectWithSavingScreen();"
-    replacement = """      if (net.minecraft.client.Minecraft.workerWorldHost != null && net.minecraft.client.Minecraft.workerWorldHost.active()) {
-         net.minecraft.client.Minecraft.workerWorldHost.requestStop(new TitleScreen());
-      } else {
-         this.minecraft.disconnectWithSavingScreen();
-      }"""
-    return _once(source, anchor, replacement, "DeathScreen")
-
-
-def _util(source):
-    anchor = "   private static final Set<String> ALLOWED_UNTRUSTED_LINK_PROTOCOLS = Set.of(\"http\", \"https\");\n"
-    return _once(source, anchor, anchor + "   @Nullable\n   public static Predicate<URI> openUriHandler;\n", "Util open URI hook")
-
-
 def _data_layer(source):
     field_anchor = "   private int defaultValue;\n"
     additions = """   private int defaultValue;
@@ -201,33 +186,13 @@ def _sound_engine(source):
     return _once(source, anchor, replacement, "SoundEngine preload hook")
 
 
-def _chunk_status_tasks(source):
-    """Reapply the generation debug seam at the 26.4 full-chunk boundary.
-
-    The 26.3 patch records a chunk hash immediately after a proto chunk is
-    promoted to a level chunk.  26.4 retained this lifecycle boundary while
-    changing the surrounding generation stages, so an explicit anchor is
-    safer than carrying the old numeric edit offset forward.
-    """
-    anchor = "            holder.replaceProtoChunk(new ImposterProtoChunk(levelChunk));\n"
-    replacement = anchor + """            if (net.minecraft.server.network.PlayerChunkSender.chunkTransportDebug()) {
-               ChunkPos debugPos = levelChunk.getPos();
-               System.out.println(\"[DEBUG-chunk-hash] chunk=\" + debugPos.x() + \",\" + debugPos.z() + \" hash=\" + net.minecraft.server.network.PlayerChunkSender.web263SectionHash(levelChunk));
-            }
-"""
-    return _once(source, anchor, replacement, "ChunkStatusTasks full-chunk debug hook")
-
-
 RECIPES = {
     "net/minecraft/client/gui/screens/LevelLoadingScreen": _level_loading_screen,
     "net/minecraft/util/profiling/ActiveProfiler": _active_profiler,
     "net/minecraft/client/Screenshot": _screenshot,
-    "net/minecraft/client/gui/screens/DeathScreen": _death_screen,
-    "net/minecraft/util/Util": _util,
     "net/minecraft/world/level/chunk/DataLayer": _data_layer,
     "net/minecraft/client/particle/ParticleEngine": _particle_engine,
     "net/minecraft/client/sounds/SoundEngine": _sound_engine,
-    "net/minecraft/world/level/chunk/status/ChunkStatusTasks": _chunk_status_tasks,
 }
 
 
