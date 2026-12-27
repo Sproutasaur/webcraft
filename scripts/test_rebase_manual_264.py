@@ -75,5 +75,24 @@ class DataLayer {
         self.assertIn("web263FlushPreloadQueue", result)
         self.assertIn("soundBuffers.preload", result)
 
+    def test_safe4_recipes_use_unique_anchors(self):
+        skin = "   private static NativeImage processLegacySkin(NativeImage image, final String url) {\n"
+        self.assertIn("public static NativeImage processLegacySkin", tool._skin_texture_downloader(skin))
+
+        packet = """   public Map<Types, long[]> getHeightmaps() {
+      return this.heightmaps;
+   }
+"""
+        packet_result = tool._clientbound_level_chunk_packet_data(packet)
+        self.assertIn("firstDifference", packet_result)
+        self.assertIn("payloadLength", packet_result)
+
+        spatial = "      this.weightsBySource.mergeDouble(attributes, weight, Double::sum);"
+        self.assertIn("(a, b) -> a + b", tool._spatial_attribute_interpolator(spatial))
+
+        torch = "   protected RedstoneTorchBlock(final Properties properties) {\n"
+        torch_result = tool._redstone_torch_block(torch)
+        self.assertIn("web263ClearRecentToggles", torch_result)
+
 if __name__ == "__main__":
     unittest.main()

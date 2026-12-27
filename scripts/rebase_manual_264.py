@@ -63,6 +63,57 @@ def _screenshot(source):
     return _once(source, write_anchor, write_replacement, "Screenshot save hook")
 
 
+def _skin_texture_downloader(source):
+    anchor = "   private static NativeImage processLegacySkin(NativeImage image, final String url) {"
+    return _once(
+        source,
+        anchor,
+        "   public static NativeImage processLegacySkin(NativeImage image, final String url) {",
+        "SkinTextureDownloader processLegacySkin visibility",
+    )
+
+
+def _clientbound_level_chunk_packet_data(source):
+    anchor = """   public Map<Types, long[]> getHeightmaps() {
+      return this.heightmaps;
+   }
+"""
+    replacement = anchor + """
+   public int firstDifference(final ClientboundLevelChunkPacketData other) {
+      int n = Math.min(this.buffer.length, other.buffer.length);
+      for (int i = 0; i < n; i++) {
+         if (this.buffer[i] != other.buffer[i]) {
+            return i;
+         }
+      }
+      return this.buffer.length == other.buffer.length ? -1 : n;
+   }
+
+   public int payloadLength() {
+      return this.buffer.length;
+   }
+"""
+    return _once(source, anchor, replacement, "ClientboundLevelChunkPacketData debug helpers")
+
+
+def _spatial_attribute_interpolator(source):
+    anchor = "      this.weightsBySource.mergeDouble(attributes, weight, Double::sum);"
+    replacement = "      this.weightsBySource.mergeDouble(attributes, weight, (a, b) -> a + b);"
+    return _once(source, anchor, replacement, "SpatialAttributeInterpolator merge lambda")
+
+
+def _redstone_torch_block(source):
+    anchor = """   protected RedstoneTorchBlock(final Properties properties) {
+"""
+    replacement = """   public static void web263ClearRecentToggles() {
+      RECENT_TOGGLES.clear();
+   }
+
+   protected RedstoneTorchBlock(final Properties properties) {
+"""
+    return _once(source, anchor, replacement, "RedstoneTorchBlock toggle reset hook")
+
+
 def _data_layer(source):
     field_anchor = "   private int defaultValue;\n"
     additions = """   private int defaultValue;
@@ -190,6 +241,10 @@ RECIPES = {
     "net/minecraft/client/gui/screens/LevelLoadingScreen": _level_loading_screen,
     "net/minecraft/util/profiling/ActiveProfiler": _active_profiler,
     "net/minecraft/client/Screenshot": _screenshot,
+    "net/minecraft/client/renderer/texture/SkinTextureDownloader": _skin_texture_downloader,
+    "net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData": _clientbound_level_chunk_packet_data,
+    "net/minecraft/world/attribute/SpatialAttributeInterpolator": _spatial_attribute_interpolator,
+    "net/minecraft/world/level/block/RedstoneTorchBlock": _redstone_torch_block,
     "net/minecraft/world/level/chunk/DataLayer": _data_layer,
     "net/minecraft/client/particle/ParticleEngine": _particle_engine,
     "net/minecraft/client/sounds/SoundEngine": _sound_engine,
