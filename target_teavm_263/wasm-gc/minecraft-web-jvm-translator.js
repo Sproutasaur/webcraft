@@ -9,6 +9,17 @@
  */
 (function(globalScope){
 "use strict";
+const TARGET_VERSION_CONFIG=(function(scope){
+let configured=null;
+try{configured=scope&&(scope.__minecraftWebTargetVersion||scope.__webcraftTargetMinecraftVersion);}catch(_eTarget){}
+if(configured&&typeof configured==="object")configured=configured.version;
+let value=String(configured||"26.3").trim();
+if(!/^\d{2,}\.\d+(?:\.\d+)?(?:-(?:rc|pre|snapshot)[-.]?\d+)?$/i.test(value))value="26.3";
+const parts=value.split("."),family=parts[0]+"."+parts[1];
+return{version:value,family:family};
+})(globalScope);
+const TARGET_MINECRAFT_VERSION=TARGET_VERSION_CONFIG.version;
+const TARGET_MINECRAFT_FAMILY=TARGET_VERSION_CONFIG.family;
 const INT_LITERAL_RE=/^-?[0-9]{1,10}$/;
 const _IA=Array.isArray,_OA=Object.assign,_OK=Object.keys,_FCC=String.fromCharCode,_I64=v=>BigInt.asIntN(64,v);
 const _JL="java/lang/",_JLR=_JL+"reflect/",_JLI=_JL+"invoke/",_JU="java/util/",_JUC=_JU+"concurrent/",_JUF=_JU+"function/",_JUS=_JU+"stream/",_JI="java/io/",_JN="java/nio/",_JNF=_JN+"file/",_JT="java/time/",_GC="com/google/common/",_GCC=_GC+"collect/",_GG="com/google/gson/",_FU="it/unimi/dsi/fastutil/",_CS="com/mojang/serialization/",_MC="net/minecraft/",_FA="net/fabricmc/",_OL="org/apache/logging/log4j/";
@@ -33153,7 +33164,7 @@ _reg(STRV,{interfaces:[FLA+"Version",_CMP],methods:{
 const vParseFn=function(s){
 const raw=s==null?null:_js(s);
 const v=parseVersion(raw,false);
-if(typeof raw==="string"&&(raw==="26.3"||raw.startsWith("26.3.")||raw.startsWith("26.3-")))v._isMcGameVersion=true;
+if(typeof raw==="string"&&(raw===TARGET_MINECRAFT_FAMILY||raw.startsWith(TARGET_MINECRAFT_FAMILY+".")||raw.startsWith(TARGET_MINECRAFT_FAMILY+"-")))v._isMcGameVersion=true;
 return v;};
 const svParseFn=function(s){return parseSemantic(s==null?null:_js(s));};
 _reg(FLA+"Version",{staticMethods:{"parse(Ljava/lang/String;)Lnet/fabricmc/loader/api/Version;":vParseFn},methods:{
@@ -33387,7 +33398,7 @@ const mcVersion=function(){
 try{const mc=_ii(_is(FLA+"FabricLoader","getInstance","()Lnet/fabricmc/loader/api/FabricLoader;",_EA),FLA+"FabricLoader","getModContainer","(Ljava/lang/String;)Ljava/util/Optional;",["minecraft"]);
 const c=_iv(mc,"orElse","(Ljava/lang/Object;)Ljava/lang/Object;",[null]);
 if(c&&c._meta&&c._meta._version)return String(c._meta._version);}catch(_e){}
-return"26.3";};
+return TARGET_MINECRAFT_VERSION;};
 const GPC=FL+"impl/game/minecraft/MinecraftGameProvider";
 const gameProvider={__cls:GPC};
 _reg(FL+"impl/game/GameProvider",{isInterface:true});
@@ -57974,7 +57985,7 @@ return(!b||b==="."||b==="..")?"mod.jar":b;}
 const outerJarBase=sanitizeJarBase(safeFilename);
 const loadJarLoaderKind=(modJson&&(modJson._loader||modJson.loader))?String(modJson._loader||modJson.loader).toLowerCase():"fabric";
 const loadJarDepMc=modJson&&modJson.depends&&modJson.depends.minecraft;
-const loadJarFits26=loadJarDepMc!==undefined&&loadJarDepMc!==null&&(engineVersionFits("26.3",loadJarDepMc)||engineVersionFits("26.2",loadJarDepMc)||engineVersionFits("26.1",loadJarDepMc));
+const loadJarFits26=loadJarDepMc!==undefined&&loadJarDepMc!==null&&(engineVersionFits(TARGET_MINECRAFT_VERSION,loadJarDepMc)||engineVersionFits(TARGET_MINECRAFT_FAMILY,loadJarDepMc)||engineVersionFits("26.3",loadJarDepMc)||engineVersionFits("26.2",loadJarDepMc)||engineVersionFits("26.1",loadJarDepMc));
 let loadJarLegacy=(loadJarDepMc!==undefined&&loadJarDepMc!==null&&!loadJarFits26)||((loadJarLoaderKind==="forge"||loadJarLoaderKind==="neoforge")&&!loadJarFits26);
 if(!loadJarLegacy){for(const[p]of outerDir.entries){if(p.endsWith("-refmap.json")||p.endsWith(".refmap.json")){loadJarLegacy=true;break;}}}
 const loadJarSrg=loadJarLoaderKind==="forge"||loadJarLoaderKind==="neoforge"||(loadJarLegacy&&outerDir.entries.has("META-INF/mods.toml"));
@@ -84437,8 +84448,9 @@ const ENGINE_LOADER="0.20.0";
 // Only actual platform components are provided without a jar. Select every other
 // mod by its metadata, including nested jars and declared aliases.
 const ENGINE_PROVIDED={minecraft:1,java:1,fabricloader:1,"fabric-loader":1,mixinextras:1,"com_github_llamalad7_mixinextras":1,forge:1,neoforge:1,fml:1,javafml:1,lowcodefml:1};
-const ENGINE_GAME_VERSION="26.3";
-const ENGINE_COMPAT_VERSIONS=["26.3","26.2","26.1.2","26.1.1","26.1","1.21.11","1.21.10","1.21.9","1.21.8","1.21.7","1.21.6","1.21.5","1.21.4","1.21.3","1.21.2","1.21.1","1.21","1.20.6","1.20.5","1.20.4","1.20.3","1.20.2","1.20.1","1.20"];
+const ENGINE_GAME_VERSION=TARGET_MINECRAFT_VERSION;
+const ENGINE_GAME_FAMILY=TARGET_MINECRAFT_FAMILY;
+const ENGINE_COMPAT_VERSIONS=[TARGET_MINECRAFT_VERSION,TARGET_MINECRAFT_FAMILY,"26.3","26.2","26.1.2","26.1.1","26.1","1.21.11","1.21.10","1.21.9","1.21.8","1.21.7","1.21.6","1.21.5","1.21.4","1.21.3","1.21.2","1.21.1","1.21","1.20.6","1.20.5","1.20.4","1.20.3","1.20.2","1.20.1","1.20"];
 // Mods that are physically impossible in Webcraft's browser WASM sandbox
 // (native desktop OpenGL/Vulkan/NVIDIA renderers, direct Sodium-only addons,
 // or native C/C++/JNI OS binaries). Mods with Webcraft blanket patches such as
@@ -85133,7 +85145,7 @@ const isForgeLike=modLoaderKind==="forge"||modLoaderKind==="neoforge";
 const depMc=m.json&&m.json.depends&&m.json.depends.minecraft;
 let is121Mod=false;
 if(!isFapi){
-const fits26=depMc!==undefined&&depMc!==null&&(engineVersionFits("26.3",depMc)||engineVersionFits("26.2",depMc)||engineVersionFits("26.1",depMc));
+const fits26=depMc!==undefined&&depMc!==null&&(engineVersionFits(TARGET_MINECRAFT_VERSION,depMc)||engineVersionFits(TARGET_MINECRAFT_FAMILY,depMc)||engineVersionFits("26.3",depMc)||engineVersionFits("26.2",depMc)||engineVersionFits("26.1",depMc));
 if(!fits26&&depMc!==undefined&&depMc!==null)is121Mod=true;
 else if(isForgeLike&&!fits26)is121Mod=true;
 else{for(const[p]of m.dir.entries){if(p.endsWith("-refmap.json")||p.endsWith(".refmap.json")){is121Mod=true;break;}}}}
@@ -89347,7 +89359,7 @@ if(_IA(desc))desc=desc[0];
 const loaderKind=String(desc&&(desc._loader||desc.loader)||"fabric").toLowerCase();
 if(loaderKind==="forge"||loaderKind==="neoforge")return true;
 const mc=desc&&desc.depends&&desc.depends.minecraft;
-if(mc!==undefined&&mc!==null&&!engineVersionFits("26.3",mc)&&!engineVersionFits("26.2",mc)&&!engineVersionFits("26.1",mc))return true;
+if(mc!==undefined&&mc!==null&&!engineVersionFits(TARGET_MINECRAFT_VERSION,mc)&&!engineVersionFits(TARGET_MINECRAFT_FAMILY,mc)&&!engineVersionFits("26.3",mc)&&!engineVersionFits("26.2",mc)&&!engineVersionFits("26.1",mc))return true;
 for(const[p]of dir.entries)if(p.endsWith("-refmap.json")||p.endsWith(".refmap.json"))return true;
 }catch(eI){if(typeof console!=="undefined"&&console.warn)console.warn("[mods] Intermediary scan skipped for "+(j&&j.filename)+": "+formatErrorShort(eI));}
 return false;});
@@ -89482,6 +89494,8 @@ engineHeldByFile.set(j.filename,r);
 if(p.id)engineHeldByFile.set(p.id,r);
 return r;});}
 const api={
+ targetMinecraftVersion:TARGET_MINECRAFT_VERSION,
+ targetMinecraftFamily:TARGET_MINECRAFT_FAMILY,
 /** The method a compiled function was made from, by its name in a stack; for diagnostics. */
 compiledMethodName(tag){const m=compiledFnMeta.get(tag);return m?m.clsName+"."+m.methodName:null;},
 unzipJar,
