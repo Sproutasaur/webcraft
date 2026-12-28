@@ -1566,10 +1566,14 @@ return m;});}
 if(out.indexOf("blaze3d")>=0){
 out=out.replace(REMAP_262_TO_263_RE,function(_m,sep,p,t,b,v,s){
 const base="com"+sep+"mojang"+sep+"renderpearl"+sep+"api"+sep;
-if(p)return base+"pipeline"+sep+p;
+if(p){
+if(TARGET_MINECRAFT_FAMILY!=="26.3"&&/^(?:RenderPipeline|ShaderSource)(?:\$|$)/.test(p))return _m;
+return base+"pipeline"+sep+p;}
 if(t)return(t==="TextureFormat"||t==="GpuFormat")?base+"GpuFormat":base+"textures"+sep+t;
 if(b)return base+"buffers"+sep+b;
-if(v)return base+"vertex"+sep+v;
+if(v){
+if(TARGET_MINECRAFT_FAMILY!=="26.3")return _m;
+return base+"vertex"+sep+v;}
 if(s)return s==="GpuDevice"?base+"device"+sep+"GpuDevice":base+"commands"+sep+s;
 return _m;});}
 return out;}
@@ -3888,6 +3892,56 @@ const hasExTable=exTable.length>0;
 const mDesc=parseMethodDescriptor(method.descriptor);
 const totalArgs=mDesc.params.length+(isStatic?0:1);
 const useDirectArgs=totalArgs<=18;
+if(!isStatic&&((cls.name==="com/mojang/brigadier/builder/ArgumentBuilder"&&method.name.endsWith("$fabric-command-api-v2$validateRequirement"))
+||(cls.name==="com/mojang/brigadier/builder/RequiredArgumentBuilder"&&method.name.endsWith("$fabric-command-api-v2$validateSuggestion")))){
+// ArgumentBuilder.<init> runs in native Wasm (noweave com/mojang/brigadier/), so the
+// mixin field initializer `p -> {}` does not execute unless explicitly set by CommandsMixin.
+const fieldRef=len>=4&&b[0]===0x2A&&b[1]===0xB4?cp[(b[2]<<8)|b[3]]:null;
+const fName=fieldRef?fieldRef.name:(cls.name.endsWith("RequiredArgumentBuilder")?"suggestionValidator":"requirementValidator");
+const fDesc=(fieldRef&&fieldRef.descriptor)||"Ljava/util/function/Consumer;";
+const directGuard=function(runtimeArg,self,arg0){
+const r=runtimeArg||rt;
+const v=r.getField(self,cls.name,fName,fDesc);
+if(v!=null)r.invokeInterface(v,"java/util/function/Consumer","accept","(Ljava/lang/Object;)V",[arg0]);
+return undefined;};
+const guardFn=makeCompiledDirectWrapper(rt,directGuard,totalArgs,cls.name,method);
+guardFn.__isCompiled=true;
+guardFn.__clsObj=cls;
+guardFn.__methodDef=method;
+guardFn.__clsName=cls.name;
+guardFn.__methodName=method.name;
+guardFn.__descriptor=method.descriptor;
+rt.compiledMethodCount++;
+return guardFn;}
+if(isStatic&&cls.name==="net/minecraft/commands/CommandBox"
+&&(method.name==="convertNodePermissionCheck"||method.name==="canNodeRun")){
+// TeaVM allocates a fresh lambda instance per ArgumentBuilder.<init>, so vanilla's
+// reference-equality check `original == DEFAULT_ARGUMENT_PREDICATE` fails when
+// fabric-permission-api-v1's CommandBoxMixin weaves vanilla CommandBox bytecode in JS.
+const isConvert=method.name==="convertNodePermissionCheck";
+const directGuard=isConvert?function(runtimeArg,original){
+const r=runtimeArg||rt;
+if(original!=null&&(r.isInstanceOf(original,"net/minecraft/server/permissions/PermissionProviderCheck")
+||r.isInstanceOf(original,"net/fabricmc/fabric/impl/permission/FabricPermissionCommandCheck"))){
+return original;}
+return r.getStatic("net/minecraft/server/permissions/PermissionProviderCheck","ALWAYS_PASS","Lnet/minecraft/server/permissions/PermissionProviderCheck;");
+}:function(runtimeArg,node,ctx){
+const r=runtimeArg||rt;
+if(node==null||r.isInstanceOf(node,"com/mojang/brigadier/tree/RootCommandNode"))return 1;
+const req=r.invokeVirtual(node,"getRequirement","()Ljava/util/function/Predicate;",_EA);
+if(req!=null&&(r.isInstanceOf(req,"net/minecraft/server/permissions/PermissionProviderCheck")
+||r.isInstanceOf(req,"net/fabricmc/fabric/impl/permission/FabricPermissionCommandCheck"))){
+return r.invokeInterface(req,"java/util/function/Predicate","test","(Ljava/lang/Object;)Z",[ctx])?1:0;}
+return 1;};
+const guardFn=makeCompiledDirectWrapper(rt,directGuard,totalArgs,null,method);
+guardFn.__isCompiled=true;
+guardFn.__clsObj=cls;
+guardFn.__methodDef=method;
+guardFn.__clsName=cls.name;
+guardFn.__methodName=method.name;
+guardFn.__descriptor=method.descriptor;
+rt.compiledMethodCount++;
+return guardFn;}
 function s1(p){const v=b[p];return v>127?v-256:v;}
 function u2(p){return(b[p]<<8)|b[p+1];}
 function s2(p){const v=(b[p]<<8)|b[p+1];return v>32767?v-65536:v;}
@@ -79889,9 +79943,10 @@ const ggPose="()Lcom/mojang/blaze3d/vertex/PoseStack;";
 if(c.methodDefs["pose"+ggPose]===undefined){
 c.methodDefs["pose"+ggPose]={name:"pose",descriptor:ggPose,accessFlags:ACC_PUBLIC,code:null};
 here.set(c.name+".pose"+ggPose,compiledFn(function(r,self){return self._legacyPose||(self._legacyPose=r.newInstance("com/mojang/blaze3d/vertex/PoseStack",_EA));}));}
-const blitNew10="(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
-const blitNew12="(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIII)V";
-const guiTexPipe=function(r){return r.getStatic("net/minecraft/client/renderer/RenderPipelines","GUI_TEXTURED","Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;");};
+const rpCls=TARGET_MINECRAFT_FAMILY==="26.3"?"com/mojang/renderpearl/api/pipeline/RenderPipeline":"com/mojang/blaze3d/pipeline/RenderPipeline";
+const blitNew10="(L"+rpCls+";Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+const blitNew12="(L"+rpCls+";Lnet/minecraft/resources/Identifier;IIFFIIIIII)V";
+const guiTexPipe=function(r){return r.getStatic("net/minecraft/client/renderer/RenderPipelines","GUI_TEXTURED","L"+rpCls+";");};
 const blit7="(Lnet/minecraft/resources/Identifier;IIIIII)V";
 if(c.methodDefs["blit"+blit7]===undefined&&keysOf(ci).has("blit"+blitNew10)){
 c.methodDefs["blit"+blit7]={name:"blit",descriptor:blit7,accessFlags:ACC_PUBLIC,code:null};
@@ -79911,11 +79966,11 @@ here.set(c.name+".blit"+blit11,compiledFn(function(r,self,id,x,y,w,h,u,v,uw,vh,t
 if(c.methodDefs["renderOutline(IIIII)V"]===undefined&&keysOf(ci).has("outline(IIIII)V")){
 c.methodDefs["renderOutline(IIIII)V"]={name:"renderOutline",descriptor:"(IIIII)V",accessFlags:ACC_PUBLIC,code:null};
 here.set(c.name+".renderOutline(IIIII)V",compiledFn(function(r,self,x,y,w,h,col){return r.invokeVirtual(self,"outline","(IIIII)V",[x,y,w,h,col]);}));}
-const bs5="(Lnet/minecraft/resources/Identifier;IIII)V",bs5N="(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V";
+const bs5="(Lnet/minecraft/resources/Identifier;IIII)V",bs5N="(L"+rpCls+";Lnet/minecraft/resources/Identifier;IIII)V";
 if(c.methodDefs["blitSprite"+bs5]===undefined&&keysOf(ci).has("blitSprite"+bs5N)){
 c.methodDefs["blitSprite"+bs5]={name:"blitSprite",descriptor:bs5,accessFlags:ACC_PUBLIC,code:null};
 here.set(c.name+".blitSprite"+bs5,compiledFn(function(r,self,id,x,y,w,h){return r.invokeVirtual(self,"blitSprite",bs5N,[guiTexPipe(r),id,x,y,w,h]);}));}
-const bs9="(Lnet/minecraft/resources/Identifier;IIIIIIII)V",bs9N="(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V";
+const bs9="(Lnet/minecraft/resources/Identifier;IIIIIIII)V",bs9N="(L"+rpCls+";Lnet/minecraft/resources/Identifier;IIIIIIII)V";
 if(c.methodDefs["blitSprite"+bs9]===undefined&&keysOf(ci).has("blitSprite"+bs9N)){
 c.methodDefs["blitSprite"+bs9]={name:"blitSprite",descriptor:bs9,accessFlags:ACC_PUBLIC,code:null};
 here.set(c.name+".blitSprite"+bs9,compiledFn(function(r,self,id,tw,th,u,v,x,y,w,h){return r.invokeVirtual(self,"blitSprite",bs9N,[guiTexPipe(r),id,tw,th,u,v,x,y,w,h]);}));}}
@@ -81058,14 +81113,17 @@ const DORMANT_RULES=new Map([
 ["net/minecraft/client/multiplayer/ClientLevel.getBlockTint(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/ColorResolver;)I",{g:"block_tint",m:["fabric-rendering-v1"]}],
 ["net/minecraft/client/multiplayer/ClientLevel.onChunkLoaded(Lnet/minecraft/world/level/ChunkPos;)V",{g:"block_tint",m:["fabric-rendering-v1"]}],
 ["net/minecraft/client/multiplayer/ClientLevel.clearTintCaches()V",{g:"block_tint",m:["fabric-rendering-v1"]}],
-["net/minecraft/client/renderer/chunk/SectionCompiler.compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/LevelRenderer.submitBlockDestroyAnimation(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/LevelRenderState;)V",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/extract/LevelExtractor.extractPlayerState(Lnet/minecraft/client/Camera;Lnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/renderer/state/level/PlayerRenderState;)V",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/feature/MovingBlockFeatureRenderer.buildGroup(Lnet/minecraft/client/renderer/feature/FeatureFrameContext;Ljava/util/List;)V",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/item/CuboidItemModelWrapper.update(Lnet/minecraft/client/renderer/item/ItemStackRenderState;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/renderer/item/ItemModelResolver;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/entity/ItemOwner;I)V",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState.submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState.clear()V",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/resources/model/SimpleModelWrapper.bake(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/renderer/block/dispatch/ModelState;)Lnet/minecraft/client/renderer/block/dispatch/BlockStateModelPart;",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
+["net/minecraft/client/renderer/chunk/SectionCompiler.compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["com/mojang/blaze3d/vertex/SectionBufferBuilder.build()Lcom/mojang/blaze3d/vertex/MeshData;",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["com/mojang/blaze3d/vertex/SectionBufferBuilder.addQuad(Lnet/minecraft/client/resources/model/geometry/BakedQuad;FFFIIJ)V",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["com/mojang/blaze3d/vertex/SectionBufferBuilder.getOrRegisterBakedQuad(Lnet/minecraft/client/resources/model/geometry/BakedQuad;)I",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/LevelRenderer.submitBlockDestroyAnimation(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/LevelRenderState;)V",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/extract/LevelExtractor.extractPlayerState(Lnet/minecraft/client/Camera;Lnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/renderer/state/level/PlayerRenderState;)V",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/feature/MovingBlockFeatureRenderer.buildGroup(Lnet/minecraft/client/renderer/feature/FeatureFrameContext;Ljava/util/List;)V",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/item/CuboidItemModelWrapper.update(Lnet/minecraft/client/renderer/item/ItemStackRenderState;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/renderer/item/ItemModelResolver;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/entity/ItemOwner;I)V",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState.submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState.clear()V",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/resources/model/SimpleModelWrapper.bake(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/renderer/block/dispatch/ModelState;)Lnet/minecraft/client/renderer/block/dispatch/BlockStateModelPart;",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
 ["net/minecraft/client/player/LocalPlayer.aiStep()V",{g:"custom_fluids",m:["fabric-content-registries-v0"]}],
 ["net/minecraft/client/player/LocalPlayer.shouldStopSwimSprinting()Z",{g:"custom_fluids",m:["fabric-content-registries-v0"]}],
 ["net/minecraft/client/player/LocalPlayer.isSprintingPossible(Z)Z",{g:"custom_fluids",m:["fabric-content-registries-v0"]}],
@@ -81104,11 +81162,12 @@ const DORMANT_SITE_RULES=new Map([
 ["net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer",{g:"armor_renderer",m:["fabric-rendering-v1"]}],
 ["net/minecraft/client/renderer/block/ModelBlockRenderer",{g:"block_tint",m:["fabric-rendering-v1"]}],
 ["net/minecraft/client/multiplayer/ClientLevel",{g:"block_tint",m:["fabric-rendering-v1"]}],
-["net/minecraft/client/renderer/chunk/SectionCompiler",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/feature/MovingBlockFeatureRenderer",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/item/CuboidItemModelWrapper",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
-["net/minecraft/client/resources/model/SimpleModelWrapper",{g:"renderer_api",m:["fabric-renderer-api-v1"]}],
+["net/minecraft/client/renderer/chunk/SectionCompiler",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["com/mojang/blaze3d/vertex/SectionBufferBuilder",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/feature/MovingBlockFeatureRenderer",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/item/CuboidItemModelWrapper",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
+["net/minecraft/client/resources/model/SimpleModelWrapper",{g:"renderer_api",m:["fabric-renderer-api-v1","fabric-renderer-indigo"]}],
 ["net/minecraft/client/Minecraft",{g:"client_tick_events",m:["fabric-lifecycle-events-v1"]}],
 ["net/minecraft/server/MinecraftServer",{g:"server_tick_events",m:["fabric-lifecycle-events-v1"]}],
 ["net/minecraft/server/level/ServerLevel",{g:"server_tick_events",m:["fabric-lifecycle-events-v1"]}],
@@ -83406,6 +83465,13 @@ if(!_IA(arr))return arr;
 const out=[];
 for(let i=0;i<arr.length;i++){
 const mxName=arr[i];
+if((cfgName==="fabric-networking-api-v1.mixins.json"&&(mxName==="ClientboundCustomQueryPacketMixin"||mxName==="ServerboundCustomQueryAnswerPacketMixin"||mxName==="ServerLoginPacketListenerImplMixin"||mxName==="accessor.ServerLoginPacketListenerImplAccessor"))
+||(cfgName==="fabric-networking-api-v1.client.mixins.json"&&(mxName==="accessor.ClientHandshakePacketListenerImplAccessor"||mxName==="ClientHandshakePacketListenerImplMixin"))
+||(TARGET_MINECRAFT_FAMILY!=="26.3"&&cfgName==="fabric-creative-tab-api-v1.client.mixins.json"&&mxName==="CreativeModeInventoryScreenMixin")
+||(TARGET_MINECRAFT_FAMILY!=="26.3"&&cfgName==="fabric-renderer-indigo.mixins.json"&&mxName==="RenderPipelinesMixin")){
+changed=true;
+if(typeof console!=="undefined"&&console.info)console.info("[mods] Skipping browser-managed Fabric API mixin "+cfgName+":"+mxName);
+continue;}
 const rel=(pkg?(pkg.endsWith("/")?pkg:pkg+"/"):"")+String(mxName).replace(/\./g,"/")+".class";
 const mbRaw=rt.getResourceBytes(rel)||(modObj&&modObj.dir&&modObj.dir.entries.has(rel)?extractZipEntry(modObj.dir,modObj.dir.entries.get(rel),false):null);
 if(mbRaw){
@@ -84403,7 +84469,8 @@ wakeOn(HSB,"replaceRight("+ID+"Ljava/util/function/Function;)V","hud_elements");
 // 5. Always-on-top gizmo render phase (fabric-rendering-v1).
 wakeOn("net/fabricmc/fabric/api/client/rendering/v1/SubmitRenderPhases","lambda$static$13(Lnet/minecraft/client/renderer/SubmitNodeCollection;)Lnet/minecraft/client/renderer/feature/phase/FeatureRenderPhase;","level_render_events");
 // 6. Connected primitive topologies in GUI pipelines (fabric-rendering-v1).
-watch("com/mojang/renderpearl/api/pipeline/RenderPipeline$Builder","withPrimitiveTopology(Lcom/mojang/renderpearl/api/pipeline/PrimitiveTopology;)Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Builder;",function(r,args){
+const rpBuilderCls=TARGET_MINECRAFT_FAMILY==="26.3"?"com/mojang/renderpearl/api/pipeline/RenderPipeline$Builder":"com/mojang/blaze3d/pipeline/RenderPipeline$Builder";
+watch(rpBuilderCls,"withPrimitiveTopology(Lcom/mojang/renderpearl/api/pipeline/PrimitiveTopology;)L"+rpBuilderCls+";",function(r,args){
 const topo=args[1];
 if(topo!=null&&r.getField(topo,"com/mojang/renderpearl/api/pipeline/PrimitiveTopology","connectedPrimitives","Z")){wake("gui_connected_topo");return true;}
 return false;},false);

@@ -71,17 +71,20 @@ class BuildTopology:
         self.minecraft_line, self.suffix = self._line(self.minecraft_version)
         if override:
             self.minecraft_line, self.suffix = self._line(str(override))
-        self.port_project = "port" + self.suffix
-        self.game_project = "game" + self.suffix
-        self.target_project = "target_teavm_" + self.suffix
-        self.gradle_namespace = "web" + self.suffix
-        self.classes_name = "classes" + self.suffix
-        self.port_java = os.path.join(ROOT, self.port_project, "java")
-        self.target_java = os.path.join(ROOT, self.target_project, "src", "main", "java")
-        self.target_dir = os.path.join(ROOT, self.target_project)
+        self.set_module_suffix(self.suffix)
         # Keep the legacy cache location stable for the existing 26.3 build.
         self.build_root = BUILD if self.suffix == "263" and self.minecraft_line == "26.3" \
             else os.path.join(BUILD, self.minecraft_version)
+
+    def set_module_suffix(self, module_suffix):
+        self.port_project = "port" + module_suffix
+        self.game_project = "game" + module_suffix
+        self.target_project = "target_teavm_" + module_suffix
+        self.gradle_namespace = "web" + module_suffix
+        self.classes_name = "classes" + module_suffix
+        self.port_java = os.path.join(ROOT, self.port_project, "java")
+        self.target_java = os.path.join(ROOT, self.target_project, "src", "main", "java")
+        self.target_dir = os.path.join(ROOT, self.target_project)
 
     @staticmethod
     def _line(value):
@@ -337,6 +340,15 @@ class Inputs:
                 if "/" in path:
                     roots.add(path.rsplit("/java/", 1)[0] + "/java" if "/java/" in path else path.split("/src/", 1)[0] + "/src/main/java")
         self.manifest_output_roots = roots
+        # When a checkout keeps the shared port263/game263/target_teavm_263 Gradle
+        # modules for a newer Minecraft line, bind module paths to them while keeping
+        # build_root and site_dir isolated per Minecraft version.
+        if (self.topology.suffix != "263"
+                and not os.path.isdir(os.path.join(ROOT, "port" + self.topology.suffix))
+                and os.path.isdir(os.path.join(ROOT, "port263"))
+                and self.manifest_output_roots
+                and self.manifest_output_roots <= {"port263/java", "target_teavm_263/src/main/java"}):
+            self.topology.set_module_suffix("263")
 
     def check_jar(self):
         mc = self.manifest["minecraft"]
