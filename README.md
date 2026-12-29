@@ -2,7 +2,7 @@
 
 <img src="docs/media/banner.webp" alt="webcraft" width="100%" />
 
-**Minecraft: Java Edition 26.3, playable in a browser tab.**
+**Minecraft: Java Edition 26.2, playable in a browser tab.**
 
 [![GitHub stars](https://img.shields.io/github/stars/chiikabu/webcraft?style=for-the-badge&color=4c9a6e&labelColor=111827)](https://github.com/chiikabu/webcraft/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/chiikabu/webcraft?style=for-the-badge&color=7c6ce6&labelColor=111827)](https://github.com/chiikabu/webcraft/commits)
@@ -21,7 +21,7 @@
 
 ---
 
-webcraft compiles Minecraft: Java Edition 26.3 to WebAssembly (`WasmGC` + `SIMD`) with a WebGPU renderer and a WebGL 2 fallback. It runs in Chromium browsers and Safari.
+webcraft compiles Minecraft: Java Edition 26.2 to WebAssembly (`WasmGC` + `SIMD`) with a WebGPU renderer and a WebGL 2 fallback. It runs in Chromium browsers and Safari.
 
 ## Shaders
 
@@ -61,7 +61,7 @@ Supports offline and Microsoft accounts, custom `.png` skin uploads, and all 16 
 
 ## Build
 
-You need Minecraft 26.3 (started once from the official launcher), JDK 17 and JDK 25, Python 3.10+ with `pillow`, Git, Node.js, and 16 GB of RAM. `wasm-opt` and [Zig](https://ziglang.org) are optional (for smaller builds and single-file offline HTML bundles).
+You need Minecraft 26.2 (started once from the official launcher), JDK 17 and JDK 25, Python 3.10+ with `pillow`, Git, Node.js, and 16 GB of RAM. `wasm-opt` and [Zig](https://ziglang.org) are optional (for smaller builds and single-file offline HTML bundles).
 
 ```sh
 python build.py all --jdk17 /path/to/jdk-17 --jdk25 /path/to/jdk-25
@@ -88,7 +88,7 @@ For Java mods, [prepare the linked mod engine](scripts/mod_engine/README.md#buil
 
 ## Legal
 
-There is no Minecraft code and there are no Minecraft assets in this repository. It only holds the browser platform layer, build tooling, and patches; the build reads your own 26.3 install from the official launcher. Don't host your build for other people, since it contains Mojang's game. This project is not affiliated with Mojang or Microsoft.
+There is no Minecraft code and there are no Minecraft assets in this repository. It only holds the browser platform layer, build tooling, and patches; the build reads your own 26.2 install from the official launcher. Don't host your build for other people, since it contains Mojang's game. This project is not affiliated with Mojang or Microsoft.
 
 ## License
 
