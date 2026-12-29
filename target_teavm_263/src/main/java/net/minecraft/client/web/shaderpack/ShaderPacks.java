@@ -6,11 +6,11 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.pipeline.Web263SceneScale;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.webgpu.WebGpuBackend;
-import com.mojang.renderpearl.api.device.GpuDevice;
-import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import com.mojang.renderpearl.backend.opengl.GlApi;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
+import com.mojang.blaze3d.opengl.GlTexture;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -636,7 +636,7 @@ public final class ShaderPacks {
 		if (device == null) {
 			return false;
 		}
-		com.mojang.renderpearl.api.device.DeviceInfo info = device.getDeviceInfo();
+		com.mojang.blaze3d.systems.DeviceInfo info = device.getDeviceInfo();
 		return info.limits().maxDrawIndirectDrawCount() > 0
 			&& info.features().nonZeroFirstInstance()
 			&& !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();

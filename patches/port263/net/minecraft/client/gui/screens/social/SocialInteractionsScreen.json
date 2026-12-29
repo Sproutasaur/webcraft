@@ -1,1 +1,1 @@
-[{"start":656,"delete":44,"insert":""},{"start":12310,"delete":0,"insert":"\n"},{"start":12597,"delete":0,"insert":"\n"},{"start":13286,"delete":13,"insert":"hasSingleplayerServer"}]
+[{"start":329,"delete":0,"insert":[{"copy":656,"length":44}]},{"start":656,"delete":44,"insert":""},{"start":12310,"delete":0,"insert":"\n"},{"start":12597,"delete":0,"insert":"\n"},{"start":13286,"delete":13,"insert":"hasSingleplayerServer"}]

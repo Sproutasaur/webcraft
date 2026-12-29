@@ -2,7 +2,7 @@
 
 package net.minecraft.client.renderer;
 
-import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.blaze3d.IndexType;
 
 public final class Web263RenderFlags {
    public static final boolean FOG_CULLING = flag("web263.fogCulling");

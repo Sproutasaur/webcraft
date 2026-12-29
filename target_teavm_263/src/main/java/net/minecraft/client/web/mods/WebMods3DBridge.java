@@ -3,18 +3,18 @@ package net.minecraft.client.web.mods;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.commands.CommandEncoder;
-import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Optional;
@@ -794,8 +794,8 @@ final class WebMods3DBridge {
 						if (vCount <= 0) {
 							continue;
 						}
-						com.mojang.renderpearl.api.textures.GpuTextureView view = null;
-						com.mojang.renderpearl.api.textures.GpuSampler samp = null;
+						com.mojang.blaze3d.textures.GpuTextureView view = null;
+						com.mojang.blaze3d.textures.GpuSampler samp = null;
 						int h = texBatchHandles[i];
 						if (h > 0) {
 							WebModsDynamicTextures.Entry e = WebModsDynamicTextures.get(h);
@@ -803,8 +803,8 @@ final class WebMods3DBridge {
 								view = e.texture.getTextureView();
 								samp = RenderSystem.getSamplerCache().getClampToEdge(
 									e.linear
-										? com.mojang.renderpearl.api.textures.FilterMode.LINEAR
-										: com.mojang.renderpearl.api.textures.FilterMode.NEAREST);
+										? com.mojang.blaze3d.textures.FilterMode.LINEAR
+										: com.mojang.blaze3d.textures.FilterMode.NEAREST);
 							}
 						} else if (mc != null && mc.getTextureManager() != null && texBatchIds[i] != null) {
 							net.minecraft.resources.Identifier loc = net.minecraft.resources.Identifier.tryParse(texBatchIds[i]);
@@ -815,7 +815,7 @@ final class WebMods3DBridge {
 									samp = at.getSampler();
 									if (samp == null) {
 										samp = RenderSystem.getSamplerCache().getClampToEdge(
-											com.mojang.renderpearl.api.textures.FilterMode.NEAREST);
+											com.mojang.blaze3d.textures.FilterMode.NEAREST);
 									}
 								}
 							}

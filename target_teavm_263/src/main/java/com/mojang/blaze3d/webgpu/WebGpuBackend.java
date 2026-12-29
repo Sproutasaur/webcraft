@@ -2,11 +2,11 @@
 
 package com.mojang.blaze3d.webgpu;
 
-import com.mojang.renderpearl.api.device.BackendCreationException;
-import com.mojang.renderpearl.api.device.GpuBackend;
-import com.mojang.renderpearl.api.device.GpuDebugOptions;
-import com.mojang.renderpearl.api.device.GpuDevice;
-import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.blaze3d.systems.BackendCreationException;
+import com.mojang.blaze3d.systems.GpuBackend;
+import com.mojang.blaze3d.systems.GpuDebugOptions;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.renderpearl.frontend.FrontendGpuDevice;
 import com.mojang.renderpearl.frontend.shaders.GlslCompiler;
 import java.nio.ByteBuffer;

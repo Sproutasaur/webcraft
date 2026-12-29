@@ -1,10 +1,10 @@
 package net.minecraft.client.web.lod;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.commands.CommandEncoder;
-import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.GpuDevice;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -4082,7 +4082,7 @@ final class WebLodMesher {
 				return;
 			}
 
-			com.mojang.renderpearl.api.device.DeviceInfo devInfo = device.getDeviceInfo();
+			com.mojang.blaze3d.systems.DeviceInfo devInfo = device.getDeviceInfo();
 			boolean useArena = devInfo != null
 				&& devInfo.limits().maxDrawIndirectDrawCount() > 0
 				&& devInfo.features().nonZeroFirstInstance()

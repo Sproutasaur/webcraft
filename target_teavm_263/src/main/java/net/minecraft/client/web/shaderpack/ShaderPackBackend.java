@@ -2,7 +2,7 @@
 
 package net.minecraft.client.web.shaderpack;
 
-import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

@@ -2650,17 +2650,17 @@ public class ModsScreen extends Screen {
 	private static final int NATIVE_OP_LINE = 19;
 	private static final int NATIVE_OP_BLEND_MODE = 20;
 
-	private static com.mojang.renderpearl.api.pipeline.RenderPipeline guiFillAddPipeline;
-	private static com.mojang.renderpearl.api.pipeline.RenderPipeline guiFillMulPipeline;
-	private static com.mojang.renderpearl.api.pipeline.RenderPipeline guiFillOpaquePipeline;
-	private static com.mojang.renderpearl.api.pipeline.RenderPipeline guiTexAddPipeline;
-	private static com.mojang.renderpearl.api.pipeline.RenderPipeline guiTexMulPipeline;
+	private static com.mojang.blaze3d.pipeline.RenderPipeline guiFillAddPipeline;
+	private static com.mojang.blaze3d.pipeline.RenderPipeline guiFillMulPipeline;
+	private static com.mojang.blaze3d.pipeline.RenderPipeline guiFillOpaquePipeline;
+	private static com.mojang.blaze3d.pipeline.RenderPipeline guiTexAddPipeline;
+	private static com.mojang.blaze3d.pipeline.RenderPipeline guiTexMulPipeline;
 
-	private static com.mojang.renderpearl.api.pipeline.RenderPipeline resolveNativeFillPipeline(final int mode) {
+	private static com.mojang.blaze3d.pipeline.RenderPipeline resolveNativeFillPipeline(final int mode) {
 		return switch (mode) {
 			case 1 -> {
 				if (guiFillAddPipeline == null) {
-					guiFillAddPipeline = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
+					guiFillAddPipeline = com.mojang.blaze3d.pipeline.RenderPipeline.builder()
 						.withLocation("pipeline/webmods_gui_fill_add")
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.GLOBALS)
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION)
@@ -2670,14 +2670,14 @@ public class ModsScreen extends Screen {
 						.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(
 							com.mojang.renderpearl.api.pipeline.BlendFunction.ADDITIVE))
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR)
-						.withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
+						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
 				}
 				yield guiFillAddPipeline;
 			}
 			case 2 -> {
 				if (guiFillMulPipeline == null) {
-					guiFillMulPipeline = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
+					guiFillMulPipeline = com.mojang.blaze3d.pipeline.RenderPipeline.builder()
 						.withLocation("pipeline/webmods_gui_fill_mul")
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.GLOBALS)
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION)
@@ -2691,14 +2691,14 @@ public class ModsScreen extends Screen {
 								com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO,
 								com.mojang.renderpearl.api.pipeline.BlendFactor.ONE)))
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR)
-						.withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
+						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
 				}
 				yield guiFillMulPipeline;
 			}
 			case 3 -> {
 				if (guiFillOpaquePipeline == null) {
-					guiFillOpaquePipeline = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
+					guiFillOpaquePipeline = com.mojang.blaze3d.pipeline.RenderPipeline.builder()
 						.withLocation("pipeline/webmods_gui_fill_opaque")
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.GLOBALS)
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION)
@@ -2707,7 +2707,7 @@ public class ModsScreen extends Screen {
 						.withFragmentShader("core/gui")
 						.withColorTargetState(com.mojang.renderpearl.api.pipeline.ColorTargetState.DEFAULT)
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR)
-						.withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
+						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
 				}
 				yield guiFillOpaquePipeline;
@@ -2717,11 +2717,11 @@ public class ModsScreen extends Screen {
 		};
 	}
 
-	private static com.mojang.renderpearl.api.pipeline.RenderPipeline resolveNativeTexPipeline(final int mode) {
+	private static com.mojang.blaze3d.pipeline.RenderPipeline resolveNativeTexPipeline(final int mode) {
 		return switch (mode) {
 			case 1 -> {
 				if (guiTexAddPipeline == null) {
-					guiTexAddPipeline = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
+					guiTexAddPipeline = com.mojang.blaze3d.pipeline.RenderPipeline.builder()
 						.withLocation("pipeline/webmods_gui_tex_add")
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.GLOBALS)
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION)
@@ -2732,14 +2732,14 @@ public class ModsScreen extends Screen {
 						.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(
 							com.mojang.renderpearl.api.pipeline.BlendFunction.ADDITIVE))
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR)
-						.withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
+						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
 				}
 				yield guiTexAddPipeline;
 			}
 			case 2 -> {
 				if (guiTexMulPipeline == null) {
-					guiTexMulPipeline = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
+					guiTexMulPipeline = com.mojang.blaze3d.pipeline.RenderPipeline.builder()
 						.withLocation("pipeline/webmods_gui_tex_mul")
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.GLOBALS)
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION)
@@ -2754,7 +2754,7 @@ public class ModsScreen extends Screen {
 								com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO,
 								com.mojang.renderpearl.api.pipeline.BlendFactor.ONE)))
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR)
-						.withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
+						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
 				}
 				yield guiTexMulPipeline;
@@ -3653,9 +3653,9 @@ public class ModsScreen extends Screen {
 							int cmdBlend = nativeRoundInt(buf[base + 11]);
 							int effBlend = (cmdBlend >= 1 && cmdBlend <= 4) ? cmdBlend : activeBlendMode;
 							if (entry.linear && tint == -1 && effBlend == 0 && entry.texture.getTextureView() != null) {
-								com.mojang.renderpearl.api.textures.GpuSampler samp =
+								com.mojang.blaze3d.textures.GpuSampler samp =
 									com.mojang.blaze3d.systems.RenderSystem.getSamplerCache()
-										.getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
+										.getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR);
 								graphics.blit(entry.texture.getTextureView(), samp, x, y, x + w, y + h,
 									(float) u0, (float) u1, (float) v0, (float) v1);
 							} else {

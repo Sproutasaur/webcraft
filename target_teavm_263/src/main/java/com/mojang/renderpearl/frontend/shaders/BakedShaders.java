@@ -2,8 +2,8 @@
 
 package com.mojang.renderpearl.frontend.shaders;
 
-import com.mojang.renderpearl.api.pipeline.ShaderSource;
-import com.mojang.renderpearl.api.pipeline.ShaderType;
+import com.mojang.blaze3d.shaders.ShaderSource;
+import com.mojang.blaze3d.shaders.ShaderType;
 import net.minecraft.resources.Identifier;
 import com.mojang.renderpearl.backend.api.SpvModule;
 import com.mojang.renderpearl.util.ShaderCompileException;

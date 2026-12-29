@@ -2,7 +2,7 @@
 
 package com.mojang.renderpearl.frontend;
 
-import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.blaze3d.systems.CommandEncoder;
 
 public final class Web263FrontendRecovery {
 	private Web263FrontendRecovery() {

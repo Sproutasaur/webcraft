@@ -2,10 +2,10 @@
 
 package net.minecraft.client.web.shaderpack;
 
-import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.renderpearl.backend.opengl.GlApi;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
+import com.mojang.blaze3d.opengl.GlTexture;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -1533,8 +1533,8 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		return null;
 	}
 
-	private static String classifyWorldPipelineProgram(final com.mojang.renderpearl.api.pipeline.RenderPipeline rp) {
-		net.minecraft.resources.Identifier vs = rp.getShaders().get(com.mojang.renderpearl.api.pipeline.ShaderType.VERTEX);
+	private static String classifyWorldPipelineProgram(final com.mojang.blaze3d.pipeline.RenderPipeline rp) {
+		net.minecraft.resources.Identifier vs = rp.getShaders().get(com.mojang.blaze3d.shaders.ShaderType.VERTEX);
 		if (vs == null) {
 			return null;
 		}
@@ -1604,7 +1604,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		}
 	}
 
-	private static boolean usesDynTextureMatrix(final com.mojang.renderpearl.api.pipeline.RenderPipeline rp,
+	private static boolean usesDynTextureMatrix(final com.mojang.blaze3d.pipeline.RenderPipeline rp,
 		final String vsPath, final String loc) {
 		if ("core/glint".equals(vsPath)) {
 			return true;
@@ -3713,11 +3713,11 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		int[] offsets = gl.vertexArray().web263Offsets;
 		int[] want = {0, 12, 16, 28, 32}; // fallback ENTITY byte offsets
 		if (frontend != null && !frontend.vertexFormats().isEmpty()) {
-			com.mojang.renderpearl.api.vertex.VertexFormat vf = frontend.vertexFormats().get(0);
+			com.mojang.blaze3d.vertex.VertexFormat vf = frontend.vertexFormats().get(0);
 			if (vf != null) {
 				String[] names = {"Position", "Color", "UV0", "UV2", "Normal"};
 				for (int i = 0; i < names.length; i++) {
-					com.mojang.renderpearl.api.vertex.VertexFormatElement el = vf.getElement(names[i]);
+					com.mojang.blaze3d.vertex.VertexFormatElement el = vf.getElement(names[i]);
 					want[i] = el != null ? el.offset() : -1;
 				}
 			}
@@ -4491,7 +4491,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		this.translucentMultiPipeline = backend(net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_TERRAIN_MULTIDRAW);
 
 		int covered = 0;
-		for (com.mojang.renderpearl.api.pipeline.RenderPipeline rp : net.minecraft.client.renderer.RenderPipelines.requiredPipelines()) {
+		for (com.mojang.blaze3d.pipeline.RenderPipeline rp : net.minecraft.client.renderer.RenderPipelines.requiredPipelines()) {
 			String key = classifyWorldPipelineProgram(rp);
 			if (key == null) {
 				continue;
@@ -4509,7 +4509,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 			if (layout[0] < 0) {
 				continue; // vertex-less pipeline (e.g., 26.3 core/clouds): let vanilla draw it
 			}
-			String vsPath = rp.getShaders().get(com.mojang.renderpearl.api.pipeline.ShaderType.VERTEX).getPath();
+			String vsPath = rp.getShaders().get(com.mojang.blaze3d.shaders.ShaderType.VERTEX).getPath();
 			String loc = rp.getLocation().getPath();
 			int stage = classifyRenderStage(loc, vsPath);
 			boolean celestial = loc.contains("celestial");
@@ -5319,7 +5319,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		resyncGlState();
 	}
 
-	private static Object backend(final com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline) {
+	private static Object backend(final com.mojang.blaze3d.pipeline.RenderPipeline pipeline) {
 		Object compiled = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(pipeline);
 		return compiled instanceof com.mojang.renderpearl.frontend.FrontendRenderPipeline f ? f.backendRenderPipeline() : null;
 	}

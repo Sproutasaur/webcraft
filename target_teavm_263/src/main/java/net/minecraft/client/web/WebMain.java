@@ -889,7 +889,7 @@ public class WebMain {
 			}
 		} catch (Throwable ignored) {
 		}
-		com.mojang.renderpearl.api.commands.CommandEncoder encoder = null;
+		com.mojang.blaze3d.systems.CommandEncoder encoder = null;
 		try {
 			var device = RenderSystem.getDevice();
 			if (device != null) {

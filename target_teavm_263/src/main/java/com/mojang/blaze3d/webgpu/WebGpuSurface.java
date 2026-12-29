@@ -3,10 +3,10 @@
 package com.mojang.blaze3d.webgpu;
 
 import com.mojang.renderpearl.backend.api.CommandEncoderBackend;
-import com.mojang.renderpearl.api.device.GpuSurface;
+import com.mojang.blaze3d.systems.GpuSurface;
 import com.mojang.renderpearl.backend.api.GpuSurfaceBackend;
-import com.mojang.renderpearl.api.device.SurfaceException;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.blaze3d.systems.SurfaceException;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.BooleanSupplier;

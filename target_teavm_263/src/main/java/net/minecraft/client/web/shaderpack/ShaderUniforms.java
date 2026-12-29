@@ -3,9 +3,9 @@
 package net.minecraft.client.web.shaderpack;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.renderpearl.backend.opengl.GlApi;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
