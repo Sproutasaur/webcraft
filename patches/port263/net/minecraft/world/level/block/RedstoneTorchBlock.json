@@ -1,7 +1,1 @@
-[
-  {
-    "start": 1415,
-    "delete": 0,
-    "insert": "\n   public static void web263ClearRecentToggles() {\n      RECENT_TOGGLES.clear();\n   }\n"
-  }
-]
+[{"start":1556,"delete":12,"insert":""},{"start":1579,"delete":10,"insert":"static"},{"start":1590,"delete":7,"insert":"void"},{"start":1598,"delete":25,"insert":"web263ClearRecentToggles"},{"start":1634,"delete":12,"insert":"RECENT_TOGGLES.clear()"},{"start":1652,"delete":1,"insert":"\n\n"}]
