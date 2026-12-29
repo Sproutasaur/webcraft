@@ -2400,11 +2400,10 @@ public final class Web263MeshOffload {
          if (s.isAir()) flags |= F_AIR;
          if (s.isSolidRender()) flags |= F_SOLID_RENDER;
          if (s.emissiveRendering()) flags |= F_EMISSIVE;
-         if (s.isLightPermeable()) flags |= F_LIGHT_PERMEABLE;
+         if (s.propagatesSkylightDown()) flags |= F_LIGHT_PERMEABLE;
          if (s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) flags |= F_COLLISION_FULL;
          if (s.isSolid()) flags |= F_SOLID;
          if (s.canOcclude()) flags |= F_CAN_OCCLUDE;
-         if (s.is(BlockTags.BLOCKS_FLUID_FLOW)) flags |= F_BLOCKS_FLUID_FLOW;
          if (block instanceof IceBlock) flags |= F_ICE;
          if (block instanceof LeavesBlock) flags |= F_LEAVES;
          if (block instanceof HalfTransparentBlock || block instanceof LeavesBlock) flags |= F_OVERLAY_NEIGHBOUR;
@@ -2747,14 +2746,14 @@ public final class Web263MeshOffload {
                df(UVPair.unpackV(packed));
             }
 
-            Direction shade = material.shadeDirectionOverride();
+            boolean shade = material.shade();
             TextureAtlasSprite sprite = material.sprite();
             int layer = material.layer().ordinal();
             traits |= 1 << layer + TRAIT_LAYER_SHIFT;
             d8(quad.direction().ordinal());
             d8(layer);
             d8(material.tintIndex());
-            d8(shade == null ? -1 : shade.ordinal());
+            d8(shade ? quad.direction().ordinal() : -1);
             d8(material.lightEmission());
             d8(0);
             d16(sprite.isAnimated() ? spriteId(sprite.contents()) : 0);
