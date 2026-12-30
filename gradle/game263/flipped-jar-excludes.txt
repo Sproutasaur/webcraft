@@ -289,3 +289,5 @@ net/minecraft/server/network/PlayerSafetyServiceTextFilter$*.class
 net/minecraft/server/network/PlayerSafetyServiceTextFilter.class
 com/mojang/blaze3d/vulkan/VulkanBackend.class
 com/mojang/blaze3d/vulkan/VulkanBackend$*.class
+net/minecraft/server/packs/repository/PackRepository.class
+net/minecraft/server/packs/repository/PackRepository$*.class
