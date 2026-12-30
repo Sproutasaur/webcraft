@@ -151,7 +151,7 @@ public final class WebGenWorker {
 		String fingerprint = buf.readUtf();
 		Tag configTag = buf.readNbt();
 		Tag generatorTag = buf.readNbt();
-		{
+		if (true) {
 			Dimension d = new Dimension();
 			d.name = dimension;
 			d.declined = "generator 26.2 worker offload disabled (generate on server thread)";
@@ -159,6 +159,7 @@ public final class WebGenWorker {
 			log("gen worker " + workerIndex + ": " + d.declined);
 			return;
 		}
+		long t = System.currentTimeMillis();
 		WorldDataConfiguration config = WorldDataConfiguration.CODEC.parse(NbtOps.INSTANCE, configTag).getOrThrow();
 		boolean tryPruned = isVanillaDefault(config);
 		RegistryAccess.Frozen access = null;
