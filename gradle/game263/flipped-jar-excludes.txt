@@ -295,3 +295,5 @@ net/minecraft/server/packs/repository/Pack.class
 net/minecraft/server/packs/repository/Pack$*.class
 com/mojang/blaze3d/preprocessor/GlslPreprocessor.class
 com/mojang/blaze3d/preprocessor/GlslPreprocessor$*.class
+net/minecraft/client/gui/render/GuiRenderer.class
+net/minecraft/client/gui/render/GuiRenderer$*.class

@@ -1020,7 +1020,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/net/minecraft/client/renderer/GameRenderer.java",
 					"edits": "twins/net/minecraft/client/renderer/GameRenderer.json",
-					"sha256": "1beff47558e540152878d92b52b5e69056fb0c2c80ec0d2290a9229a0fa1ba3b"
+					"sha256": "be491cf02b7e21cea21a1fb76a5cc418847252d4465fa555099b6abb95bba5b3"
 				}
 			]
 		},
