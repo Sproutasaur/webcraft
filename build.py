@@ -517,7 +517,8 @@ def step_site(inputs):
     cmd = [sys.executable, os.path.join(ROOT, "scripts", "stage_site.py"), "--jar", inputs.jar,
            "--assets", os.path.join(inputs.minecraft_dir, "assets"),
            "--engine", os.path.join(BUILD, "engine"),
-           "--java", java(inputs.need("jdk25")), "--brotli-quality", str(inputs.brotli_quality)]
+           "--java", java(inputs.need("jdk25")), "--brotli-quality", str(inputs.brotli_quality),
+           "--skip-shader-bake"]
     naga = getattr(inputs, "naga", None) or find_naga()
     if naga:
         cmd += ["--naga", naga]

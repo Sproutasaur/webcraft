@@ -1148,30 +1148,38 @@ def build(args, out, work):
         if use_cache and java:
             bake_cache, pipes_cache = _shader_cache_paths(args, java, meta_path, jar_sha1, version_json, manifest_sha)
 
-        if args.shader_bake:
-            baked = args.shader_bake.read_bytes()
+        skip_bake = bool(getattr(args, "skip_shader_bake", False))
+        if skip_bake:
+            # The 26.2 WebGL2 engine compiles vanilla GLSL directly and does not read the
+            # 26.3 WebGPU shader-bake cache. Keep a valid placeholder for the asset pack.
+            baked = b"MCSB\x00\x00\x00\x00"
+            pipelines = None
+            notes.append("shader bake skipped (26.2 WebGL2 engine)")
         else:
-            baked = bake_cache.read_bytes() if bake_cache and bake_cache.is_file() else b""
-            if baked.startswith(b"MCSB"):
-                print("shader bake: cached (%s)" % bake_cache.name)
-            elif java:
-                baked = bake_shaders(args, java, meta_path, work)
-                if bake_cache and baked.startswith(b"MCSB"):
-                    cache_write_bytes(bake_cache, baked)
+            if args.shader_bake:
+                baked = args.shader_bake.read_bytes()
             else:
-                raise StageError("the shader bake runs the game's shader compiler on a Java %s JDK (%s). "
-                                 "Pass --java <jdk>/bin/java, or --shader-bake <baked263.bin> from an earlier run."
-                                 % (version.get("java_version"), why))
-        if baked[:4] != b"MCSB":
-            raise StageError("the shader bake has the wrong header")
+                baked = bake_cache.read_bytes() if bake_cache and bake_cache.is_file() else b""
+                if baked.startswith(b"MCSB"):
+                    print("shader bake: cached (%s)" % bake_cache.name)
+                elif java:
+                    baked = bake_shaders(args, java, meta_path, work)
+                    if bake_cache and baked.startswith(b"MCSB"):
+                        cache_write_bytes(bake_cache, baked)
+                else:
+                    raise StageError("the shader bake runs the game's shader compiler on a Java %s JDK (%s). "
+                                     "Pass --java <jdk>/bin/java, or --shader-bake <baked263.bin> from an earlier run."
+                                     % (version.get("java_version"), why))
+            if baked[:4] != b"MCSB":
+                raise StageError("the shader bake has the wrong header")
 
-        if pipes_cache and pipes_cache.is_file():
-            pipelines = pipes_cache.read_bytes()
-            (work / "pipelines.json").write_bytes(pipelines)
-        else:
-            pipelines = pipeline_list(args, java, meta_path, work) if java else None
-            if pipelines and pipes_cache:
-                cache_write_bytes(pipes_cache, pipelines)
+            if pipes_cache and pipes_cache.is_file():
+                pipelines = pipes_cache.read_bytes()
+                (work / "pipelines.json").write_bytes(pipelines)
+            else:
+                pipelines = pipeline_list(args, java, meta_path, work) if java else None
+                if pipelines and pipes_cache:
+                    cache_write_bytes(pipes_cache, pipelines)
 
         wgsl_count = 0
         if pipelines and args.naga:
@@ -1485,6 +1493,8 @@ def main():
     parser.add_argument("--asset-index", help="asset index id or file (default: the one the version JSON names)")
     parser.add_argument("--java", help="java of a JDK for the game's Java version (default: JAVA_HOME, then PATH)")
     parser.add_argument("--shader-bake", type=Path, help="baked263.bin from an earlier run; skips the bake")
+    parser.add_argument("--skip-shader-bake", action="store_true",
+                        help="26.2 WebGL2: skip the 26.3 WebGPU shader bake and pipelines.json entirely")
     parser.add_argument("--naga", default=None,
                         help="naga binary for the WebGPU shaders (default: NAGA, PATH, or cargo bin)")
     parser.add_argument("--wgsl-translator-wasm", type=Path, default=None,
