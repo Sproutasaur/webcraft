@@ -885,7 +885,8 @@ public class WebPackResources implements PackResources {
 	@Nullable
 	@Override
 	public <T> T getMetadataSection(MetadataSectionType<T> metadataSerializer) {
-		System.out.println("[26.3-web] getMetadataSection " + metadataSerializer + " builtIn=" + (this.builtInMetadata != null));
+		System.out.println("[26.3-web] getMetadataSection enter");
+		System.out.println("[26.3-web] getMetadataSection serializer builtIn=" + (this.builtInMetadata != null));
 		T out = this.builtInMetadata.getSection(metadataSerializer).orElse(null);
 		System.out.println("[26.3-web] getMetadataSection result " + (out == null ? "null" : out.getClass().getName()));
 		return out;
