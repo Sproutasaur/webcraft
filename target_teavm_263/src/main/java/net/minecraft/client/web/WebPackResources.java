@@ -824,6 +824,7 @@ public class WebPackResources implements PackResources {
 	@Nullable
 	@Override
 	public IoSupplier<InputStream> getRootResource(String... path) {
+		System.out.println("[26.3-web] getRootResource " + java.util.Arrays.toString(path));
 		return null;
 	}
 
@@ -844,6 +845,7 @@ public class WebPackResources implements PackResources {
 
 	@Override
 	public void listResources(PackType type, String namespace, String directory, PackResources.ResourceOutput output) {
+		System.out.println("[26.3-web] listResources " + type + " " + namespace + " " + directory);
 		if (!audioMerged && type == PackType.CLIENT_RESOURCES && "minecraft".equals(namespace)
 			&& ("sounds".equals(directory) || directory.startsWith("sounds/"))) {
 			ensureAudioIndexed();
@@ -883,7 +885,10 @@ public class WebPackResources implements PackResources {
 	@Nullable
 	@Override
 	public <T> T getMetadataSection(MetadataSectionType<T> metadataSerializer) {
-		return this.builtInMetadata.getSection(metadataSerializer).orElse(null);
+		System.out.println("[26.3-web] getMetadataSection " + metadataSerializer + " builtIn=" + (this.builtInMetadata != null));
+		T out = this.builtInMetadata.getSection(metadataSerializer).orElse(null);
+		System.out.println("[26.3-web] getMetadataSection result " + (out == null ? "null" : out.getClass().getName()));
+		return out;
 	}
 
 	@Override
