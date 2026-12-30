@@ -2529,7 +2529,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/net/minecraft/world/level/biome/Climate.java",
 					"edits": "twins/net/minecraft/world/level/biome/Climate.json",
-					"sha256": "41a564c6be567de424c810b47777fa5ba24ea9555acbfb9a004c45ce9bc71ef5"
+					"sha256": "260cf00cad64cfe457a81c0dfdbcc1379eb93db6461811c3f3dcf274ccb08e63"
 				}
 			]
 		},
@@ -2540,7 +2540,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/net/minecraft/world/level/biome/MultiNoiseBiomeSource.java",
 					"edits": "twins/net/minecraft/world/level/biome/MultiNoiseBiomeSource.json",
-					"sha256": "2709adeff669e7a5d12a231c85aafa30ae91403b116bfc2f25ea8d55f81acd12"
+					"sha256": "61c1b1846667576d029efa275875283d4951d656a5435851851c276eae67d685"
 				}
 			]
 		},
@@ -2863,7 +2863,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/net/minecraft/world/level/levelgen/synth/PerlinNoise.java",
 					"edits": "twins/net/minecraft/world/level/levelgen/synth/PerlinNoise.json",
-					"sha256": "78e77ba12aa926b4d24688f8afc79b9a95da7b0d2c89a0b91e95e3ec1fd61193"
+					"sha256": "dcdda07511b77d231b67ef579f05068c8f363da5400b315b7eec22696ade750a"
 				}
 			]
 		},

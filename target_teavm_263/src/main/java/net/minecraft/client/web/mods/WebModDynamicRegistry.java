@@ -105,7 +105,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.ButtonBlock;
@@ -2887,21 +2886,21 @@ public final class WebModDynamicRegistry {
 
 		@Override
 		public boolean isValidBonemealTarget(
-				final LevelReader level, final BlockPos pos, final BlockState state, final BonemealSource source) {
+				final LevelReader level, final BlockPos pos, final BlockState state) {
 			return "sapling".equals(this.blockKind);
 		}
 
 		@Override
 		public boolean isBonemealSuccess(
 				final Level level, final RandomSource random, final BlockPos pos,
-				final BlockState state, final BonemealSource source) {
+				final BlockState state) {
 			return "sapling".equals(this.blockKind) && random.nextFloat() < 0.45F;
 		}
 
 		@Override
 		public void performBonemeal(
 				final ServerLevel level, final RandomSource random, final BlockPos pos,
-				final BlockState state, final BonemealSource source) {
+				final BlockState state) {
 			if (!"sapling".equals(this.blockKind)) {
 				return;
 			}

@@ -77,7 +77,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.DataLayer;
@@ -2110,8 +2109,8 @@ final class WebModsWorldBridge {
 		JSObject frontText = null;
 		JSObject backText = null;
 		if (be instanceof SignBlockEntity sbe) {
-			frontText = readSignText(sbe.getText(SignTextSlot.FRONT));
-			backText = readSignText(sbe.getText(SignTextSlot.BACK));
+			frontText = readSignText(sbe.getFrontText());
+			backText = readSignText(sbe.getBackText());
 		}
 		return jsMakeBlockEntityObj(type, x, y, z, customName, containerSize, itemsArr, frontText, backText);
 	}
