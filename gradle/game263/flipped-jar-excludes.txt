@@ -293,3 +293,5 @@ net/minecraft/server/packs/repository/PackRepository.class
 net/minecraft/server/packs/repository/PackRepository$*.class
 net/minecraft/server/packs/repository/Pack.class
 net/minecraft/server/packs/repository/Pack$*.class
+net/minecraft/server/packs/metadata/pack/PackMetadataSection.class
+net/minecraft/server/packs/metadata/pack/PackMetadataSection$*.class
