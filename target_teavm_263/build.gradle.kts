@@ -1,8 +1,6 @@
 // minecraft-web by chiikabu (https://github.com/chiikabu)
 
 import java.util.zip.ZipFile
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import org.teavm.gradle.api.OptimizationLevel
 import org.teavm.gradle.api.WasmDebugInfoLevel
 import org.teavm.gradle.api.WasmDebugInfoLocation
@@ -61,40 +59,6 @@ val patchClasslib = tasks.named("patchClasslib")
 val patchTeaVMCore = tasks.named("patchTeaVMCore")
 val patchTeaVMTooling = tasks.named("patchTeaVMTooling")
 
-// 26.2 ships authlib 9.0.75, while the engine sources carry a few newer authlib API
-// overrides under src/main/java/com/mojang/authlib. TeaVM puts jars ahead of class
-// directories in its class loader, so strip the shadowed classes from the jar copy.
-val authlibOriginal = configurations.detachedConfiguration(
-	dependencies.create("com.mojang:authlib:9.0.75")
-).apply { isTransitive = false }
-val authlibPatchedJar = layout.buildDirectory.file("patched-libs/authlib-9.0.75-262.jar")
-val authlibOverridePrefixes = fileTree("src/main/java/com/mojang/authlib") {
-	include("**/*.java")
-}.files.map {
-	it.relativeTo(file("src/main/java")).path.removeSuffix(".java").replace('\\', '/')
-}
-val patchAuthlib = tasks.register("patchAuthlib") {
-	inputs.files(authlibOriginal)
-	inputs.property("excludes", authlibOverridePrefixes)
-	outputs.file(authlibPatchedJar)
-	doLast {
-		val output = authlibPatchedJar.get().asFile
-		output.parentFile.mkdirs()
-		ZipFile(authlibOriginal.singleFile).use { zip ->
-			ZipOutputStream(output.outputStream().buffered()).use { out ->
-				for (entry in zip.entries()) {
-					val name = entry.name
-					if (entry.isDirectory) continue
-					if (authlibOverridePrefixes.any { name == "$it.class" || (name.startsWith("$it\$") && name.endsWith(".class")) }) continue
-					out.putNextEntry(ZipEntry(name))
-					zip.getInputStream(entry).use { it.copyTo(out) }
-					out.closeEntry()
-				}
-			}
-		}
-	}
-}
-
 dependencies {
 	"teavm"(files(patchClasslib))
 	"teavm"("com.jcraft:jzlib:1.1.3")
@@ -133,7 +97,7 @@ dependencies {
 	implementation("org.apache.commons:commons-lang3:3.20.0")
 	implementation("it.unimi.dsi:fastutil:8.5.18")
 	implementation("org.jspecify:jspecify:1.0.0")
-	implementation(files(authlibPatchedJar) { builtBy(patchAuthlib) })
+	implementation("com.mojang:authlib:9.0.75") { isTransitive = false }
 }
 
 fun buildFlag(name: String, default: Boolean = false) =
@@ -261,16 +225,6 @@ val weaveModEngine = tasks.register<JavaExec>("weaveModEngine") {
 		) + shared.files.flatMap { listOf("--lib", it.absolutePath) } + woven0.files.map { it.absolutePath })
 	}
 }
-// Patched sources in src/main/java override classes from the reconstructed game jar and libraries.
-// TeaVM reads the classpath in order, so put this module's output ahead of the jar dependencies.
-tasks.withType<org.teavm.gradle.tasks.TeaVMTask>().configureEach {
-	dependsOn(tasks.named("classes"))
-	val mainOutput = sourceSets.main.get().output
-	val mainDirs = mainOutput.classesDirs.files + listOfNotNull(mainOutput.resourcesDir)
-	val dependenciesFirst = classpath.files.filterNot { it in mainDirs }
-	classpath.setFrom(mainDirs, dependenciesFirst)
-}
-
 if (isModEngine) {
 	tasks.named<org.teavm.gradle.tasks.GenerateWasmGCTask>("generateWasmGC") {
 		val upstream = classpath.files.filterNot { file ->
