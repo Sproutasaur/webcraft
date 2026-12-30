@@ -1,6 +1,8 @@
 // minecraft-web by chiikabu (https://github.com/chiikabu)
 
 import java.util.zip.ZipFile
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.teavm.gradle.api.OptimizationLevel
 import org.teavm.gradle.api.WasmDebugInfoLevel
 import org.teavm.gradle.api.WasmDebugInfoLocation
@@ -59,6 +61,40 @@ val patchClasslib = tasks.named("patchClasslib")
 val patchTeaVMCore = tasks.named("patchTeaVMCore")
 val patchTeaVMTooling = tasks.named("patchTeaVMTooling")
 
+// 26.2 ships authlib 9.0.75, while the engine sources carry a few newer authlib API
+// overrides under src/main/java/com/mojang/authlib. TeaVM puts jars ahead of class
+// directories in its class loader, so strip the shadowed classes from the jar copy.
+val authlibOriginal = configurations.detachedConfiguration(
+	dependencies.create("com.mojang:authlib:9.0.75")
+).apply { isTransitive = false }
+val authlibPatchedJar = layout.buildDirectory.file("patched-libs/authlib-9.0.75-262.jar")
+val authlibOverridePrefixes = fileTree("src/main/java/com/mojang/authlib") {
+	include("**/*.java")
+}.files.map {
+	it.relativeTo(file("src/main/java")).path.removeSuffix(".java").replace('\\', '/')
+}
+val patchAuthlib = tasks.register("patchAuthlib") {
+	inputs.files(authlibOriginal)
+	inputs.property("excludes", authlibOverridePrefixes)
+	outputs.file(authlibPatchedJar)
+	doLast {
+		val output = authlibPatchedJar.get().asFile
+		output.parentFile.mkdirs()
+		ZipFile(authlibOriginal.singleFile).use { zip ->
+			ZipOutputStream(output.outputStream().buffered()).use { out ->
+				for (entry in zip.entries()) {
+					val name = entry.name
+					if (entry.isDirectory) continue
+					if (authlibOverridePrefixes.any { name == "$it.class" || (name.startsWith("$it\$") && name.endsWith(".class")) }) continue
+					out.putNextEntry(ZipEntry(name))
+					zip.getInputStream(entry).use { it.copyTo(out) }
+					out.closeEntry()
+				}
+			}
+		}
+	}
+}
+
 dependencies {
 	"teavm"(files(patchClasslib))
 	"teavm"("com.jcraft:jzlib:1.1.3")
@@ -97,7 +133,7 @@ dependencies {
 	implementation("org.apache.commons:commons-lang3:3.20.0")
 	implementation("it.unimi.dsi:fastutil:8.5.18")
 	implementation("org.jspecify:jspecify:1.0.0")
-	implementation("com.mojang:authlib:9.0.75") { isTransitive = false }
+	implementation(files(authlibPatchedJar) { builtBy(patchAuthlib) })
 }
 
 fun buildFlag(name: String, default: Boolean = false) =
