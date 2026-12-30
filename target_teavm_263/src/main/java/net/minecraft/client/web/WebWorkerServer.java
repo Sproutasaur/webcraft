@@ -787,10 +787,8 @@ public final class WebWorkerServer extends MinecraftServer {
 			appendHeight(out, "ML", chunk, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
 
 			java.util.List<String> gen = new java.util.ArrayList<>();
-			net.minecraft.world.level.levelgen.densityfunction.SamplerContext context =
-				net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder().enableCaches().build();
-			chunks.getGenerator().addDebugScreenInfo(gen, chunks.randomState(), pos, context);
-			chunks.getGenerator().getBiomeSource().addDebugInfo(gen, pos, chunks.randomState().createClimateSampler(context));
+			chunks.getGenerator().addDebugScreenInfo(gen, chunks.randomState(), pos);
+			chunks.getGenerator().getBiomeSource().addDebugInfo(gen, pos, chunks.randomState().sampler());
 			if (chunk.isOldNoiseGeneration()) {
 				gen.add("Blending: Old");
 			}

@@ -24,6 +24,7 @@ val hostJavac by extra(javaToolchains.compilerFor {
 
 tasks.withType<JavaCompile>().configureEach {
 	options.release.set(24)
+		options.compilerArgs.addAll(listOf("-Xmaxerrs", "5000"))
 	options.encoding = "UTF-8"
 }
 
