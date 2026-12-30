@@ -228,6 +228,7 @@ val weaveModEngine = tasks.register<JavaExec>("weaveModEngine") {
 // Patched sources in src/main/java override classes from the reconstructed game jar and libraries.
 // TeaVM reads the classpath in order, so put this module's output ahead of the jar dependencies.
 tasks.withType<org.teavm.gradle.tasks.TeaVMTask>().configureEach {
+	dependsOn(tasks.named("classes"))
 	val mainOutput = sourceSets.main.get().output
 	val mainDirs = mainOutput.classesDirs.files + listOfNotNull(mainOutput.resourcesDir)
 	val dependenciesFirst = classpath.files.filterNot { it in mainDirs }
