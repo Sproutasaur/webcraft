@@ -221,6 +221,7 @@ public class GuiRenderer implements AutoCloseable {
    private void executeDrawRange(
       final Supplier<String> label, final RenderTarget mainRenderTarget, final GpuBufferSlice dynamicTransforms, final int startIndex, final int endIndex
    ) {
+      if (guiDbgActive < 3) System.out.println("[26.3-gui] execRange enter " + startIndex + ".." + endIndex + " color=" + (mainRenderTarget.getColorTextureView() != null) + " depth=" + (mainRenderTarget.useDepth ? mainRenderTarget.getDepthTextureView() != null : null));
       try (RenderPass renderPass = RenderSystem.getDevice()
             .createCommandEncoder()
             .createRenderPass(
@@ -230,14 +231,20 @@ public class GuiRenderer implements AutoCloseable {
                mainRenderTarget.useDepth ? mainRenderTarget.getDepthTextureView() : null,
                OptionalDouble.empty()
             )) {
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] execRange pass created");
          RenderSystem.bindDefaultUniforms(renderPass);
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] execRange uniforms bound");
          renderPass.setUniform("DynamicTransforms", dynamicTransforms);
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] execRange transform set");
 
          for (int i = startIndex; i < endIndex; i++) {
             GuiRenderer.Draw draw = this.draws.get(i);
+            if (guiDbgActive < 3) System.out.println("[26.3-gui] execRange draw " + i + " pipeline=" + (draw.pipeline == null ? "null" : draw.pipeline.getLocation()) + " tex=" + (draw.textureSetup == null ? "null" : (draw.textureSetup.texure0() != null) + "/" + (draw.textureSetup.sampler0() != null)) + " scissor=" + (draw.scissorArea != null));
             this.executeDraw(draw, renderPass);
+            if (guiDbgActive < 3) System.out.println("[26.3-gui] execRange draw " + i + " done");
          }
       }
+      if (guiDbgActive < 3) System.out.println("[26.3-gui] execRange done");
    }
 
    private void addElementToMesh(final GuiElementRenderState elementState) {
@@ -387,20 +394,25 @@ public class GuiRenderer implements AutoCloseable {
 
    private void executeDraw(final GuiRenderer.Draw draw, final RenderPass renderPass) {
       StagedVertexBuffer.ExecuteInfo executeInfo = this.vertexBuffer.getExecuteInfo(draw.draw);
+      if (guiDbgActive < 3) System.out.println("[26.3-gui] executeDraw info=" + (executeInfo != null));
       if (executeInfo != null) {
          RenderPipeline pipeline = draw.pipeline();
          renderPass.setPipeline(pipeline);
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] executeDraw pipeline set");
          renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] executeDraw vb set");
          ScreenRectangle scissorArea = draw.scissorArea();
          if (scissorArea != null) {
             this.enableScissor(scissorArea, renderPass);
          } else {
             renderPass.disableScissor();
          }
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] executeDraw scissor done");
 
          if (draw.textureSetup.texure0() != null) {
             renderPass.bindTexture("Sampler0", draw.textureSetup.texure0(), draw.textureSetup.sampler0());
          }
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] executeDraw tex0 done");
 
          if (draw.textureSetup.texure1() != null) {
             renderPass.bindTexture("Sampler1", draw.textureSetup.texure1(), draw.textureSetup.sampler1());
@@ -411,7 +423,9 @@ public class GuiRenderer implements AutoCloseable {
          }
 
          renderPass.setIndexBuffer(executeInfo.indexBuffer(), executeInfo.indexType());
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] executeDraw ib done");
          renderPass.drawIndexed(executeInfo.indexCount(), 1, executeInfo.firstIndex(), executeInfo.baseVertex(), 0);
+         if (guiDbgActive < 3) System.out.println("[26.3-gui] executeDraw indexed done");
       }
    }
 
