@@ -1162,7 +1162,7 @@ public final class ShaderPacks {
 	}
 
 	/** Called by the GlCommandEncoder twin whenever a pipeline is bound for drawing. */
-	public static void onPipelineBound(final com.mojang.renderpearl.backend.opengl.GlRenderPipeline pipeline) {
+	public static void onPipelineBound(final com.mojang.blaze3d.opengl.GlRenderPipeline pipeline) {
 		ShaderPackBackend rt = runtime;
 		if (rt != null) {
 			rt.onPipelineBound(pipeline);

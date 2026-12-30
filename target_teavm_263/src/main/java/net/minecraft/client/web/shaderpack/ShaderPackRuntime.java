@@ -4,7 +4,7 @@ package net.minecraft.client.web.shaderpack;
 
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.renderpearl.backend.opengl.GlApi;
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.opengl.GlTexture;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -470,7 +470,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		int[][] samplerArray = EMPTY_SAMPLERS;
 		final List<FboEntry> fboCache = new ArrayList<>(4);
 		int fboGen = -1;
-		com.mojang.renderpearl.backend.opengl.GlRenderPipeline lastVanillaPipeline;
+		com.mojang.blaze3d.opengl.GlRenderPipeline lastVanillaPipeline;
 		int unboundColorLoc = -1;
 		int unboundNormalLoc = -1;
 		int uv2iLoc = -1;
@@ -3707,7 +3707,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 	// SPIR-V attribute locations for {Position, Color, UV0, UV2, Normal}
 	private static int[] pipelineLayout(final Object backend, final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend) {
 		int[] out = {-1, -1, -1, -1, -1};
-		if (!(backend instanceof com.mojang.renderpearl.backend.opengl.GlRenderPipeline gl)) {
+		if (!(backend instanceof com.mojang.blaze3d.opengl.GlRenderPipeline gl)) {
 			return new int[] {0, 1, 2, 4, 5};
 		}
 		int[] offsets = gl.vertexArray().web263Offsets;
@@ -4563,12 +4563,12 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 
 	@Override
 	public void onPipelineBound(final Object pipeline) {
-		if (pipeline instanceof com.mojang.renderpearl.backend.opengl.GlRenderPipeline gl) {
+		if (pipeline instanceof com.mojang.blaze3d.opengl.GlRenderPipeline gl) {
 			this.onPipelineBound(gl);
 		}
 	}
 
-	public void onPipelineBound(final com.mojang.renderpearl.backend.opengl.GlRenderPipeline pipeline) {
+	public void onPipelineBound(final com.mojang.blaze3d.opengl.GlRenderPipeline pipeline) {
 		if (!this.worldFrame || this.terrainPass == null) {
 			return;
 		}
@@ -5207,7 +5207,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		return this.cloudsDisabled;
 	}
 
-	private void bindShadow(final com.mojang.renderpearl.backend.opengl.GlRenderPipeline pipeline) {
+	private void bindShadow(final com.mojang.blaze3d.opengl.GlRenderPipeline pipeline) {
 		if (this.lodDrawActive) {
 			return;
 		}
@@ -5324,19 +5324,19 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		return compiled instanceof com.mojang.renderpearl.frontend.FrontendRenderPipeline f ? f.backendRenderPipeline() : null;
 	}
 
-	private static int uboSlot(final Map<String, Integer> indices, final com.mojang.renderpearl.backend.opengl.GlProgram vanilla, final String name) {
+	private static int uboSlot(final Map<String, Integer> indices, final com.mojang.blaze3d.opengl.GlProgram vanilla, final String name) {
 		int index = indices.getOrDefault(name, -1);
-		com.mojang.renderpearl.backend.opengl.Uniform u = index < 0 ? null : vanilla.getUniform(index);
-		return u instanceof com.mojang.renderpearl.backend.opengl.Uniform.Ubo ubo ? ubo.blockBinding() : -1;
+		com.mojang.blaze3d.opengl.Uniform u = index < 0 ? null : vanilla.getUniform(index);
+		return u instanceof com.mojang.blaze3d.opengl.Uniform.Ubo ubo ? ubo.blockBinding() : -1;
 	}
 
-	private static int samplerSlot(final Map<String, Integer> indices, final com.mojang.renderpearl.backend.opengl.GlProgram vanilla, final String name) {
+	private static int samplerSlot(final Map<String, Integer> indices, final com.mojang.blaze3d.opengl.GlProgram vanilla, final String name) {
 		int index = indices.getOrDefault(name, -1);
-		com.mojang.renderpearl.backend.opengl.Uniform u = index < 0 ? null : vanilla.getUniform(index);
-		return u instanceof com.mojang.renderpearl.backend.opengl.Uniform.Sampler s ? s.samplerIndex() : -1;
+		com.mojang.blaze3d.opengl.Uniform u = index < 0 ? null : vanilla.getUniform(index);
+		return u instanceof com.mojang.blaze3d.opengl.Uniform.Sampler s ? s.samplerIndex() : -1;
 	}
 
-	private int[] resolvePipelineInterface(final com.mojang.renderpearl.backend.opengl.GlRenderPipeline pipeline,
+	private int[] resolvePipelineInterface(final com.mojang.blaze3d.opengl.GlRenderPipeline pipeline,
 		final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend) {
 		int[] cached = this.pipelineInterfaceCache.get(pipeline);
 		if (cached != null) {
@@ -5353,7 +5353,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		if (f == null) {
 			throw new IllegalStateException("world pipeline is not a frontend pipeline");
 		}
-		com.mojang.renderpearl.backend.opengl.GlProgram vanilla = pipeline.program();
+		com.mojang.blaze3d.opengl.GlProgram vanilla = pipeline.program();
 		Map<String, Integer> indices = f.uniformIndices();
 		int[] slots = new int[] {
 			uboSlot(indices, vanilla, "Globals"),
@@ -5366,7 +5366,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		return slots;
 	}
 
-	private void bindWorldInterface(final Pass pass, final com.mojang.renderpearl.backend.opengl.GlRenderPipeline pipeline,
+	private void bindWorldInterface(final Pass pass, final com.mojang.blaze3d.opengl.GlRenderPipeline pipeline,
 		final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend) {
 		int[] slots = this.resolvePipelineInterface(pipeline, frontend);
 		int program = pass.program;

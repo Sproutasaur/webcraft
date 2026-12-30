@@ -380,7 +380,7 @@ public class WebMain {
 			if (minecraft.getWindow() == null || isDocumentFullscreen()) {
 				return;
 			}
-			minecraft.fullscreenStateChanged(false);
+			minecraft.getWindow().updateFullscreenIfChanged();
 		});
 	}
 
@@ -882,9 +882,9 @@ public class WebMain {
 			if (webGpu) {
 				com.mojang.blaze3d.webgpu.WebGpuBackend.recoverAfterFrameFailure();
 			} else {
-				com.mojang.renderpearl.backend.opengl.GlStateManager._glBindFramebuffer(36160, 0);
-				com.mojang.renderpearl.backend.opengl.GlStateManager._disableScissorTest();
-				com.mojang.renderpearl.backend.opengl.GlStateManager._colorMask(15);
+				com.mojang.blaze3d.opengl.GlStateManager._glBindFramebuffer(36160, 0);
+				com.mojang.blaze3d.opengl.GlStateManager._disableScissorTest();
+				com.mojang.blaze3d.opengl.GlStateManager._colorMask(15);
 				GlApi.invalidateDrawStateShadow();
 			}
 		} catch (Throwable ignored) {
