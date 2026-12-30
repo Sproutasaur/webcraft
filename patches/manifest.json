@@ -144,7 +144,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/com/mojang/blaze3d/platform/MacosUtil.java",
 					"edits": "twins/com/mojang/blaze3d/platform/MacosUtil.json",
-					"sha256": "ffed35b08e2714174b0c3855e9b20327532415747bf3982927b9710120fd903d"
+					"sha256": "c26dff23589166aa06dafa6ef878b1d7cebbe2e192c30fcc3333545c45203b23"
 				}
 			]
 		},
@@ -1020,7 +1020,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/net/minecraft/client/renderer/GameRenderer.java",
 					"edits": "twins/net/minecraft/client/renderer/GameRenderer.json",
-					"sha256": "60a6ee45d10fa2f915e0903f32b798b26ecfc422e2ce09e6fe586338c17cafec"
+					"sha256": "1beff47558e540152878d92b52b5e69056fb0c2c80ec0d2290a9229a0fa1ba3b"
 				}
 			]
 		},
@@ -1035,7 +1035,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/net/minecraft/client/renderer/LevelRenderer.java",
 					"edits": "twins/net/minecraft/client/renderer/LevelRenderer.json",
-					"sha256": "abf7eda4b162cec581adb6f1299cc6ddae0fbfbd4e0b87965ceeda73631eaa41"
+					"sha256": "ae2945bce20fcf53457a5ba2371761f149552be30b8d97cb9fade97ef9640eb5"
 				}
 			]
 		},
@@ -2046,7 +2046,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/net/minecraft/server/packs/VanillaPackResources.java",
 					"edits": "twins/net/minecraft/server/packs/VanillaPackResources.json",
-					"sha256": "6d5005b4bffed71ab3472dd564806ca6cdd72334e429f8833946fe108fa159a2"
+					"sha256": "2ab03eb35d03c97fc17f22a9d2503909d396a6eaf6ae691ebe7720bfb92d0a7e"
 				}
 			]
 		},

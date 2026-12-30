@@ -1,1 +1,1 @@
-[{"start":4082,"delete":0,"insert":"   public static Runnable webFrameStartHook;\n   public static Runnable webFrameEndHook;\n   public static Runnable webWorldRenderStartHook;\n   public static Runnable webWorldRenderEndHook;\n"}]
+[{"start":4082,"delete":0,"insert":"   public static Runnable webFrameStartHook;\n   public static Runnable webFrameEndHook;\n   public static Runnable webWorldRenderStartHook;\n   public static Runnable webWorldRenderEndHook;\n   public boolean web263HasRetainedHud() {\n      return false;\n   }\n"}]

@@ -1028,4 +1028,61 @@ public class TCollections extends TObject {
         }
         return new TSetFromMap.SequencedSetFromMap<E>(map);
     }
+
+    public static <T> TSequencedSet<T> unmodifiableSequencedSet(final TSequencedSet<? extends T> s) {
+        TObjects.requireNonNull(s);
+        return new TSequencedSet<>() {
+            @Override public TIterator<T> iterator() {
+                return unmodifiableIterator(s.iterator());
+            }
+            @Override public int size() {
+                return s.size();
+            }
+            @Override public boolean isEmpty() {
+                return s.isEmpty();
+            }
+            @Override public boolean contains(Object o) {
+                return s.contains(o);
+            }
+            @Override public boolean containsAll(TCollection<?> coll) {
+                return s.containsAll(coll);
+            }
+            @Override public boolean add(T e) {
+                throw new TUnsupportedOperationException();
+            }
+            @Override public boolean addAll(TCollection<? extends T> coll) {
+                throw new TUnsupportedOperationException();
+            }
+            @Override public boolean remove(Object o) {
+                throw new TUnsupportedOperationException();
+            }
+            @Override public boolean removeAll(TCollection<?> coll) {
+                throw new TUnsupportedOperationException();
+            }
+            @Override public boolean retainAll(TCollection<?> coll) {
+                throw new TUnsupportedOperationException();
+            }
+            @Override public void clear() {
+                throw new TUnsupportedOperationException();
+            }
+            @Override public Object[] toArray() {
+                return s.toArray();
+            }
+            @Override public <E> E[] toArray(E[] a) {
+                return s.toArray(a);
+            }
+            @Override public boolean equals(Object o) {
+                return o == this || s.equals(o);
+            }
+            @Override public int hashCode() {
+                return s.hashCode();
+            }
+            @Override public String toString() {
+                return s.toString();
+            }
+            @Override public TSequencedSet<T> reversed() {
+                return unmodifiableSequencedSet(s.reversed());
+            }
+        };
+    }
 }
