@@ -42,11 +42,8 @@ jobs:
       - name: Download Minecraft 26.2 (client jar, libraries, assets) into ignored folder
         run: python3 scripts/fetch_mc_version.py 26.2 mc
       - name: Build site (sources -> jar -> compiler -> link -> site)
-        env:
-          JDK17_HOME: ${{ steps.jdk17.outputs.java-home }}
-          JDK25_HOME: ${{ steps.jdk25.outputs.java-home }}
         run: |
-          python3 build.py all --jdk17 "$JDK17_HOME" --jdk25 "$JDK25_HOME" --minecraft-dir mc --fast --no-wasm-opt --link-memory-mb 12288
+          python3 build.py all --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc --fast --no-wasm-opt --link-memory-mb 12288
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
