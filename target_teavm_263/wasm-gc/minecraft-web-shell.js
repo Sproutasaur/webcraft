@@ -430,7 +430,7 @@
 	var recoveryNotice = null;
 	T.bootRecovery = function (profile, message) {
 		T._bootFailed = false;
-		var text = message || ("Mod profile '" + profile + "' failed to boot \u2014 falling back to Vanilla 26.3...");
+		var text = message || ("Mod profile '" + profile + "' failed to boot \u2014 falling back to Vanilla 26.2...");
 		recoveryNotice = text;
 		clearTimeout(splashTimer);
 		booting = true;

@@ -1672,7 +1672,7 @@
 				{
 					"path": "port263/java/net/minecraft/core/MappedRegistry.java",
 					"edits": "port263/net/minecraft/core/MappedRegistry.json",
-					"sha256": "2c9ac370194f06dd102363a19e417043098ea9bed5680f9cd05b8f0b3e23120d"
+					"sha256": "0e40e959abfb305c61787db7bc29d2e88b35bc338385b66ec7b2b591422f303f"
 				}
 			]
 		},
@@ -2603,7 +2603,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/net/minecraft/world/level/block/WallBlock.java",
 					"edits": "twins/net/minecraft/world/level/block/WallBlock.json",
-					"sha256": "5e1becd291821e184cd1f407174cad36198f6b0a216ba9ccc09ede6224846d25"
+					"sha256": "f10b5492c964cd04a74b451886456715e4ff9b86d77ca0cb3277755bb7a075bb"
 				}
 			]
 		},
