@@ -1,3 +1,4 @@
+diff --git a/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java b/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java
 --- a/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java
 +++ b/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java
 @@ -609,6 +609,10 @@
@@ -29,19 +30,25 @@
      }
  
      @Override
-@@ -683,10 +678,11 @@
+@@ -683,8 +678,19 @@
      @Override
      protected void checkExceptionType(TryCatchStatement tryCatch, WasmLocal exceptionVar, List<WasmExpression> target,
              WasmBlock targetBlock) {
 -        var wasmType = context.classInfoProvider().getClassInfo(tryCatch.getExceptionType()).getType();
 -        var wasmSourceType = context.classInfoProvider().getClassInfo("java.lang.Throwable").getType();
--        var br = new WasmCastBranch(WasmCastCondition.SUCCESS, new WasmGetLocal(exceptionVar),
--                wasmSourceType, wasmType, targetBlock);
 +        var exceptionType = ValueType.object(tryCatch.getExceptionType());
 +        var wasmType = (WasmType.Reference) mapType(exceptionType);
 +        var wasmSourceType = (WasmType.Reference) mapType(ValueType.object("java.lang.Throwable"));
-+        var br = new WasmCastBranch(WasmCastCondition.SUCCESS, new WasmGetLocal(exceptionVar),
-+                wasmSourceType, wasmType, targetBlock);
++        var objectType = (WasmType.Reference) mapType(ValueType.object("java.lang.Object"));
++        if (wasmType.equals(objectType)) {
++            System.out.println("[web262-catch] missing class " + tryCatch.getExceptionType()
++                    + ", using runtime check");
++            var isMatched = generateInstanceOf(new WasmGetLocal(exceptionVar), exceptionType);
++            var br = new WasmBranch(isMatched, targetBlock);
++            br.setResult(new WasmGetLocal(exceptionVar));
++            target.add(new WasmDrop(br));
++            return;
++        }
+         var br = new WasmCastBranch(WasmCastCondition.SUCCESS, new WasmGetLocal(exceptionVar),
+                 wasmSourceType, wasmType, targetBlock);
          target.add(new WasmDrop(br));
-     }
- 
