@@ -275,7 +275,7 @@ public class ProfileScreen extends Screen {
 			// Open synchronously during the button click so browser userActivation is preserved
 			// (Blaze3D.openUri dispatches on an async pool and can be blocked by popup blockers).
 			if (!WebMain.openUri(java.net.URI.create(uri))) {
-				com.mojang.blaze3d.Blaze3D.openUri(java.net.URI.create(uri));
+				net.minecraft.client.web.WebMain.openUri(java.net.URI.create(uri));
 			}
 		}
 	}

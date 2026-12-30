@@ -4084,9 +4084,8 @@ final class WebLodMesher {
 
 			com.mojang.blaze3d.systems.DeviceInfo devInfo = device.getDeviceInfo();
 			boolean useArena = devInfo != null
-				&& devInfo.limits().maxDrawIndirectDrawCount() > 0
-				&& devInfo.features().nonZeroFirstInstance()
-				&& !devInfo.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();
+				&& devInfo.limits().maxMultiDrawDirectInterleavedDrawCount() > 0
+				&& devInfo.features().nonZeroFirstInstance();
 
 			CommandEncoder encoder = null;
 

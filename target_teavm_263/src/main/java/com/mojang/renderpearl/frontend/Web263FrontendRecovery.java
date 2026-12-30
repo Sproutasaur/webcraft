@@ -13,13 +13,7 @@ public final class Web263FrontendRecovery {
 	 * subsequent surface presents and frames are not permanently blocked by {@code isInRenderPass}.
 	 */
 	public static boolean closeOpenRenderPass(CommandEncoder encoder) {
-		if (encoder instanceof FrontendCommandEncoder fce && fce.isInRenderPass()) {
-			try {
-				fce.submitRenderPass();
-			} catch (Throwable ignored) {
-			}
-			return true;
-		}
+		// 26.2 OpenGL backend has no dangling FrontendCommandEncoder render pass to recover.
 		return false;
 	}
 }

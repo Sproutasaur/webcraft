@@ -1082,7 +1082,7 @@ public final class ShaderUniforms {
 		SkyRenderState sky = state.levelRenderState.skyRenderState;
 		ClientLevel level = mc.level;
 		LocalPlayer player = mc.player;
-		float partial = state.levelRenderState.worldPartialTicks;
+		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
 		// Split view bobbing out of projection into modelView (zero allocations).
 		// WebGPU reversed-Z uses [0, 1] (near = +1, far = 0); left-multiplying by Z_REV01_TO_GL
@@ -1278,7 +1278,7 @@ public final class ShaderUniforms {
 
 		Vector4f fog = camera.fogData.color;
 		write3(this.s_fogColor, fog.x, fog.y, fog.z);
-		Vector3fc skyColor = sky.skyColor;
+		Vector3fc skyColor = hasSun ? net.minecraft.util.ARGB.vector3fFromRGB24(sky.skyColor) : null;
 		if (skyColor != null && hasSun) {
 			write3(this.s_skyColor, skyColor.x(), skyColor.y(), skyColor.z());
 		} else {

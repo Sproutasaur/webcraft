@@ -518,7 +518,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 	}
 
 	private static final class WorldPipelineBinding {
-		final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend;
+		final com.mojang.blaze3d.pipeline.RenderPipeline frontend;
 		final WorldProgramGroup group;
 		final int renderStage;
 		final boolean celestial;
@@ -529,7 +529,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		final String layoutKey;
 		final int[] defaultBlend;
 
-		WorldPipelineBinding(final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend,
+		WorldPipelineBinding(final com.mojang.blaze3d.pipeline.RenderPipeline frontend,
 			final WorldProgramGroup group, final int renderStage, final boolean celestial, final float alphaTestRef,
 			final boolean keepVanillaSampler, final boolean useDynTextureMat, final int[] layout, final int[] defaultBlend) {
 			this.frontend = frontend;
@@ -638,7 +638,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 	private int savedFbo;
 
 	private boolean worldPipelinesInitialized;
-	private com.mojang.renderpearl.frontend.FrontendRenderPipeline solidFrontend;
+	private com.mojang.blaze3d.pipeline.RenderPipeline solidFrontend;
 	private Object solidPipeline;
 	private Object solidMultiPipeline;
 	private Object cutoutPipeline;
@@ -1510,9 +1510,10 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 
 	private static int[] defaultEntityLayout() {
 		try {
-			Object compiled = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(net.minecraft.client.renderer.RenderPipelines.ENTITY_SOLID);
-			if (compiled instanceof com.mojang.renderpearl.frontend.FrontendRenderPipeline f) {
-				return pipelineLayout(f.backendRenderPipeline(), f);
+			com.mojang.blaze3d.pipeline.RenderPipeline rp = net.minecraft.client.renderer.RenderPipelines.ENTITY_SOLID;
+			Object be = backend(rp);
+			if (be != null) {
+				return pipelineLayout(be, rp);
 			}
 		} catch (RuntimeException ignored) {
 		}
@@ -1534,7 +1535,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 	}
 
 	private static String classifyWorldPipelineProgram(final com.mojang.blaze3d.pipeline.RenderPipeline rp) {
-		net.minecraft.resources.Identifier vs = rp.getShaders().get(com.mojang.blaze3d.shaders.ShaderType.VERTEX);
+		net.minecraft.resources.Identifier vs = rp.getVertexShader();
 		if (vs == null) {
 			return null;
 		}
@@ -3563,19 +3564,19 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		}
 	}
 
-	private static int[] extractPipelineBlend(final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend) {
+	private static int[] extractPipelineBlend(final com.mojang.blaze3d.pipeline.RenderPipeline frontend) {
 		if (frontend == null) {
 			return null;
 		}
-		List<com.mojang.renderpearl.api.pipeline.ColorTargetState> states = frontend.colorTargetStates();
-		if (states == null || states.isEmpty() || states.get(0) == null) {
+		com.mojang.blaze3d.pipeline.ColorTargetState[] states = frontend.getColorTargetStates();
+		if (states == null || states.length == 0 || states[0] == null) {
 			return null;
 		}
-		java.util.Optional<com.mojang.renderpearl.api.pipeline.BlendFunction> opt = states.get(0).blendFunction();
+		java.util.Optional<com.mojang.blaze3d.pipeline.BlendFunction> opt = states[0].blendFunction();
 		if (opt.isEmpty()) {
 			return null;
 		}
-		com.mojang.renderpearl.api.pipeline.BlendFunction bf = opt.get();
+		com.mojang.blaze3d.pipeline.BlendFunction bf = opt.get();
 		int sRgb = glBlendFactor(bf.color().sourceFactor());
 		int dRgb = glBlendFactor(bf.color().destFactor());
 		int sA = glBlendFactor(bf.alpha().sourceFactor());
@@ -3586,7 +3587,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		return new int[] {sRgb, dRgb, sA, dA};
 	}
 
-	private static int glBlendFactor(final com.mojang.renderpearl.api.pipeline.BlendFactor f) {
+	private static int glBlendFactor(final com.mojang.blaze3d.platform.BlendFactor f) {
 		if (f == null) {
 			return -1;
 		}
@@ -3705,16 +3706,16 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 	}
 
 	// SPIR-V attribute locations for {Position, Color, UV0, UV2, Normal}
-	private static int[] pipelineLayout(final Object backend, final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend) {
+	private static int[] pipelineLayout(final Object backend, final com.mojang.blaze3d.pipeline.RenderPipeline frontend) {
 		int[] out = {-1, -1, -1, -1, -1};
 		if (!(backend instanceof com.mojang.blaze3d.opengl.GlRenderPipeline gl)) {
 			return new int[] {0, 1, 2, 4, 5};
 		}
-		int[] offsets = gl.vertexArray().web263Offsets;
 		int[] want = {0, 12, 16, 28, 32}; // fallback ENTITY byte offsets
-		if (frontend != null && !frontend.vertexFormats().isEmpty()) {
-			com.mojang.blaze3d.vertex.VertexFormat vf = frontend.vertexFormats().get(0);
-			if (vf != null) {
+		if (frontend != null) {
+			com.mojang.blaze3d.vertex.VertexFormat[] vfs = frontend.getVertexFormatBindings();
+			if (vfs != null && vfs.length > 0 && vfs[0] != null) {
+				com.mojang.blaze3d.vertex.VertexFormat vf = vfs[0];
 				String[] names = {"Position", "Color", "UV0", "UV2", "Normal"};
 				for (int i = 0; i < names.length; i++) {
 					com.mojang.blaze3d.vertex.VertexFormatElement el = vf.getElement(names[i]);
@@ -3723,15 +3724,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 			}
 		}
 		for (int i = 0; i < want.length; i++) {
-			if (want[i] < 0) {
-				continue;
-			}
-			for (int loc = 0; loc < offsets.length; loc++) {
-				if (offsets[loc] == want[i]) {
-					out[i] = loc;
-					break;
-				}
-			}
+			out[i] = want[i] < 0 ? -1 : i;
 		}
 		return out;
 	}
@@ -4477,52 +4470,13 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 
 	private void initWorldPipelines() {
 		this.worldPipelinesInitialized = true;
-		Object solidCompiled = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(net.minecraft.client.renderer.RenderPipelines.SOLID_TERRAIN);
-		if (solidCompiled instanceof com.mojang.renderpearl.frontend.FrontendRenderPipeline sf) {
-			this.solidFrontend = sf;
-			this.solidPipeline = sf.backendRenderPipeline();
-		} else {
-			this.solidPipeline = null;
-		}
-		this.solidMultiPipeline = backend(net.minecraft.client.renderer.RenderPipelines.SOLID_TERRAIN_MULTIDRAW);
+		this.solidFrontend = net.minecraft.client.renderer.RenderPipelines.SOLID_TERRAIN;
+		this.solidPipeline = backend(this.solidFrontend);
+		this.solidMultiPipeline = null;
 		this.cutoutPipeline = backend(net.minecraft.client.renderer.RenderPipelines.CUTOUT_TERRAIN);
-		this.cutoutMultiPipeline = backend(net.minecraft.client.renderer.RenderPipelines.CUTOUT_TERRAIN_MULTIDRAW);
+		this.cutoutMultiPipeline = null;
 		this.translucentPipeline = backend(net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_TERRAIN);
-		this.translucentMultiPipeline = backend(net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_TERRAIN_MULTIDRAW);
-
-		int covered = 0;
-		for (com.mojang.blaze3d.pipeline.RenderPipeline rp : net.minecraft.client.renderer.RenderPipelines.requiredPipelines()) {
-			String key = classifyWorldPipelineProgram(rp);
-			if (key == null) {
-				continue;
-			}
-			WorldProgramGroup group = this.resolveWorldGroup(key);
-			if (group == null || group.terrainLayout) {
-				continue;
-			}
-			Object compiled = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(rp);
-			if (!(compiled instanceof com.mojang.renderpearl.frontend.FrontendRenderPipeline f)) {
-				continue;
-			}
-			Object be = f.backendRenderPipeline();
-			int[] layout = pipelineLayout(be, f);
-			if (layout[0] < 0) {
-				continue; // vertex-less pipeline (e.g., 26.3 core/clouds): let vanilla draw it
-			}
-			String vsPath = rp.getShaders().get(com.mojang.blaze3d.shaders.ShaderType.VERTEX).getPath();
-			String loc = rp.getLocation().getPath();
-			int stage = classifyRenderStage(loc, vsPath);
-			boolean celestial = loc.contains("celestial");
-			float alphaRef = classifyAlphaTestRef(loc, vsPath);
-			boolean keepVanillaSampler = !vsPath.equals("core/block");
-			boolean useDynTextureMat = usesDynTextureMatrix(rp, vsPath, loc);
-			int[] defaultBlend = extractPipelineBlend(f);
-			this.worldPipelineBindings.put(be, new WorldPipelineBinding(f, group, stage, celestial, alphaRef, keepVanillaSampler, useDynTextureMat, layout, defaultBlend));
-			covered++;
-		}
-		if (covered > 0) {
-			this.log.add("world programs cover " + covered + " vanilla entity/block/sky/particle pipelines");
-		}
+		this.translucentMultiPipeline = null;
 	}
 
 	private boolean isSolidTerrain(final Object pipeline) {
@@ -4584,7 +4538,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 		Pass current = this.getWorldFboPass(bound);
 
 		Pass want = null;
-		com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend = null;
+		com.mojang.blaze3d.pipeline.RenderPipeline frontend = null;
 		int stage = ShaderUniforms.STAGE_NONE;
 		float alphaRef = 0.0F;
 		boolean keepVanillaSampler = false;
@@ -5320,41 +5274,37 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 	}
 
 	private static Object backend(final com.mojang.blaze3d.pipeline.RenderPipeline pipeline) {
-		Object compiled = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(pipeline);
-		return compiled instanceof com.mojang.renderpearl.frontend.FrontendRenderPipeline f ? f.backendRenderPipeline() : null;
+		try {
+			com.mojang.blaze3d.pipeline.CompiledRenderPipeline compiled = com.mojang.blaze3d.systems.RenderSystem.getDevice().precompilePipeline(pipeline);
+			return compiled instanceof com.mojang.blaze3d.opengl.GlRenderPipeline gl ? gl : null;
+		} catch (Throwable t) {
+			return null;
+		}
 	}
 
 	private static int uboSlot(final Map<String, Integer> indices, final com.mojang.blaze3d.opengl.GlProgram vanilla, final String name) {
-		int index = indices.getOrDefault(name, -1);
-		com.mojang.blaze3d.opengl.Uniform u = index < 0 ? null : vanilla.getUniform(index);
+		com.mojang.blaze3d.opengl.Uniform u = vanilla.getUniform(name);
 		return u instanceof com.mojang.blaze3d.opengl.Uniform.Ubo ubo ? ubo.blockBinding() : -1;
 	}
 
 	private static int samplerSlot(final Map<String, Integer> indices, final com.mojang.blaze3d.opengl.GlProgram vanilla, final String name) {
-		int index = indices.getOrDefault(name, -1);
-		com.mojang.blaze3d.opengl.Uniform u = index < 0 ? null : vanilla.getUniform(index);
+		com.mojang.blaze3d.opengl.Uniform u = vanilla.getUniform(name);
 		return u instanceof com.mojang.blaze3d.opengl.Uniform.Sampler s ? s.samplerIndex() : -1;
 	}
 
 	private int[] resolvePipelineInterface(final com.mojang.blaze3d.opengl.GlRenderPipeline pipeline,
-		final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend) {
+		final com.mojang.blaze3d.pipeline.RenderPipeline frontend) {
 		int[] cached = this.pipelineInterfaceCache.get(pipeline);
 		if (cached != null) {
 			return cached;
 		}
-		com.mojang.renderpearl.frontend.FrontendRenderPipeline f = frontend != null ? frontend : this.solidFrontend;
+		com.mojang.blaze3d.pipeline.RenderPipeline f = frontend != null ? frontend : this.solidFrontend;
 		if (f == null) {
-			Object compiled = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(net.minecraft.client.renderer.RenderPipelines.SOLID_TERRAIN);
-			if (compiled instanceof com.mojang.renderpearl.frontend.FrontendRenderPipeline sf) {
-				this.solidFrontend = sf;
-				f = sf;
-			}
-		}
-		if (f == null) {
-			throw new IllegalStateException("world pipeline is not a frontend pipeline");
+			f = net.minecraft.client.renderer.RenderPipelines.SOLID_TERRAIN;
+			this.solidFrontend = f;
 		}
 		com.mojang.blaze3d.opengl.GlProgram vanilla = pipeline.program();
-		Map<String, Integer> indices = f.uniformIndices();
+		Map<String, Integer> indices = null;
 		int[] slots = new int[] {
 			uboSlot(indices, vanilla, "Globals"),
 			uboSlot(indices, vanilla, "ChunkSection"),
@@ -5367,7 +5317,7 @@ public final class ShaderPackRuntime implements ShaderPackBackend {
 	}
 
 	private void bindWorldInterface(final Pass pass, final com.mojang.blaze3d.opengl.GlRenderPipeline pipeline,
-		final com.mojang.renderpearl.frontend.FrontendRenderPipeline frontend) {
+		final com.mojang.blaze3d.pipeline.RenderPipeline frontend) {
 		int[] slots = this.resolvePipelineInterface(pipeline, frontend);
 		int program = pass.program;
 		if (pass.globalsBlock >= 0 && slots[0] >= 0 && pass.boundGlobalsSlot != slots[0]) {

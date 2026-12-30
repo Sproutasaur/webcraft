@@ -1,1 +1,1 @@
-[]
+[{"start":2293,"delete":0,"insert":"   public static java.util.function.Function<Screen, Screen> openToLanScreen;\n   public static java.util.function.Function<Screen, Screen> modsScreen;\n"}]

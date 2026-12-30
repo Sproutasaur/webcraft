@@ -897,7 +897,22 @@ public final class WebWorkerLodSampler {
 		clearHeightCache();
 		cachedLevel = level;
 		cachedRandomState = rs;
-		cachedBiomeResolver = gen.getBiomeSource().createCachingResolver(rs);
+		final net.minecraft.world.level.biome.BiomeSource biomeSource = gen.getBiomeSource();
+		final net.minecraft.world.level.biome.Climate.Sampler climateSampler = rs.sampler();
+		cachedBiomeResolver = new BiomeResolver() {
+			private final java.util.HashMap<Long, Holder<Biome>> cache = new java.util.HashMap<>();
+
+			@Override
+			public Holder<Biome> getNoiseBiome(final int x, final int y, final int z, final net.minecraft.world.level.biome.Climate.Sampler sampler) {
+				long key = ((long) x & 0x3FFFFFFL) << 38 | ((long) z & 0x3FFFFFFL) << 12 | ((long) y & 0xFFFL);
+				Holder<Biome> holder = this.cache.get(key);
+				if (holder == null) {
+					holder = biomeSource.getNoiseBiome(x, y, z, climateSampler);
+					this.cache.put(key, holder);
+				}
+				return holder;
+			}
+		};
 		cachedIsFlat = gen instanceof FlatLevelSource;
 		if (cachedIsFlat) {
 			FlatLevelSource flat = (FlatLevelSource) gen;
@@ -1127,7 +1142,7 @@ public final class WebWorkerLodSampler {
 				if (c11 > maxC) { maxC = c11; }
 
 				int sampleBiomeY = Math.max(avgY, seaLevel);
-				Holder<Biome> holder = biomeResolver.getNoiseBiome(wx >> 2, sampleBiomeY >> 2, wz >> 2);
+				Holder<Biome> holder = biomeResolver.getNoiseBiome(wx >> 2, sampleBiomeY >> 2, wz >> 2, null);
 				Biome biome = holder != null ? holder.value() : null;
 				String bPath = holder != null ? biomePath(holder) : "";
 
@@ -1268,7 +1283,7 @@ public final class WebWorkerLodSampler {
 				if (c11 > maxC) { maxC = c11; }
 
 				int sampleBiomeY = Math.max(avgY, seaLevel);
-				Holder<Biome> holder = biomeResolver.getNoiseBiome(wx >> 2, sampleBiomeY >> 2, wz >> 2);
+				Holder<Biome> holder = biomeResolver.getNoiseBiome(wx >> 2, sampleBiomeY >> 2, wz >> 2, null);
 				Biome biome = holder != null ? holder.value() : null;
 				String bPath = holder != null ? biomePath(holder) : "";
 
@@ -1411,7 +1426,7 @@ public final class WebWorkerLodSampler {
 
 				int solidY = Math.max(minY, h);
 				int sampleBiomeY = Math.max(solidY, seaLevel);
-				Holder<Biome> holder = biomeResolver.getNoiseBiome(wx >> 2, sampleBiomeY >> 2, wz >> 2);
+				Holder<Biome> holder = biomeResolver.getNoiseBiome(wx >> 2, sampleBiomeY >> 2, wz >> 2, null);
 				Biome biome = holder != null ? holder.value() : null;
 				String bPath = holder != null ? biomePath(holder) : "";
 

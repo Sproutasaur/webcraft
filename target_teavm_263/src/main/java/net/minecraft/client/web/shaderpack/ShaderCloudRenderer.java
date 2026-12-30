@@ -212,7 +212,7 @@ public final class ShaderCloudRenderer implements AutoCloseable {
 		if (this.quadCount > 0) {
 			this.ensureWhiteTextureView();
 			AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-			indices.requestIndexCount(6 * this.quadCount);
+			indices.getBuffer(6 * this.quadCount);
 		}
 	}
 
@@ -426,7 +426,7 @@ public final class ShaderCloudRenderer implements AutoCloseable {
 			? RenderPipelines.ENTITY_TRANSLUCENT_CULL
 			: RenderPipelines.ENTITY_TRANSLUCENT;
 		AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-		GpuBuffer indexBuffer = indices.getBuffer();
+		GpuBuffer indexBuffer = indices.getBuffer(6 * this.quadCount);
 		this.mvScratch.set(RenderSystem.getModelViewMatrixCopy()).translate(this.offsetX, this.offsetY, this.offsetZ);
 		GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(this.mvScratch);
 		GpuSampler nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
@@ -437,12 +437,12 @@ public final class ShaderCloudRenderer implements AutoCloseable {
 		ShaderPacks.beginCloudDraw();
 		try {
 			RenderSystem.bindDefaultUniforms(renderPass);
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+			renderPass.setPipeline(pipeline);
 			renderPass.setUniform("DynamicTransforms", dynamicTransforms);
-			renderPass.setUniform("Sampler0", whiteView, nearest);
+			renderPass.bindTexture("Sampler0", whiteView, nearest);
 			if (mc != null && mc.gameRenderer != null) {
-				renderPass.setUniform("Sampler1", mc.gameRenderer.overlayTexture().getTextureView(), nearest);
-				renderPass.setUniform("Sampler2", mc.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+				renderPass.bindTexture("Sampler1", mc.gameRenderer.overlayTexture().getTextureView(), nearest);
+				renderPass.bindTexture("Sampler2", mc.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 			}
 			renderPass.setVertexBuffer(0, this.vertexBuffer.slice(0L, (long) this.quadCount * QUAD_BYTES));
 			renderPass.setIndexBuffer(indexBuffer, indices.type());

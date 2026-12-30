@@ -97,7 +97,7 @@ public class CreditsScreen extends Screen {
 	protected void init() {
 		int y = this.height / 2 + 44;
 		this.addRenderableWidget(
-			Button.builder(Component.literal("GitHub"), button -> com.mojang.blaze3d.Blaze3D.openUri(java.net.URI.create(Credits.URL)))
+			Button.builder(Component.literal("GitHub"), button -> net.minecraft.client.web.WebMain.openUri(java.net.URI.create(Credits.URL)))
 				.bounds(this.width / 2 - 100, y, 98, 20)
 				.build()
 		);

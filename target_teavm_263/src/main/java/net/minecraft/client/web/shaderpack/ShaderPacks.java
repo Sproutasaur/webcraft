@@ -8,7 +8,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.webgpu.WebGpuBackend;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import com.mojang.renderpearl.backend.opengl.GlApi;
 import com.mojang.blaze3d.opengl.GlTexture;
 import java.io.ByteArrayOutputStream;
@@ -637,9 +636,8 @@ public final class ShaderPacks {
 			return false;
 		}
 		com.mojang.blaze3d.systems.DeviceInfo info = device.getDeviceInfo();
-		return info.limits().maxDrawIndirectDrawCount() > 0
-			&& info.features().nonZeroFirstInstance()
-			&& !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();
+		return info.limits().maxMultiDrawDirectInterleavedDrawCount() > 0
+			&& info.features().nonZeroFirstInstance();
 	}
 
 	private static ShaderPackBackend createRuntime(final ShaderPack.Directives directives) {
@@ -1169,13 +1167,6 @@ public final class ShaderPacks {
 		}
 	}
 
-	/** Called by backend command encoders (e.g. WebGPU) when a backend render pipeline is bound. */
-	public static void onPipelineBound(final BackendRenderPipeline pipeline) {
-		ShaderPackBackend rt = runtime;
-		if (rt != null) {
-			rt.onPipelineBound(pipeline);
-		}
-	}
 
 	/**
 	 * A pack being built. Translating, compiling, linking and warming up run incrementally (one

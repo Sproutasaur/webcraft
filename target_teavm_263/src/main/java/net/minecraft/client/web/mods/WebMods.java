@@ -2540,8 +2540,8 @@ public final class WebMods {
 
 	private static JsonElement slotDisplayToJson(final SlotDisplay slot, final ContextMap ctx) {
 		if (slot instanceof SlotDisplay.TagSlotDisplay tsd) {
-			Optional<?> keyOpt = tsd.tag().unwrapKey();
-			if (keyOpt.isPresent() && keyOpt.get() instanceof net.minecraft.tags.TagKey<?> tk && tk.location() != null) {
+			net.minecraft.tags.TagKey<?> tk = tsd.tag();
+			if (tk != null && tk.location() != null) {
 				return JsonParser.parseString("\"" + ModJarInspector.escapeJson("#" + tk.location().toString()) + "\"");
 			}
 		}

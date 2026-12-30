@@ -405,12 +405,12 @@ public final class WebModDynamicRegistry {
 
 	/** Returns true when {@code id} exists in {@link BuiltInRegistries#CONTEXT_INT_PROVIDER_TYPE}. */
 	public static boolean isKnownContextIntProviderType(final String id) {
-		return isKnownBuiltInKey(BuiltInRegistries.CONTEXT_INT_PROVIDER_TYPE, id);
+		return isKnownBuiltInKey(BuiltInRegistries.INT_PROVIDER_TYPE, id);
 	}
 
 	/** Returns true when {@code id} exists in {@link BuiltInRegistries#CONTEXT_FLOAT_PROVIDER_TYPE}. */
 	public static boolean isKnownContextFloatProviderType(final String id) {
-		return isKnownBuiltInKey(BuiltInRegistries.CONTEXT_FLOAT_PROVIDER_TYPE, id);
+		return isKnownBuiltInKey(BuiltInRegistries.FLOAT_PROVIDER_TYPE, id);
 	}
 
 	/** Returns true when {@code id} exists in {@link BuiltInRegistries#LOOT_CONDITION_TYPE}. */
@@ -824,9 +824,6 @@ public final class WebModDynamicRegistry {
 								boolean isHangingSign = targetBlock instanceof CeilingHangingSignBlock
 									|| "hanging_sign".equals(itemKind) || s.loc.getPath().endsWith("_hanging_sign");
 								applyDynamicItemDescription(ip, s.loc, s.props, true);
-								if (isSignTarget) {
-									ip.signText();
-								}
 								if (isHangingSign && wallBlock != null) {
 									item = new HangingSignItem(targetBlock, wallBlock, ip);
 								} else if (wallBlock != null) {
@@ -1043,16 +1040,6 @@ public final class WebModDynamicRegistry {
 					cb.set(DataComponents.RARITY, rar);
 				}
 			}
-			if (getBool(props, "signText", false)
-					|| item instanceof HangingSignItem
-					|| (item instanceof StandingAndWallBlockItem sw && sw.getBlock() instanceof SignBlock)) {
-				cb.set(DataComponents.SIGN_TEXT_FRONT, SignText.EMPTY);
-				cb.set(DataComponents.SIGN_TEXT_BACK, SignText.EMPTY);
-			}
-		} else if (item instanceof HangingSignItem
-				|| (item instanceof StandingAndWallBlockItem sw && sw.getBlock() instanceof SignBlock)) {
-			cb.set(DataComponents.SIGN_TEXT_FRONT, SignText.EMPTY);
-			cb.set(DataComponents.SIGN_TEXT_BACK, SignText.EMPTY);
 		}
 		holder.bindComponents(cb.build());
 	}
@@ -2036,7 +2023,7 @@ public final class WebModDynamicRegistry {
 			case "hanging_sign" -> SoundType.HANGING_SIGN;
 			case "shelf" -> SoundType.SHELF;
 			case "chiseled_bookshelf" -> SoundType.CHISELED_BOOKSHELF;
-			case "poplar_leaves" -> SoundType.POPLAR_LEAVES;
+			case "poplar_leaves" -> SoundType.AZALEA_LEAVES;
 			case "grass" -> SoundType.GRASS;
 			case "wet_grass" -> SoundType.WET_GRASS;
 			case "lily_pad" -> SoundType.LILY_PAD;
@@ -3312,7 +3299,7 @@ public final class WebModDynamicRegistry {
 				submitNodeCollector.submitModel(
 					this.waterPatchModel, Unit.INSTANCE, poseStack,
 					this.waterPatchModel.renderType(this.texture), packedLight,
-					OverlayTexture.NO_OVERLAY, state.outlineColor);
+					OverlayTexture.NO_OVERLAY, state.outlineColor, null);
 			}
 		}
 	}
@@ -3503,8 +3490,15 @@ public final class WebModDynamicRegistry {
 	}
 
 	private static final class WebModFallingBlock extends FallingBlock {
+		private static final com.mojang.serialization.MapCodec<WebModFallingBlock> CODEC = simpleCodec(WebModFallingBlock::new);
+
 		WebModFallingBlock(final Properties props) {
 			super(props);
+		}
+
+		@Override
+		protected com.mojang.serialization.MapCodec<? extends FallingBlock> codec() {
+			return CODEC;
 		}
 
 		@Override

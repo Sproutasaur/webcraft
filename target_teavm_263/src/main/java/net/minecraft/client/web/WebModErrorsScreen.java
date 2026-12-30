@@ -182,7 +182,7 @@ public class WebModErrorsScreen extends Screen {
 
 	private void openDiscord() {
 		try {
-			Blaze3D.openUri(URI.create(DISCORD_URL));
+			net.minecraft.client.web.WebMain.openUri(URI.create(DISCORD_URL));
 		} catch (Throwable ignored) {
 		}
 	}

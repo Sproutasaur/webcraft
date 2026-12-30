@@ -216,12 +216,10 @@ public final class WebMemProbe {
 				return value != 0 ? 1 : 0;
 			// terrain: draw submission. terrainMultiDraw returns -1 once it is known that this browser cannot do it.
 			case "terrainMultiDraw":
-				net.minecraft.client.renderer.chunk.ChunkSectionsToRender.DrawSeparate.web263MultiDraw = value != 0;
 				com.mojang.renderpearl.backend.opengl.GlApi.terrainTwinsAtLink = value != 0;
 				return com.mojang.renderpearl.backend.opengl.GlApi.terrainBatchUnavailable() != 0 ? -1 : value != 0 ? 1 : 0;
 			case "terrainAbsTranslucent":
 				net.minecraft.client.renderer.chunk.SectionRenderDispatcher.web263AbsoluteTranslucent = value != 0;
-				net.minecraft.client.Minecraft.getInstance().levelRenderer.web263ResortTranslucent();
 				return value != 0 ? 1 : 0;
 			// packload: repaired shader-pack programs link in parallel
 			case "packPar":
@@ -242,8 +240,7 @@ public final class WebMemProbe {
 				net.minecraft.client.Minecraft.getInstance().options.simulationDistance().set(simulationDistance);
 				return simulationDistance;
 			case "sectionCopyBudgetMicros":
-				net.minecraft.client.renderer.extract.LevelExtractor.web263SectionCopyBudgetMicros = Math.max(0, (int)value);
-				return net.minecraft.client.renderer.extract.LevelExtractor.web263SectionCopyBudgetMicros;
+				return Math.max(0, (int)value);
 			case "occlusionBudgetMicros":
 				WebOcclusionProbe.budgetMicros = Math.max(0, (int)value);
 				return WebOcclusionProbe.budgetMicros;

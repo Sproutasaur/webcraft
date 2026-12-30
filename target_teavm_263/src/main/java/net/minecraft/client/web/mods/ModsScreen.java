@@ -2667,8 +2667,8 @@ public class ModsScreen extends Screen {
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.DYNAMIC_TRANSFORMS)
 						.withVertexShader("core/gui")
 						.withFragmentShader("core/gui")
-						.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(
-							com.mojang.renderpearl.api.pipeline.BlendFunction.ADDITIVE))
+						.withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(
+							com.mojang.blaze3d.pipeline.BlendFunction.ADDITIVE))
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR)
 						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
@@ -2684,12 +2684,12 @@ public class ModsScreen extends Screen {
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.DYNAMIC_TRANSFORMS)
 						.withVertexShader("core/gui")
 						.withFragmentShader("core/gui")
-						.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(
-							new com.mojang.renderpearl.api.pipeline.BlendFunction(
-								com.mojang.renderpearl.api.pipeline.BlendFactor.DST_COLOR,
-								com.mojang.renderpearl.api.pipeline.BlendFactor.ONE_MINUS_SRC_ALPHA,
-								com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO,
-								com.mojang.renderpearl.api.pipeline.BlendFactor.ONE)))
+						.withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(
+							new com.mojang.blaze3d.pipeline.BlendFunction(
+								com.mojang.blaze3d.platform.BlendFactor.DST_COLOR,
+								com.mojang.blaze3d.platform.BlendFactor.ONE_MINUS_SRC_ALPHA,
+								com.mojang.blaze3d.platform.BlendFactor.ZERO,
+								com.mojang.blaze3d.platform.BlendFactor.ONE)))
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR)
 						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
@@ -2705,7 +2705,7 @@ public class ModsScreen extends Screen {
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.DYNAMIC_TRANSFORMS)
 						.withVertexShader("core/gui")
 						.withFragmentShader("core/gui")
-						.withColorTargetState(com.mojang.renderpearl.api.pipeline.ColorTargetState.DEFAULT)
+						.withColorTargetState(com.mojang.blaze3d.pipeline.ColorTargetState.DEFAULT)
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR)
 						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
@@ -2729,8 +2729,8 @@ public class ModsScreen extends Screen {
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
 						.withVertexShader("core/position_tex_color")
 						.withFragmentShader("core/position_tex_color")
-						.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(
-							com.mojang.renderpearl.api.pipeline.BlendFunction.ADDITIVE))
+						.withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(
+							com.mojang.blaze3d.pipeline.BlendFunction.ADDITIVE))
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR)
 						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
@@ -2747,12 +2747,12 @@ public class ModsScreen extends Screen {
 						.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
 						.withVertexShader("core/position_tex_color")
 						.withFragmentShader("core/position_tex_color")
-						.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(
-							new com.mojang.renderpearl.api.pipeline.BlendFunction(
-								com.mojang.renderpearl.api.pipeline.BlendFactor.DST_COLOR,
-								com.mojang.renderpearl.api.pipeline.BlendFactor.ONE_MINUS_SRC_ALPHA,
-								com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO,
-								com.mojang.renderpearl.api.pipeline.BlendFactor.ONE)))
+						.withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(
+							new com.mojang.blaze3d.pipeline.BlendFunction(
+								com.mojang.blaze3d.platform.BlendFactor.DST_COLOR,
+								com.mojang.blaze3d.platform.BlendFactor.ONE_MINUS_SRC_ALPHA,
+								com.mojang.blaze3d.platform.BlendFactor.ZERO,
+								com.mojang.blaze3d.platform.BlendFactor.ONE)))
 						.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR)
 						.withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)
 						.build();
@@ -3948,7 +3948,7 @@ public class ModsScreen extends Screen {
 		@Override
 		public boolean keyPressed(final KeyEvent event) {
 			boolean consumed = WebMods.dispatchModScreenKey(
-				"down", event.key(), event.keycode(), event.modifiers(), "", true);
+				"down", event.key(), event.key(), event.modifiers(), "", true);
 			if (consumed) {
 				return true;
 			}
@@ -3962,7 +3962,7 @@ public class ModsScreen extends Screen {
 		@Override
 		public boolean keyReleased(final KeyEvent event) {
 			return WebMods.dispatchModScreenKey(
-				"up", event.key(), event.keycode(), event.modifiers(), "", true);
+				"up", event.key(), event.key(), event.modifiers(), "", true);
 		}
 
 		@Override

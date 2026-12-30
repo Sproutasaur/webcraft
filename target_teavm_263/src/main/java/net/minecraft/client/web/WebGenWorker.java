@@ -210,7 +210,7 @@ public final class WebGenWorker {
 			return;
 		}
 		d.generator = noise;
-		d.randomState = RandomState.create(access.lookupOrThrow(Registries.NOISE), seed, noise.generatorSettings().value());
+		d.randomState = RandomState.create(noise.generatorSettings().value(), access.lookupOrThrow(Registries.NOISE), seed);
 		d.heights = LevelHeightAccessor.create(minY, height);
 		d.containers = PalettedContainerFactory.create(access);
 		d.biomeSeed = BiomeManager.obfuscateSeed(seed);
@@ -289,54 +289,6 @@ public final class WebGenWorker {
 		return loaded;
 	}
 
-	private static Codec<Biome> terrainBiomeCodec() {
-		BiomeSpecialEffects dummyEffects = new BiomeSpecialEffects.Builder().waterColor(0).build();
-		return RecordCodecBuilder.create(
-			i -> i.group(
-				Codec.BOOL.fieldOf("has_precipitation").forGetter(Biome::hasPrecipitation),
-				Codec.FLOAT.fieldOf("temperature").forGetter(Biome::getBaseTemperature),
-				Biome.TemperatureModifier.CODEC.optionalFieldOf("temperature_modifier", Biome.TemperatureModifier.NONE)
-					.forGetter(b -> Biome.TemperatureModifier.NONE),
-				Codec.FLOAT.fieldOf("downfall").forGetter(b -> 0.0F),
-				WorldCarver.LIST_CODEC.optionalFieldOf("carvers", HolderSet.empty())
-					.forGetter(b -> HolderSet.empty())
-			).apply(i, (hasPrecipitation, temperature, temperatureModifier, downfall, carvers) -> {
-				BiomeGenerationSettings.PlainBuilder gen = new BiomeGenerationSettings.PlainBuilder();
-				for (Holder<WorldCarver> carver : carvers) {
-					gen.addCarver(carver);
-				}
-				return new Biome.BiomeBuilder()
-					.hasPrecipitation(hasPrecipitation)
-					.temperature(temperature)
-					.temperatureAdjustment(temperatureModifier)
-					.downfall(downfall)
-					.specialEffects(dummyEffects)
-					.generationSettings(gen.build())
-					.build();
-			})
-		);
-	}
-
-	private static List<RegistryDataLoader.RegistryData<?>> prunedWorldRegistries() {
-		List<RegistryDataLoader.RegistryData<?>> pruned = new ArrayList<>(9);
-		for (RegistryDataLoader.RegistryData<?> data : RegistryDataLoader.WORLD_REGISTRIES) {
-			ResourceKey<? extends Registry<?>> key = data.key();
-			if (key.equals(Registries.BIOME)) {
-				pruned.add(new RegistryDataLoader.RegistryData<>(Registries.BIOME, terrainBiomeCodec(), RegistryValidator.none()));
-			} else if (key.equals(Registries.CARVER)
-				|| key.equals(Registries.NOISE_SETTINGS)
-				|| key.equals(Registries.NOISE)
-				|| key.equals(Registries.DENSITY_FUNCTION)
-				|| key.equals(Registries.MATERIAL_RULE)
-				|| key.equals(Registries.MATERIAL_CONDITION)
-				|| key.equals(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
-				|| key.equals(Registries.BLOCK_STATE_PROVIDER)) {
-				pruned.add(data);
-			}
-		}
-		return pruned;
-	}
-
 	private static RegistryAccess.Frozen loadWorldgenRegistries(
 		final WorldDataConfiguration config,
 		final boolean pruned
@@ -347,12 +299,12 @@ public final class WebGenWorker {
 		try (CloseableResourceManager resources = opened.getSecond()) {
 			LayeredRegistryAccess<RegistryLayer> initial = RegistryLayer.createRegistryAccess();
 			List<Registry.PendingTags<?>> staticTags = TagLoader.loadTagsForExistingRegistries(resources, initial.getLayer(RegistryLayer.STATIC));
-			RegistryAccess.Frozen loadContext = initial.getAccessForLoading(RegistryLayer.WORLD);
+			RegistryAccess.Frozen loadContext = initial.getAccessForLoading(RegistryLayer.WORLDGEN);
 			List<HolderLookup.RegistryLookup<?>> lookups = TagLoader.buildUpdatedLookups(loadContext, staticTags);
-			List<RegistryDataLoader.RegistryData<?>> registries = pruned ? prunedWorldRegistries() : RegistryDataLoader.WORLD_REGISTRIES;
+			List<RegistryDataLoader.RegistryData<?>> registries = RegistryDataLoader.WORLDGEN_REGISTRIES;
 			RegistryAccess.Frozen worldgen = RegistryDataLoader.load(resources, lookups, registries, Util.backgroundExecutor()).join();
 			staticTags.forEach(Registry.PendingTags::apply);
-			return initial.replaceFrom(RegistryLayer.WORLD, worldgen).compositeAccess();
+			return initial.replaceFrom(RegistryLayer.WORLDGEN, worldgen).compositeAccess();
 		}
 	}
 
@@ -380,46 +332,14 @@ public final class WebGenWorker {
 				out.writeBoolean(true);
 				WebGenCodec.writeBiomes(out, chunk);
 			} else {
-				Beardifier beardifier = WebGenCodec.readBeardifier(buf);
-				int sectionCount = d.sectionCount;
-				PalettedContainer<Holder<Biome>>[] neighborBiomes = d.neighborBiomes;
-				for (int slot = 0; slot < 9; slot++) {
-					if (slot == 4) {
-						WebGenCodec.readBiomes(buf, chunk);
-						chunk.setPersistedStatus(ChunkStatus.BIOMES);
-					} else {
-						WebGenCodec.readBiomeContainers(buf, neighborBiomes, slot * sectionCount, sectionCount);
-					}
-				}
-				d.currentChunk = chunk;
-				d.currentX = x;
-				d.currentZ = z;
-				d.biomes.clearPositionCache();
-				Set<Holder<Biome>> possible = d.possibleBiomes;
-				possible.clear();
-				try {
-					chunk.collectBiomesInPalette(possible);
-					for (int slot = 0; slot < 9; slot++) {
-						if (slot == 4) {
-							continue;
-						}
-						int base = slot * sectionCount;
-						for (int s = 0; s < sectionCount; s++) {
-							neighborBiomes[base + s].forEachInPalette(possible::add);
-						}
-					}
-					d.generator.web263BuildTerrain(chunk, beardifier, d.randomState, d.biomes, possible, d.carverBiomeCache);
-				} finally {
-					d.currentChunk = null;
-					possible.clear();
-				}
-				Heightmap.primeHeightmaps(chunk, terrainHeightmaps());
-				out.writeBoolean(true);
-				WebGenCodec.writeTerrain(out, chunk);
-			}
-			if (++d.jobsSinceGc >= 16) {
-				d.jobsSinceGc = 0;
-				d.randomState.garbageCollect();
+				out.release();
+				out = WebGenCodec.buf(128);
+				out.writeByte(WebGenCodec.RESULT);
+				out.writeInt(id);
+				out.writeBoolean(false);
+				out.writeUtf("generator terrain offload disabled on 26.2");
+				post(WebGenCodec.toInt8AndRelease(out));
+				return;
 			}
 		} catch (Throwable e) {
 			out.release();

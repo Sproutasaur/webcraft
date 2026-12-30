@@ -418,7 +418,7 @@ final class WebModsClientApiV2 {
 		Screen target = switch (key) {
 			case "title" -> new TitleScreen();
 			case "pause" -> mc.level != null ? new PauseScreen(true) : null;
-			case "options" -> new OptionsScreen(parent, mc.options);
+			case "options" -> new OptionsScreen(parent, mc.options, false);
 			case "video" -> new VideoSettingsScreen(parent, mc, mc.options);
 			case "controls" -> new ControlsScreen(parent, mc.options);
 			case "chat" -> mc.level != null ? new ChatScreen(arg != null ? arg : "", false) : null;
@@ -439,7 +439,7 @@ final class WebModsClientApiV2 {
 			return;
 		}
 		InteractionHand hand = handOrd == 1 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-		mc.player.swing(hand, SwingAnimation.DEFAULT, true);
+		mc.player.swing(hand, true);
 	}
 
 	private static boolean attackEntity(final int entityId) {
@@ -452,7 +452,7 @@ final class WebModsClientApiV2 {
 			return false;
 		}
 		mc.gameMode.attack(mc.player, e);
-		mc.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		mc.player.swing(InteractionHand.MAIN_HAND, true);
 		return true;
 	}
 
@@ -491,7 +491,7 @@ final class WebModsClientApiV2 {
 			? ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS
 			: ServerboundPlayerActionPacket.Action.DROP_ITEM;
 		mc.getConnection().send(new ServerboundPlayerActionPacket(act, BlockPos.ZERO, Direction.DOWN));
-		mc.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		mc.player.swing(InteractionHand.MAIN_HAND, true);
 		return true;
 	}
 

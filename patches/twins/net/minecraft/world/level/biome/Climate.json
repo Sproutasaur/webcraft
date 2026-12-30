@@ -1,1 +1,1 @@
-[]
+[{"start":10601,"delete":13,"insert":"new ArrayList<>"},{"start":10616,"delete":19,"insert":";\n               for (Pair<Climate"},{"start":10636,"delete":4,"insert":"ParameterPoint, T> "},{"start":10642,"delete":2,"insert":":"},{"start":10645,"delete":0,"insert":"values) {\n                  leaves.add("},{"start":10667,"delete":0,"insert":"<>"},{"start":10697,"delete":68,"insert":""},{"start":10766,"delete":0,"insert":"\n               }"}]

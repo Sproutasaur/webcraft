@@ -1,1 +1,1 @@
-[]
+[{"start":3204,"delete":0,"insert":"   }\n\n   public static int[] churnCounters() {\n      return new int[7];\n"}]

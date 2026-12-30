@@ -64,7 +64,7 @@ public final class Web263SceneScale {
 			return false;
 		}
 		if (spare == null) {
-			spare = new TextureTarget("Scene", w, h, main.colorFormat, main.depthFormat);
+			spare = new TextureTarget("Scene", w, h, true, main.format);
 		} else if (spare.width != w || spare.height != h) {
 			spare.resize(w, h);
 		}
@@ -91,9 +91,9 @@ public final class Web263SceneScale {
 		}
 		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
 			.createRenderPass(() -> "Scene scale", main.colorTextureView, Optional.empty(), null, OptionalDouble.empty())) {
-			pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT));
+			pass.setPipeline(RenderPipelines.TRACY_BLIT);
 			RenderSystem.bindDefaultUniforms(pass);
-			pass.setUniform("InSampler", spare.colorTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+			pass.bindTexture("InSampler", spare.colorTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 			pass.draw(3, 1, 0, 0);
 		}
 	}

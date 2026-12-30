@@ -8,11 +8,11 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.nio.ByteBuffer;
@@ -150,7 +150,7 @@ final class WebMods3DBridge {
 		}
 		camYaw = cameraState.yRot;
 		camPitch = cameraState.xRot;
-		camPartialTicks = cameraState.cameraEntityPartialTicks;
+		camPartialTicks = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		camDepthFar = cameraState.depthFar;
 		if (cameraState.viewRotationMatrix != null) {
 			cameraState.viewRotationMatrix.get(viewMatScratch);
@@ -564,7 +564,7 @@ final class WebMods3DBridge {
 		return true;
 	}
 
-	private static CompiledRenderPipeline getCompiledTexPipeline(final int key) {
+	private static RenderPipeline getCompiledTexPipeline(final int key) {
 		int slot = key & 0xF;
 		if (texPipelines == null) {
 			texPipelines = new RenderPipeline[16];
@@ -593,7 +593,7 @@ final class WebMods3DBridge {
 				.build();
 			texPipelines[slot] = pipe;
 		}
-		return RenderSystem.getCompiledPipelineNullable(pipe);
+		return pipe;
 	}
 
 	private static boolean recordBatch(final int pipelineKey, final int firstVert, final int vertCount) {
@@ -680,7 +680,7 @@ final class WebMods3DBridge {
 		return true;
 	}
 
-	private static CompiledRenderPipeline getCompiledPipeline(final int key) {
+	private static RenderPipeline getCompiledPipeline(final int key) {
 		if (key < 0 || key >= PIPELINE_SLOTS) {
 			return null;
 		}
@@ -711,7 +711,7 @@ final class WebMods3DBridge {
 				.build();
 			pipelines[key] = pipe;
 		}
-		return RenderSystem.getCompiledPipelineNullable(pipe);
+		return pipe;
 	}
 
 	private static void flush(final CameraRenderState cameraState, final RenderTarget mainTarget) {
@@ -775,7 +775,7 @@ final class WebMods3DBridge {
 							continue;
 						}
 						if (key != boundKey) {
-							CompiledRenderPipeline compiled = getCompiledPipeline(key);
+							RenderPipeline compiled = getCompiledPipeline(key);
 							if (compiled == null) {
 								continue;
 							}
@@ -825,14 +825,14 @@ final class WebMods3DBridge {
 						}
 						int key = texBatchPipelineKeys[i];
 						if (key != boundTexKey) {
-							CompiledRenderPipeline compiled = getCompiledTexPipeline(key);
+							RenderPipeline compiled = getCompiledTexPipeline(key);
 							if (compiled == null) {
 								continue;
 							}
 							renderPass.setPipeline(compiled);
 							boundTexKey = key;
 						}
-						renderPass.setUniform("Sampler0", view, samp);
+						renderPass.bindTexture("Sampler0", view, samp);
 						renderPass.draw(vCount, 1, texBatchFirstVerts[i], 0);
 					}
 				}

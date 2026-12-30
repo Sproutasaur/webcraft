@@ -214,7 +214,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 		final WorldGenRegion region,
 		final ChunkAccess chunk
 	) {
-		if (disabled || (stage != ChunkStatus.BIOMES && stage != ChunkStatus.TERRAIN)) {
+		if (disabled || (stage != ChunkStatus.BIOMES && stage != ChunkStatus.NOISE)) {
 			return null;
 		}
 		ServerLevel level = context.level();
@@ -476,7 +476,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 		try {
 			CompletableFuture<ChunkAccess> inline = p.stage == ChunkStatus.BIOMES
 				? ChunkStatusTasks.generateBiomes(p.context, p.step, p.cache, p.chunk)
-				: ChunkStatusTasks.buildTerrain(p.context, p.step, p.cache, p.chunk);
+				: ChunkStatusTasks.generateNoise(p.context, p.step, p.cache, p.chunk);
 			inline.whenComplete((c, t) -> {
 				if (t != null) {
 					p.future.completeExceptionally(t);

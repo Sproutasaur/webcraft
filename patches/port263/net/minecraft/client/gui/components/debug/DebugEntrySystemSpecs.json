@@ -1,1 +1,1 @@
-[]
+[{"start":561,"delete":0,"insert":"   public static java.util.function.Supplier<java.util.List<String>> serverLines = java.util.List::of;\n"}]

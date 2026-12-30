@@ -2119,13 +2119,13 @@ final class WebModsWorldBridge {
 		if (signText == null) {
 			return null;
 		}
-		List<Component> msgs = signText.getMessages(false);
+		Component[] msgs = signText.getMessages(false);
 		if (msgs == null) {
 			return null;
 		}
 		JSObject arr = jsNewArray();
-		for (int i = 0; i < msgs.size(); i++) {
-			Component c = msgs.get(i);
+		for (int i = 0; i < msgs.length; i++) {
+			Component c = msgs[i];
 			jsPushString(arr, c != null ? c.getString() : "");
 		}
 		return arr;

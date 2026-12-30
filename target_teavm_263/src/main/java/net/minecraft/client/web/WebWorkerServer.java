@@ -120,10 +120,6 @@ public final class WebWorkerServer extends MinecraftServer {
 			? this.gameTypeForOtherPlayers : null;
 	}
 
-	@Override
-	public boolean forceGameMode() {
-		return this.published && this.lanForceGameMode && !this.isHardcore() && this.gameTypeForOtherPlayers != null;
-	}
 	private static JsWispHost lanHost;
 
 	private WebWorkerServer(
@@ -1170,8 +1166,8 @@ public final class WebWorkerServer extends MinecraftServer {
 			access,
 			new WorldLoader.PackConfig(packRepository, dataConfiguration, false, false),
 			context -> {
-				WorldDimensions baseDimensions = dimensionsFor(spec.preset, context.datapackWorldRegistries());
-				WorldDimensions activeDimensions = applyModBiomeRegions(baseDimensions, options.seed(), context.datapackWorldRegistries());
+				WorldDimensions baseDimensions = dimensionsFor(spec.preset, context.datapackWorldgen());
+				WorldDimensions activeDimensions = applyModBiomeRegions(baseDimensions, options.seed(), context.datapackWorldgen());
 				WorldDimensions.Complete complete = activeDimensions.bake(context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM));
 				return new WorldLoader.DataLoadOutput<>(
 					new LevelDataAndDimensions.WorldDataAndGenSettings(
@@ -1253,11 +1249,11 @@ public final class WebWorkerServer extends MinecraftServer {
 			context -> {
 				Registry<LevelStem> datapackDimensions = context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
 				LevelDataAndDimensions data = LevelStorageSource.getLevelDataAndDimensions(
-					access, levelDataTag, context.dataConfiguration(), datapackDimensions, context.datapackWorldRegistries()
+					access, levelDataTag, context.dataConfiguration(), datapackDimensions, context.datapackWorldgen()
 				);
 				WorldGenSettings savedGen = data.worldDataAndGenSettings().genSettings();
 				WorldDimensions activeDimensions = applyModBiomeRegions(
-					savedGen.dimensions(), savedGen.options().seed(), context.datapackWorldRegistries()
+					savedGen.dimensions(), savedGen.options().seed(), context.datapackWorldgen()
 				);
 				net.minecraft.core.RegistryAccess.Frozen finalDims = activeDimensions != savedGen.dimensions()
 					? activeDimensions.bake(datapackDimensions).dimensionsRegistryAccess()
@@ -1299,17 +1295,12 @@ public final class WebWorkerServer extends MinecraftServer {
 		try {
 			net.minecraft.server.packs.repository.Pack pack = repo.getPack(packId);
 			if (pack != null) {
-				try (java.util.stream.Stream<net.minecraft.server.packs.PackResources> stream = pack.open()) {
-					stream.forEach(res -> {
-						try (res) {
-							for (String ns : res.getNamespaces(net.minecraft.server.packs.PackType.SERVER_DATA)) {
-								if (!"minecraft".equals(ns) && !"c".equals(ns)) {
-									out.add(ns);
-								}
-							}
-						} catch (Throwable ignored) {
+				try (net.minecraft.server.packs.PackResources res = pack.open()) {
+					for (String ns : res.getNamespaces(net.minecraft.server.packs.PackType.SERVER_DATA)) {
+						if (!"minecraft".equals(ns) && !"c".equals(ns)) {
+							out.add(ns);
 						}
-					});
+					}
 				}
 			}
 		} catch (Throwable ignored) {
@@ -1523,10 +1514,10 @@ public final class WebWorkerServer extends MinecraftServer {
 				p.resources = opened.getSecond();
 				p.initial = RegistryLayer.createRegistryAccess();
 				p.staticTags = net.minecraft.tags.TagLoader.loadTagsForExistingRegistries(p.resources, p.initial.getLayer(RegistryLayer.STATIC));
-				net.minecraft.core.RegistryAccess.Frozen loadContext = p.initial.getAccessForLoading(RegistryLayer.WORLD);
+				net.minecraft.core.RegistryAccess.Frozen loadContext = p.initial.getAccessForLoading(RegistryLayer.WORLDGEN);
 				List<HolderLookup.RegistryLookup<?>> lookups = net.minecraft.tags.TagLoader.buildUpdatedLookups(loadContext, p.staticTags);
 				net.minecraft.resources.RegistryDataLoader.load(
-					p.resources, lookups, net.minecraft.resources.RegistryDataLoader.WORLD_REGISTRIES, exec
+					p.resources, lookups, net.minecraft.resources.RegistryDataLoader.WORLDGEN_REGISTRIES, exec
 				).thenComposeAsync(worldgen -> {
 					if (p.cancelled) {
 						return CompletableFuture.completedFuture(null);
@@ -1547,7 +1538,7 @@ public final class WebWorkerServer extends MinecraftServer {
 					WorldDimensions normalDims = net.minecraft.world.level.levelgen.presets.WorldPresets.createNormalWorldDimensions(p.worldProvider);
 					WorldDimensions.Complete complete = normalDims.bake(datapackDims.lookupOrThrow(Registries.LEVEL_STEM));
 					p.normalDimensions = complete.dimensionsRegistryAccess();
-					LayeredRegistryAccess<RegistryLayer> registries = p.initial.replaceFrom(RegistryLayer.WORLD, p.worldgen, p.normalDimensions);
+					LayeredRegistryAccess<RegistryLayer> registries = p.initial.replaceFrom(RegistryLayer.WORLDGEN, p.worldgen, p.normalDimensions);
 					return net.minecraft.server.ReloadableServerResources.loadResources(
 						p.resources,
 						registries,
@@ -1658,7 +1649,7 @@ public final class WebWorkerServer extends MinecraftServer {
 							p.resources, actualConfig, p.worldProvider, p.datapackDimensions);
 						WorldLoader.DataLoadOutput<LevelDataAndDimensions.WorldDataAndGenSettings> output = supplier.get(context);
 						LayeredRegistryAccess<RegistryLayer> registries = p.initial.replaceFrom(
-							RegistryLayer.WORLD, p.worldgen, output.finalDimensions());
+							RegistryLayer.WORLDGEN, p.worldgen, output.finalDimensions());
 						net.minecraft.server.ReloadableServerResources managers;
 						if (sameDimensionKeys(p.normalDimensions, output.finalDimensions())) {
 							managers = p.dataPackResources;
@@ -1716,7 +1707,7 @@ public final class WebWorkerServer extends MinecraftServer {
 	}
 
 	private static Services offlineServices() {
-		return Services.create(com.mojang.authlib.services.MinecraftServicesDiscoveryService.createOffline(Proxy.NO_PROXY), new File("/"));
+		return Services.create(com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService.createOffline(Proxy.NO_PROXY), new File("/"));
 	}
 
 	@Override
@@ -2877,7 +2868,7 @@ public final class WebWorkerServer extends MinecraftServer {
 				registries.lookup(Registries.BIOME);
 			Optional<? extends HolderLookup.RegistryLookup<net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList>> paramLookupOpt =
 				registries.lookup(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST);
-			HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise> noiseLookup =
+			HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noiseLookup =
 				registries.lookup(Registries.NOISE).orElse(null);
 			if (biomeLookupOpt.isEmpty() || paramLookupOpt.isEmpty()) {
 				return dimensions;
@@ -2924,7 +2915,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			final boolean isNether,
 			final String knownBiomesStr,
 			final HolderLookup.RegistryLookup<net.minecraft.world.level.biome.Biome> biomeLookup,
-			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise> noiseLookup,
+			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noiseLookup,
 			final java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomesById,
 			final HolderLookup.RegistryLookup<net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList> paramLookup,
 			final long worldSeed) {
@@ -2984,7 +2975,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			java.util.Map<ResourceKey<LevelStem>, LevelStem> updated,
 			final String knownBiomesStr,
 			final HolderLookup.RegistryLookup<net.minecraft.world.level.biome.Biome> biomeLookup,
-			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise> noiseLookup,
+			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noiseLookup,
 			final java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomesById,
 			final long worldSeed) {
 		Optional<LevelStem> stemOpt = original.get(LevelStem.END);
@@ -3181,9 +3172,10 @@ public final class WebWorkerServer extends MinecraftServer {
 		}
 
 		@Override
-		public net.minecraft.world.level.biome.BiomeResolver createResolver(
+		public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getNoiseBiome(
+				final int quartX, final int quartY, final int quartZ,
 				final net.minecraft.world.level.biome.Climate.Sampler sampler) {
-			return (quartX, quartY, quartZ) -> {
+			{
 				int blockX = net.minecraft.core.QuartPos.toBlock(quartX);
 				int blockY = net.minecraft.core.QuartPos.toBlock(quartY);
 				int blockZ = net.minecraft.core.QuartPos.toBlock(quartZ);
@@ -3194,7 +3186,8 @@ public final class WebWorkerServer extends MinecraftServer {
 				}
 				int weirdBlockX = (chunkX * 2 + 1) * 8;
 				int weirdBlockZ = (chunkZ * 2 + 1) * 8;
-				double heightValue = sampler.erosion().sampleValue(weirdBlockX, blockY, weirdBlockZ);
+				double heightValue = sampler.erosion().compute(
+					new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(weirdBlockX, blockY, weirdBlockZ));
 				if (heightValue > 0.25) {
 					return highlands.pick(voronoiCellHash(quartX, quartZ, 0x1111111111111111L));
 				}
@@ -3213,7 +3206,7 @@ public final class WebWorkerServer extends MinecraftServer {
 					return islands.pick(voronoiCellHash(quartX, quartZ, 0x3333333333333333L));
 				}
 				return barrens.pick(voronoiCellHash(quartX, quartZ, 0x4444444444444444L));
-			};
+			}
 		}
 	}
 
@@ -3353,12 +3346,11 @@ public final class WebWorkerServer extends MinecraftServer {
 		}
 
 		@Override
-		public net.minecraft.world.level.biome.BiomeResolver createResolver(
+		public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getNoiseBiome(
+				final int quartX, final int quartY, final int quartZ,
 				final net.minecraft.world.level.biome.Climate.Sampler sampler) {
-			return (quartX, quartY, quartZ) -> {
-				int rIdx = pickRegionIndex(quartX, quartZ);
-				return regions.get(rIdx).findValue(sampler.sample(quartX, quartY, quartZ));
-			};
+			int rIdx = pickRegionIndex(quartX, quartZ);
+			return regions.get(rIdx).findValue(sampler.sample(quartX, quartY, quartZ));
 		}
 	}
 
@@ -3367,7 +3359,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			final String dimName,
 			final String knownBiomesStr,
 			final HolderLookup.RegistryLookup<net.minecraft.world.level.biome.Biome> biomeLookup,
-			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise> noiseLookup,
+			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noiseLookup,
 			final java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomesById) {
 		if (baseHolder == null || !baseHolder.isBound()) {
 			return baseHolder;
@@ -3382,7 +3374,7 @@ public final class WebWorkerServer extends MinecraftServer {
 				return baseHolder;
 			}
 			com.google.gson.JsonArray arr = rootEl.getAsJsonArray();
-			java.util.List<net.minecraft.world.level.levelgen.material.rule.MaterialRule> modRules = new java.util.ArrayList<>();
+			java.util.List<net.minecraft.world.level.levelgen.SurfaceRules.RuleSource> modRules = new java.util.ArrayList<>();
 			for (int i = 0; i < arr.size(); i++) {
 				com.google.gson.JsonElement el = arr.get(i);
 				if (el == null || !el.isJsonObject()) {
@@ -3393,7 +3385,7 @@ public final class WebWorkerServer extends MinecraftServer {
 				if (modId.isEmpty() || !entry.has("rule") || !entry.get("rule").isJsonObject()) {
 					continue;
 				}
-				net.minecraft.world.level.levelgen.material.rule.MaterialRule built =
+				net.minecraft.world.level.levelgen.SurfaceRules.RuleSource built =
 					rebuildMaterialRule(entry.getAsJsonObject("rule"), biomeLookup, noiseLookup, biomesById);
 				if (built == null) {
 					continue;
@@ -3417,28 +3409,28 @@ public final class WebWorkerServer extends MinecraftServer {
 				@SuppressWarnings("unchecked")
 				ResourceKey<net.minecraft.world.level.biome.Biome>[] keyArr =
 					(ResourceKey<net.minecraft.world.level.biome.Biome>[]) nsKeys.toArray(new ResourceKey<?>[0]);
-				modRules.add(net.minecraft.world.level.levelgen.material.MaterialRules.ifTrue(
-					net.minecraft.world.level.levelgen.material.MaterialRules.isBiome(biomeLookup, keyArr), built));
+				modRules.add(net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(
+					net.minecraft.world.level.levelgen.SurfaceRules.isBiome(biomeLookup, keyArr), built));
 			}
 			if (modRules.isEmpty()) {
 				return baseHolder;
 			}
 			net.minecraft.world.level.levelgen.NoiseGeneratorSettings base = baseHolder.value();
-			modRules.add(base.materialRule().value());
-			net.minecraft.world.level.levelgen.material.rule.MaterialRule combined =
-				net.minecraft.world.level.levelgen.material.MaterialRules.sequence(modRules);
+			modRules.add(base.surfaceRule());
+			net.minecraft.world.level.levelgen.SurfaceRules.RuleSource combined =
+				net.minecraft.world.level.levelgen.SurfaceRules.sequence(modRules.toArray(new net.minecraft.world.level.levelgen.SurfaceRules.RuleSource[0]));
 			net.minecraft.world.level.levelgen.NoiseGeneratorSettings next = new net.minecraft.world.level.levelgen.NoiseGeneratorSettings(
 				base.noiseSettings(),
 				base.defaultBlock(),
 				base.defaultFluid(),
 				base.noiseRouter(),
-				net.minecraft.core.Holder.direct(combined),
+				combined,
 				base.spawnTarget(),
 				base.seaLevel(),
 				base.disableMobGeneration(),
-				base.aquifers(),
-				base.useLegacyRandomSource(),
-				base.debugFunctions()
+				base.isAquifersEnabled(),
+				base.oreVeinsEnabled(),
+				base.useLegacyRandomSource()
 			);
 			System.out.println("[26.3-server] TerraBlender injected " + (modRules.size() - 1)
 				+ " mod MaterialRule set(s) into " + dimName);
@@ -3449,10 +3441,10 @@ public final class WebWorkerServer extends MinecraftServer {
 		}
 	}
 
-	private static net.minecraft.world.level.levelgen.material.rule.MaterialRule rebuildMaterialRule(
+	private static net.minecraft.world.level.levelgen.SurfaceRules.RuleSource rebuildMaterialRule(
 			final com.google.gson.JsonObject obj,
 			final HolderLookup.RegistryLookup<net.minecraft.world.level.biome.Biome> biomeLookup,
-			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise> noiseLookup,
+			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noiseLookup,
 			final java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomesById) {
 		if (obj == null || !obj.has("t") || !obj.get("t").isJsonPrimitive()) {
 			return null;
@@ -3467,18 +3459,18 @@ public final class WebWorkerServer extends MinecraftServer {
 				}
 				net.minecraft.world.level.block.Block blk = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(loc);
 				net.minecraft.world.level.block.state.BlockState st = blk.defaultBlockState();
-				yield net.minecraft.world.level.levelgen.material.MaterialRules.state(st);
+				yield net.minecraft.world.level.levelgen.SurfaceRules.state(st);
 			}
 			case "seq" -> {
 				if (!obj.has("rules") || !obj.get("rules").isJsonArray()) {
 					yield null;
 				}
 				com.google.gson.JsonArray arr = obj.getAsJsonArray("rules");
-				java.util.List<net.minecraft.world.level.levelgen.material.rule.MaterialRule> kids = new java.util.ArrayList<>(arr.size());
+				java.util.List<net.minecraft.world.level.levelgen.SurfaceRules.RuleSource> kids = new java.util.ArrayList<>(arr.size());
 				for (int i = 0; i < arr.size(); i++) {
 					com.google.gson.JsonElement ke = arr.get(i);
 					if (ke != null && ke.isJsonObject()) {
-						net.minecraft.world.level.levelgen.material.rule.MaterialRule sub =
+						net.minecraft.world.level.levelgen.SurfaceRules.RuleSource sub =
 							rebuildMaterialRule(ke.getAsJsonObject(), biomeLookup, noiseLookup, biomesById);
 						if (sub != null) {
 							kids.add(sub);
@@ -3487,28 +3479,28 @@ public final class WebWorkerServer extends MinecraftServer {
 				}
 				if (kids.isEmpty()) yield null;
 				if (kids.size() == 1) yield kids.get(0);
-				yield net.minecraft.world.level.levelgen.material.MaterialRules.sequence(kids);
+				yield net.minecraft.world.level.levelgen.SurfaceRules.sequence(kids.toArray(new net.minecraft.world.level.levelgen.SurfaceRules.RuleSource[0]));
 			}
 			case "if" -> {
 				if (!obj.has("c") || !obj.get("c").isJsonObject() || !obj.has("r") || !obj.get("r").isJsonObject()) {
 					yield null;
 				}
-				net.minecraft.world.level.levelgen.material.condition.MaterialCondition c =
+				net.minecraft.world.level.levelgen.SurfaceRules.ConditionSource c =
 					rebuildMaterialCondition(obj.getAsJsonObject("c"), biomeLookup, noiseLookup, biomesById);
-				net.minecraft.world.level.levelgen.material.rule.MaterialRule r =
+				net.minecraft.world.level.levelgen.SurfaceRules.RuleSource r =
 					rebuildMaterialRule(obj.getAsJsonObject("r"), biomeLookup, noiseLookup, biomesById);
 				if (c == null || r == null) yield null;
-				yield net.minecraft.world.level.levelgen.material.MaterialRules.ifTrue(c, r);
+				yield net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(c, r);
 			}
-			case "bandlands" -> net.minecraft.world.level.levelgen.material.MaterialRules.bandlands();
+			case "bandlands" -> net.minecraft.world.level.levelgen.SurfaceRules.bandlands();
 			default -> null;
 		};
 	}
 
-	private static net.minecraft.world.level.levelgen.material.condition.MaterialCondition rebuildMaterialCondition(
+	private static net.minecraft.world.level.levelgen.SurfaceRules.ConditionSource rebuildMaterialCondition(
 			final com.google.gson.JsonObject obj,
 			final HolderLookup.RegistryLookup<net.minecraft.world.level.biome.Biome> biomeLookup,
-			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise> noiseLookup,
+			final HolderLookup.RegistryLookup<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noiseLookup,
 			final java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomesById) {
 		if (obj == null || !obj.has("t") || !obj.get("t").isJsonPrimitive()) {
 			return null;
@@ -3517,9 +3509,9 @@ public final class WebWorkerServer extends MinecraftServer {
 		return switch (t) {
 			case "not" -> {
 				if (!obj.has("c") || !obj.get("c").isJsonObject()) yield null;
-				net.minecraft.world.level.levelgen.material.condition.MaterialCondition inner =
+				net.minecraft.world.level.levelgen.SurfaceRules.ConditionSource inner =
 					rebuildMaterialCondition(obj.getAsJsonObject("c"), biomeLookup, noiseLookup, biomesById);
-				yield inner != null ? net.minecraft.world.level.levelgen.material.MaterialRules.not(inner) : null;
+				yield inner != null ? net.minecraft.world.level.levelgen.SurfaceRules.not(inner) : null;
 			}
 			case "biome" -> {
 				if (!obj.has("ids") || !obj.get("ids").isJsonArray()) yield null;
@@ -3541,7 +3533,7 @@ public final class WebWorkerServer extends MinecraftServer {
 				@SuppressWarnings("unchecked")
 				ResourceKey<net.minecraft.world.level.biome.Biome>[] keyArr =
 					(ResourceKey<net.minecraft.world.level.biome.Biome>[]) keys.toArray(new ResourceKey<?>[0]);
-				yield net.minecraft.world.level.levelgen.material.MaterialRules.isBiome(biomeLookup, keyArr);
+				yield net.minecraft.world.level.levelgen.SurfaceRules.isBiome(biomeLookup, keyArr);
 			}
 			case "stone_depth" -> {
 				int off = obj.has("off") ? obj.get("off").getAsInt() : 0;
@@ -3552,23 +3544,23 @@ public final class WebWorkerServer extends MinecraftServer {
 					"CEILING".equalsIgnoreCase(surf)
 						? net.minecraft.world.level.levelgen.placement.CaveSurface.CEILING
 						: net.minecraft.world.level.levelgen.placement.CaveSurface.FLOOR;
-				yield net.minecraft.world.level.levelgen.material.MaterialRules.stoneDepthCheck(off, add, sec, cs);
+				yield net.minecraft.world.level.levelgen.SurfaceRules.stoneDepthCheck(off, add, sec, cs);
 			}
-			case "above_prelim" -> net.minecraft.world.level.levelgen.material.MaterialRules.abovePreliminarySurface();
-			case "steep" -> net.minecraft.world.level.levelgen.material.MaterialRules.steep();
-			case "hole" -> net.minecraft.world.level.levelgen.material.MaterialRules.hole();
-			case "temp" -> net.minecraft.world.level.levelgen.material.MaterialRules.temperature();
-			case "y_block" -> net.minecraft.world.level.levelgen.material.MaterialRules.yBlockCheck(
+			case "above_prelim" -> net.minecraft.world.level.levelgen.SurfaceRules.abovePreliminarySurface();
+			case "steep" -> net.minecraft.world.level.levelgen.SurfaceRules.steep();
+			case "hole" -> net.minecraft.world.level.levelgen.SurfaceRules.hole();
+			case "temp" -> net.minecraft.world.level.levelgen.SurfaceRules.temperature();
+			case "y_block" -> net.minecraft.world.level.levelgen.SurfaceRules.yBlockCheck(
 				parseVerticalAnchor(obj.getAsJsonObject("a")), obj.has("m") ? obj.get("m").getAsInt() : 0);
-			case "y_start" -> net.minecraft.world.level.levelgen.material.MaterialRules.yStartCheck(
+			case "y_start" -> net.minecraft.world.level.levelgen.SurfaceRules.yStartCheck(
 				parseVerticalAnchor(obj.getAsJsonObject("a")), obj.has("m") ? obj.get("m").getAsInt() : 0);
-			case "water_block" -> net.minecraft.world.level.levelgen.material.MaterialRules.waterBlockCheck(
+			case "water_block" -> net.minecraft.world.level.levelgen.SurfaceRules.waterBlockCheck(
 				obj.has("off") ? obj.get("off").getAsInt() : 0, obj.has("m") ? obj.get("m").getAsInt() : 0);
-			case "water_start" -> net.minecraft.world.level.levelgen.material.MaterialRules.waterStartCheck(
+			case "water_start" -> net.minecraft.world.level.levelgen.SurfaceRules.waterStartCheck(
 				obj.has("off") ? obj.get("off").getAsInt() : 0, obj.has("m") ? obj.get("m").getAsInt() : 0);
 			case "vgrad" -> {
 				String name = obj.has("name") ? obj.get("name").getAsString() : "gradient";
-				yield net.minecraft.world.level.levelgen.material.MaterialRules.verticalGradient(
+				yield net.minecraft.world.level.levelgen.SurfaceRules.verticalGradient(
 					name, parseVerticalAnchor(obj.getAsJsonObject("lo")), parseVerticalAnchor(obj.getAsJsonObject("hi")));
 			}
 			case "noise2d", "noise3d" -> {
@@ -3579,7 +3571,7 @@ public final class WebWorkerServer extends MinecraftServer {
 				else if ("minecraft:vegetation_nether".equals(nid)) nid = "minecraft:nether/vegetation";
 				Identifier nLoc = Identifier.tryParse(nid);
 				if (nLoc == null) nLoc = Identifier.withDefaultNamespace("surface");
-				ResourceKey<net.minecraft.world.level.levelgen.synth.NormalNoise> nk =
+				ResourceKey<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> nk =
 					ResourceKey.create(Registries.NOISE, nLoc);
 				if (noiseLookup != null && noiseLookup.get(nk).isEmpty()) {
 					nk = net.minecraft.world.level.levelgen.Noises.SURFACE;
@@ -3587,8 +3579,8 @@ public final class WebWorkerServer extends MinecraftServer {
 				double lo = obj.has("min") ? obj.get("min").getAsDouble() : 0.0;
 				double hi = obj.has("max") ? obj.get("max").getAsDouble() : Double.MAX_VALUE;
 				yield "noise3d".equals(t)
-					? net.minecraft.world.level.levelgen.material.MaterialRules.noiseCondition3d(nk, lo, hi)
-					: net.minecraft.world.level.levelgen.material.MaterialRules.noiseCondition2d(nk, lo, hi);
+					? net.minecraft.world.level.levelgen.SurfaceRules.noiseCondition3d(nk, lo, hi)
+					: net.minecraft.world.level.levelgen.SurfaceRules.noiseCondition2d(nk, lo, hi);
 			}
 			default -> null;
 		};

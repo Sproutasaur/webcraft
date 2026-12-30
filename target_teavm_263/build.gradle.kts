@@ -97,6 +97,7 @@ dependencies {
 	implementation("org.apache.commons:commons-lang3:3.20.0")
 	implementation("it.unimi.dsi:fastutil:8.5.18")
 	implementation("org.jspecify:jspecify:1.0.0")
+	implementation("com.mojang:authlib:9.0.75") { isTransitive = false }
 }
 
 fun buildFlag(name: String, default: Boolean = false) =
