@@ -29,7 +29,7 @@
      }
  
      @Override
-@@ -683,10 +678,12 @@
+@@ -683,10 +678,11 @@
      @Override
      protected void checkExceptionType(TryCatchStatement tryCatch, WasmLocal exceptionVar, List<WasmExpression> target,
              WasmBlock targetBlock) {
