@@ -1,0 +1,46 @@
+--- a/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java
++++ b/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java
+@@ -609,6 +609,10 @@
+             }
+         }
+ 
++        if (!canInsertCast) {
++            return;
++        }
++
+         if (!expr.isWeak() && context.isStrict()) {
+             result.acceptVisitor(typeInference);
+ 
+@@ -650,16 +654,7 @@
+     }
+ 
+     private boolean canCastNatively(ValueType type) {
+-        if (type instanceof ValueType.Array array) {
+-            return array.getItemType() instanceof ValueType.Primitive
+-                    || array.getItemType().isObject("java.lang.Object");
+-        }
+-        var className = ((ValueType.Object) type).getClassName();
+-        var cls = context.classes().get(className);
+-        if (cls == null) {
+-            return false;
+-        }
+-        return !cls.hasModifier(ElementModifier.INTERFACE);
++        return false;
+     }
+ 
+     @Override
+@@ -684,9 +679,11 @@
+     protected void checkExceptionType(TryCatchStatement tryCatch, WasmLocal exceptionVar, List<WasmExpression> target,
+             WasmBlock targetBlock) {
+         var wasmType = context.classInfoProvider().getClassInfo(tryCatch.getExceptionType()).getType();
+-        var wasmSourceType = context.classInfoProvider().getClassInfo("java.lang.Throwable").getType();
+-        var br = new WasmCastBranch(WasmCastCondition.SUCCESS, new WasmGetLocal(exceptionVar),
+-                wasmSourceType, wasmType, targetBlock);
++        var exceptionType = ValueType.object(tryCatch.getExceptionType());
++        var isMatched = generateInstanceOf(new WasmGetLocal(exceptionVar), exceptionType);
++        var cast = new WasmCast(new WasmGetLocal(exceptionVar), wasmType);
++        var br = new WasmBranch(isMatched, targetBlock);
++        br.setResult(cast);
+         target.add(new WasmDrop(br));
+     }
+ 

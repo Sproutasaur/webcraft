@@ -395,11 +395,13 @@ def step_compiler(inputs):
     patch = os.path.join(PATCHES, "compiler.patch")
     if sha(patch) != recipe["patch_sha256"]:
         fail("patches/compiler.patch was altered (check out the repository without line-ending conversion)")
+    cast_patch = os.path.join(PATCHES, "compiler-web262.patch")
     expected_stamp = {
         "repository": recipe["repository"],
         "commit": recipe["commit"],
         "version": recipe["version"],
         "patch_sha256": recipe["patch_sha256"],
+        "cast_patch_sha256": sha(cast_patch),
     }
     cached_stamp = io_utils.read_stamp(stamp)
     if os.path.isfile(version_jar):
@@ -444,6 +446,7 @@ def step_compiler(inputs):
             run(git + ["checkout", "-q", "--detach", "FETCH_HEAD"])
     run(git + ["clean", "-fdx", "-q"])
     run(git + ["apply", "--whitespace=nowarn", patch])
+    run(git + ["apply", "--whitespace=nowarn", cast_patch])
     wrapper = os.path.join(source, "gradlew.bat" if os.name == "nt" else "gradlew")
     run([wrapper, "-p", source, "--no-daemon", "--console=plain", "-Dmaven.repo.local=" + inputs.maven,
          "-Pteavm.project.version=" + recipe["version"], "-Pteavm.localNodeJS=true",

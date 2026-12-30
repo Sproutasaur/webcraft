@@ -3,12 +3,12 @@
   "version": "26.2.0-beta.1",
   "minecraftVersion": "26.2",
   "releaseDate": "2026-12-30",
-  "feedUrl": "https://raw.githubusercontent.com/chiikabu/webcraft/main/webcraft-version.json",
-  "downloadUrl": "https://chiikabu.moe/minecraft/download",
-  "offlineHtmlUrl": "https://chiikabu.moe/minecraft/download",
-  "offlineSilentHtmlUrl": "https://chiikabu.moe/minecraft/download-silent",
-  "otaManifestUrl": "https://chiikabu.moe/dl/ota/manifest.json",
-  "githubUrl": "https://github.com/chiikabu/webcraft",
+  "feedUrl": "https://raw.githubusercontent.com/Sproutasaur/webcraft/port/26.2/webcraft-version.json",
+  "downloadUrl": "https://sproutasaur.github.io/webcraft/",
+  "offlineHtmlUrl": "https://sproutasaur.github.io/webcraft/",
+  "offlineSilentHtmlUrl": "https://sproutasaur.github.io/webcraft/",
+  "otaManifestUrl": "https://sproutasaur.github.io/webcraft/ota/manifest.json",
+  "githubUrl": "https://github.com/Sproutasaur/webcraft",
   "releases": [
     {
       "version": "26.2.0-beta.1",
