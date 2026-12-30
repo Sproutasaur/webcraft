@@ -174,7 +174,7 @@
 				{
 					"path": "target_teavm_263/src/main/java/com/mojang/blaze3d/platform/NativeImage.java",
 					"edits": "twins/com/mojang/blaze3d/platform/NativeImage.json",
-					"sha256": "cd21bd186e6ac16b5488adf0b3ac70ab37df2d69657c720575a0994e249fead2"
+					"sha256": "a8913ee3bf977107a6fc428d783bd399df87c6c61a7254a6e5d5c49b7e1e91fd"
 				}
 			]
 		},
@@ -474,7 +474,7 @@
 				{
 					"path": "port263/java/net/minecraft/client/gui/components/debug/DebugEntrySystemSpecs.java",
 					"edits": "port263/net/minecraft/client/gui/components/debug/DebugEntrySystemSpecs.json",
-					"sha256": "6410a2c52ae5bc8864e1cf785e6a4b863a8a965f97dee406a6fe070a938a4b75"
+					"sha256": "8d692ce11f339d0f8385a101e99d920dee3a58221cd861dacc17cf9773c4774b"
 				}
 			]
 		},
