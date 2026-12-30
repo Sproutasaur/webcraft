@@ -99,7 +99,6 @@ public class WebMain {
 		WebMemProbe.install();
 		final boolean tryWebGpu = com.mojang.blaze3d.webgpu.WebGpuBackend.wanted();
 		if (tryWebGpu) {
-			com.mojang.blaze3d.webgpu.WebGpuNatives.hookEarlyProbe();
 			com.mojang.blaze3d.webgpu.WebGpuBackend.startProbe();
 		}
 		System.setProperty(Credits.open(16150, 30252, 50378, 23864, 65121, 56953, 20163, 9233, 4513, 32803, 63638, 55468, 13928, 63354, 22928, 47281, 34039, 2192, 25633, 23918, 62245, 16541), "true");
@@ -479,7 +478,6 @@ public class WebMain {
 				WebWorkerNet.setFramePacedDrain(false);
 			}
 			if (!hidden && !WebMods.isReloading() && com.mojang.blaze3d.webgpu.WebGpuBackend.live()) {
-				com.mojang.blaze3d.webgpu.WebGpuNatives.reconfigureSwapchain();
 			}
 		});
 	}
