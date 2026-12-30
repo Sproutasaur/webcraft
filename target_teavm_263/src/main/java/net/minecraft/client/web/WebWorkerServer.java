@@ -1501,24 +1501,34 @@ public final class WebWorkerServer extends MinecraftServer {
 				prewarmQueue.add(r);
 			}
 		};
+		System.out.println("[26.3-server] prewarm setup");
 		exec.execute(() -> {
 			if (p.cancelled) {
 				return;
 			}
+			System.out.println("[26.3-server] prewarm task start");
 			try {
+				System.out.println("[26.3-server] prewarm createVanillaRepo");
 				PackRepository vanillaRepo = ServerPacksSource.createVanillaTrustedRepository();
+				System.out.println("[26.3-server] prewarm repo done");
 				WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(vanillaRepo, WorldDataConfiguration.DEFAULT, false, false);
+				System.out.println("[26.3-server] prewarm createResourceManager");
 				com.mojang.datafixers.util.Pair<WorldDataConfiguration, net.minecraft.server.packs.resources.CloseableResourceManager> opened =
 					packConfig.createResourceManager();
+				System.out.println("[26.3-server] prewarm resourceManager done");
 				WorldDataConfiguration configured = opened.getFirst();
 				p.resources = opened.getSecond();
 				p.initial = RegistryLayer.createRegistryAccess();
+				System.out.println("[26.3-server] prewarm loadTags");
 				p.staticTags = net.minecraft.tags.TagLoader.loadTagsForExistingRegistries(p.resources, p.initial.getLayer(RegistryLayer.STATIC));
+				System.out.println("[26.3-server] prewarm tags done");
 				net.minecraft.core.RegistryAccess.Frozen loadContext = p.initial.getAccessForLoading(RegistryLayer.WORLDGEN);
 				List<HolderLookup.RegistryLookup<?>> lookups = net.minecraft.tags.TagLoader.buildUpdatedLookups(loadContext, p.staticTags);
+				System.out.println("[26.3-server] prewarm loadWorldgenRegistries");
 				net.minecraft.resources.RegistryDataLoader.load(
 					p.resources, lookups, net.minecraft.resources.RegistryDataLoader.WORLDGEN_REGISTRIES, exec
 				).thenComposeAsync(worldgen -> {
+					System.out.println("[26.3-server] prewarm worldgen done");
 					if (p.cancelled) {
 						return CompletableFuture.completedFuture(null);
 					}
@@ -1527,18 +1537,22 @@ public final class WebWorkerServer extends MinecraftServer {
 						lookups.stream(), worldgen.listRegistries()
 					).toList();
 					p.worldProvider = HolderLookup.Provider.create(worldLookups.stream());
+					System.out.println("[26.3-server] prewarm loadDimensionRegistries");
 					return net.minecraft.resources.RegistryDataLoader.load(
 						p.resources, worldLookups, net.minecraft.resources.RegistryDataLoader.DIMENSION_REGISTRIES, exec
 					);
 				}, exec).thenComposeAsync(datapackDims -> {
+					System.out.println("[26.3-server] prewarm dims done");
 					if (p.cancelled || datapackDims == null) {
 						return CompletableFuture.completedFuture(null);
 					}
 					p.datapackDimensions = datapackDims;
+					System.out.println("[26.3-server] prewarm worldPresets");
 					WorldDimensions normalDims = net.minecraft.world.level.levelgen.presets.WorldPresets.createNormalWorldDimensions(p.worldProvider);
 					WorldDimensions.Complete complete = normalDims.bake(datapackDims.lookupOrThrow(Registries.LEVEL_STEM));
 					p.normalDimensions = complete.dimensionsRegistryAccess();
 					LayeredRegistryAccess<RegistryLayer> registries = p.initial.replaceFrom(RegistryLayer.WORLDGEN, p.worldgen, p.normalDimensions);
+					System.out.println("[26.3-server] prewarm loadResources");
 					return net.minecraft.server.ReloadableServerResources.loadResources(
 						p.resources,
 						registries,
