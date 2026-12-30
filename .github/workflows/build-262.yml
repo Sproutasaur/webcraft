@@ -1,0 +1,63 @@
+name: Build MC 26.2 webcraft site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [port/26.2]
+    paths-ignore: ['docs/**', 'README.md', 'LICENSE', 'NOTICE']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-262-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        id: jdk25
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-java@v4
+        id: jdk17
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install python deps
+        run: python3 -m pip install --disable-pip-version-check pillow brotli
+      - name: Download Minecraft 26.2 (client jar, libraries, assets) into ignored folder
+        run: python3 scripts/fetch_mc_version.py 26.2 mc
+      - name: Build site (sources -> jar -> compiler -> link -> site)
+        env:
+          JDK17_HOME: ${{ steps.jdk17.outputs.java-home }}
+          JDK25_HOME: ${{ steps.jdk25.outputs.java-home }}
+        run: |
+          python3 build.py all --jdk17 "$JDK17_HOME" --jdk25 "$JDK25_HOME" --minecraft-dir mc --fast --no-wasm-opt --link-memory-mb 12288
+      - name: Upload pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
