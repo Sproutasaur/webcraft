@@ -751,6 +751,8 @@ public class WebMain {
 		mark[0] = System.nanoTime();
 		frameStartMs = mark[0] / 1_000_000L;
 		frameAttempts++;
+		final boolean dbgF = frameAttempts > 128 && frameAttempts < 155;
+		if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " a begin");
 		try {
 			WebMeshWorker.beginFrame();
 			boolean throughput = meshThroughputMode();
@@ -771,7 +773,9 @@ public class WebMain {
 					netBudgetNanos = cachedLowEnd ? 2_500_000L : 4_000_000L;
 				}
 			}
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " b drain " + WebWorkerNet.inboundSize());
 			WebWorkerNet.drainMessages(netBudgetNanos);
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " c drained");
 			if (WebMods.isReloading()) {
 				return;
 			}
@@ -782,19 +786,25 @@ public class WebMain {
 			long frameDeadline = mark[0] + 920_000_000L / chunkRate;
 			long meshDeadline = Math.min(frameDeadline - lastRenderAndSaveNanos,
 				mark[0] + WebChunkBuildQueue.frameBudgetNanos(chunkRate, 0L));
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " d deferred");
 			drainDeferredWork(throughput ? Long.MAX_VALUE : meshDeadline - System.nanoTime());
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " e drainedDeferred");
 			mark[1] = System.nanoTime();
 			if (throughput) {
 				meshDeadline = mark[1] + (long)(WebChunkBuildQueue.LOADING_BUDGET_MS * 1_000_000.0);
 			}
 			WebMeshWorker.publishUntil(throughput ? 0L : meshDeadline);
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " f meshed");
 			long floor = throughput ? 4_000_000L : MIN_CHUNK_PROGRESS_NANOS;
 			WebChunkBuildQueue.drainForFrame(Math.max(floor, meshDeadline - System.nanoTime()), throughput);
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " g before runFrame screen=" + (minecraft.gui == null ? "?" : String.valueOf(minecraft.gui.screen())));
 			mark[2] = System.nanoTime();
 			minecraft.runFrame();
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " h after runFrame");
 			if (WebMods.isReloading()) {
 				return;
 			}
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " i after cubeMap");
 			net.minecraft.client.renderer.texture.CubeMapTexture.tickDeferredWorldEvict(minecraft);
 			try {
 				WebMods.onFrame();
@@ -825,9 +835,11 @@ public class WebMain {
 			if (net.minecraft.client.ClientPhaseProbe.enabled) {
 				net.minecraft.client.ClientPhaseProbe.takeFrame(innerPhaseMicros);
 			}
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " j end");
 			WebFrameProbe.record(mark, innerPhaseMicros);
 			consecutiveFrameFailures = 0;
 		} catch (Throwable e) {
+			if (dbgF) System.out.println("[26.3-ph] f" + frameAttempts + " CAUGHT " + e);
 			if (WebMods.isReloading()) {
 				return;
 			}
