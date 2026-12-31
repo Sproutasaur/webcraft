@@ -1,7 +1,7 @@
 diff --git a/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java b/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java
 --- a/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java
 +++ b/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmGCGenerationVisitor.java
-@@ -609,6 +609,10 @@
+@@ -609,6 +609,10 @@ public class WasmGCGenerationVisitor extends BaseWasmGenerationVisitor {
              }
          }
  
@@ -12,7 +12,7 @@ diff --git a/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmG
          if (!expr.isWeak() && context.isStrict()) {
              result.acceptVisitor(typeInference);
  
-@@ -650,16 +654,7 @@
+@@ -650,16 +654,7 @@ public class WasmGCGenerationVisitor extends BaseWasmGenerationVisitor {
      }
  
      private boolean canCastNatively(ValueType type) {
@@ -30,25 +30,21 @@ diff --git a/core/src/main/java/org/teavm/backend/wasm/generate/gc/methods/WasmG
      }
  
      @Override
-@@ -683,8 +678,19 @@
+@@ -683,10 +678,13 @@ public class WasmGCGenerationVisitor extends BaseWasmGenerationVisitor {
      @Override
      protected void checkExceptionType(TryCatchStatement tryCatch, WasmLocal exceptionVar, List<WasmExpression> target,
              WasmBlock targetBlock) {
 -        var wasmType = context.classInfoProvider().getClassInfo(tryCatch.getExceptionType()).getType();
 -        var wasmSourceType = context.classInfoProvider().getClassInfo("java.lang.Throwable").getType();
+-        var br = new WasmCastBranch(WasmCastCondition.SUCCESS, new WasmGetLocal(exceptionVar),
+-                wasmSourceType, wasmType, targetBlock);
++        // Safari's WebKit rejects br_on_cast (extended GC op 24). Do the runtime check with
++        // instanceof and a plain branch, then ref.cast to the matched exception type.
 +        var exceptionType = ValueType.object(tryCatch.getExceptionType());
++        var isMatched = generateInstanceOf(new WasmGetLocal(exceptionVar), exceptionType);
++        var br = new WasmBranch(isMatched, targetBlock);
 +        var wasmType = (WasmType.Reference) mapType(exceptionType);
-+        var wasmSourceType = (WasmType.Reference) mapType(ValueType.object("java.lang.Throwable"));
-+        var objectType = (WasmType.Reference) mapType(ValueType.object("java.lang.Object"));
-+        if (wasmType.equals(objectType)) {
-+            System.out.println("[web262-catch] missing class " + tryCatch.getExceptionType()
-+                    + ", using runtime check");
-+            var isMatched = generateInstanceOf(new WasmGetLocal(exceptionVar), exceptionType);
-+            var br = new WasmBranch(isMatched, targetBlock);
-+            br.setResult(new WasmGetLocal(exceptionVar));
-+            target.add(new WasmDrop(br));
-+            return;
-+        }
-         var br = new WasmCastBranch(WasmCastCondition.SUCCESS, new WasmGetLocal(exceptionVar),
-                 wasmSourceType, wasmType, targetBlock);
++        br.setResult(new WasmCast(new WasmGetLocal(exceptionVar), wasmType));
          target.add(new WasmDrop(br));
+     }
+ 
