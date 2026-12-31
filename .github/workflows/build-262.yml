@@ -50,7 +50,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: mc
-          key: mc-26.2-${{ runner.os }}-v1
+          key: mc-26.2-${{ runner.os }}-v2
       - name: Download Minecraft 26.2 (client jar, libraries, assets) into ignored folder
         run: python3 scripts/fetch_mc_version.py 26.2 mc
       - name: Cache TeaVM compiler, Maven and Gradle

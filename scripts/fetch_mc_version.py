@@ -76,7 +76,7 @@ def main():
     print("libraries:", len(libs), flush=True)
     with cf.ThreadPoolExecutor(12) as ex:
         res = list(ex.map(lambda a: fetch(a["url"], os.path.join(out, "libraries", *a["path"].split("/")), a["sha1"], a["size"]), libs))
-    failed = sum(1 for _, r in res if r == "fail")
+    failed = sum(1 for r in res if r == "fail")
     print("libs ok/fail:", len(res) - failed, failed, flush=True)
 
     index_info = meta["assetIndex"]
