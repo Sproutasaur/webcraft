@@ -41,6 +41,26 @@ jobs:
         run: python3 -m pip install --disable-pip-version-check pillow brotli numpy
       - name: Download Minecraft 26.2 (client jar, libraries, assets) into ignored folder
         run: python3 scripts/fetch_mc_version.py 26.2 mc
+      - name: Configure built-in relays
+        env:
+          WEBCRAFT_RELAYS: ${{ vars.WEBCRAFT_RELAYS || secrets.WEBCRAFT_RELAYS || 'wss://pengu.cyou/socket/ wss://deckparty.online/socket/' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          raw = os.environ.get("WEBCRAFT_RELAYS", "")
+          lines = []
+          for chunk in raw.replace(";", ",").replace(" ", ",").replace("\n", ",").split(","):
+              entry = chunk.strip()
+              if entry and entry not in lines:
+                  lines.append(entry)
+          if not lines:
+              raise SystemExit("WEBCRAFT_RELAYS is empty")
+          with open("relays.local.txt", "w", encoding="utf-8", newline="\n") as handle:
+              handle.write("\n".join(lines) + "\n")
+          print("relay configuration: %d entr%s" % (len(lines), "y" if len(lines) == 1 else "ies"))
+          PY
+          python3 scripts/encode_relays.py --file relays.local.txt
+          python3 scripts/encode_relays.py --list
       - name: Build site (sources -> jar -> compiler -> link -> site)
         run: |
           python3 build.py all --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc --fast --no-wasm-opt --link-memory-mb 12288

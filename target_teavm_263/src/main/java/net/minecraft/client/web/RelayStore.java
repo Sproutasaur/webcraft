@@ -78,7 +78,8 @@ public final class RelayStore {
 			final Function<String, String> status) {
 		List<String> all = all(builtins, customs);
 		String explicit = normalize(selected);
-		if (!explicit.isEmpty() && all.contains(explicit)) {
+		if (!explicit.isEmpty() && all.contains(explicit)
+				&& !STATUS_FAIL.equals(status.apply(explicit))) {
 			return explicit;
 		}
 		for (String relay : all) {
