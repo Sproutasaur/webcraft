@@ -58,12 +58,9 @@ public class DefaultChannelPipeline implements ChannelPipeline {
 		ctx.next = before;
 		before.prev.next = ctx;
 		before.prev = ctx;
-		System.out.println("[26.3-pl] add " + handler.getClass().getName() + " as " + ctx.name);
 		try {
 			handler.handlerAdded(ctx);
-			System.out.println("[26.3-pl] added " + handler.getClass().getName() + " as " + ctx.name);
 		} catch (Throwable var6) {
-			System.out.println("[26.3-pl] add failed " + handler.getClass().getName() + ": " + var6);
 			this.fireExceptionCaught(var6);
 		}
 		return this;
@@ -282,18 +279,14 @@ public class DefaultChannelPipeline implements ChannelPipeline {
 
 	@Override
 	public ChannelFuture write(final Object msg, final ChannelPromise promise) {
-		System.out.println("[26.3-pl] pipeline.write " + (msg == null ? "null" : msg.getClass().getName()));
 		AbstractChannelHandlerContext.invokeWrite(this.tail.prevOutbound(), msg, promise);
-		System.out.println("[26.3-pl] pipeline.write returned");
 		return promise;
 	}
 
 	@Override
 	public ChannelFuture writeAndFlush(final Object msg, final ChannelPromise promise) {
 		this.write(msg, promise);
-		System.out.println("[26.3-pl] pipeline.flush");
 		this.flush();
-		System.out.println("[26.3-pl] pipeline.flush done");
 		return promise;
 	}
 
@@ -391,11 +384,9 @@ public class DefaultChannelPipeline implements ChannelPipeline {
 		}
 
 		static void invokeWrite(final AbstractChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) {
-			System.out.println("[26.3-pl] invokeWrite -> " + ctx.handler.getClass().getName() + " msg=" + (msg == null ? "null" : msg.getClass().getName()));
 			try {
 				((ChannelOutboundHandler)ctx.handler).write(ctx, msg, promise);
 			} catch (Throwable var4) {
-				System.out.println("[26.3-pl] invokeWrite caught " + var4);
 				promise.tryFailure(var4);
 			}
 		}

@@ -85,7 +85,6 @@ public class WorkerChannel extends AbstractChannel {
 
 	@Override
 	protected void doWrite(final Object msg, final ChannelPromise promise) {
-		System.out.println("[26.3-wk] doWrite " + (msg == null ? "null" : msg.getClass().getName()));
 		if (!this.isOpen()) {
 			ReferenceCountUtil.release(msg);
 			promise.tryFailure(new ClosedChannelException());
@@ -121,7 +120,6 @@ public class WorkerChannel extends AbstractChannel {
 
 	@Override
 	protected void doFlush() {
-		System.out.println("[26.3-wk] doFlush size=" + this.outbound.size() + " open=" + this.isOpen());
 		if (this.outbound.size() > 1 && this.isOpen() && this.transport != null) {
 			int total = 0;
 			for (ByteBuf queued : this.outbound) {

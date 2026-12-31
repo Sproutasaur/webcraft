@@ -31,35 +31,27 @@ public abstract class MessageToByteEncoder<I> extends ChannelOutboundHandlerAdap
 	@Override
 	@SuppressWarnings("unchecked")
 	public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) throws Exception {
-		System.out.println("[26.3-me] write " + this.getClass().getName() + " msg=" + (msg == null ? "null" : msg.getClass().getName()));
 		if (msg instanceof net.minecraft.network.UnconfiguredPipelineHandler.InboundConfigurationTask
 				|| msg instanceof net.minecraft.network.UnconfiguredPipelineHandler.OutboundConfigurationTask) {
-			System.out.println("[26.3-me] config task pass-through " + msg.getClass().getName());
 			ctx.write(msg, promise);
 			return;
 		}
 		if (!this.acceptOutboundMessage(msg)) {
-			System.out.println("[26.3-me] not accepted");
 			ctx.write(msg, promise);
 			return;
 		}
 		ByteBuf out = ctx.alloc().buffer();
 		try {
-			System.out.println("[26.3-me] encode begin");
 			this.encode(ctx, (I)msg, out);
-			System.out.println("[26.3-me] encode end bytes=" + out.readableBytes());
 		} catch (ClassCastException var6) {
-			System.out.println("[26.3-me] CCE bytes=" + out.readableBytes());
 			if (out.readableBytes() != 0) {
 				out.release();
 				throw var6;
 			}
 			out.release();
 			ctx.write(msg, promise);
-			System.out.println("[26.3-me] passed through after CCE");
 			return;
 		} catch (Throwable t) {
-			System.out.println("[26.3-me] encode threw " + t);
 			out.release();
 			throw t;
 		}
