@@ -63,7 +63,7 @@ jobs:
           python3 scripts/encode_relays.py --list
       - name: Build site (sources -> jar -> compiler -> link -> site)
         run: |
-          python3 build.py all --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc --fast --no-wasm-opt --link-memory-mb 12288
+          python3 build.py all --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc --wasm-full --brotli-quality 6 --link-memory-mb 12288
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
