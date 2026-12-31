@@ -119,7 +119,8 @@ public class WebMain {
 			System.setProperty("web263.animationUploadInterval", lowEnd ? "3" : "2");
 		}
 		System.setProperty("web263.sodiumChunks", Boolean.toString(!queryFlag("nosodiumchunks")));
-		System.setProperty("web263.fastGui", Boolean.toString(!queryFlag("nofastgui")));
+		// 26.2: the 26.3 fast-GUI rebased-quad path submits a null index buffer; keep it opt-in until adapted.
+		System.setProperty("web263.fastGui", Boolean.toString(queryFlag("fastgui")));
 		System.setProperty("web263.hudCache", Boolean.toString(!queryFlag("nohudcache")));
 		System.setProperty("web263.tbdrFuse", Boolean.toString(!queryFlag("notbdr")));
 		if (!queryFlag("fullterrain")) {
