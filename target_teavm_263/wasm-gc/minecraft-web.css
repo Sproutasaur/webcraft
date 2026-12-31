@@ -195,7 +195,8 @@ html, body {
 #tc-touch.playing .tc-top > .tc-t:nth-child(2),
 #tc-touch.playing .tc-top > .tc-t:nth-child(3),
 #tc-touch.playing .tc-top > .tc-t:nth-child(4) { display: flex; }
-#tc-touch.playing .tc-kb { display: none; }
+#tc-touch .tc-kb { display: none; }
+#tc-touch.playing .tc-kb, #tc-touch.has-input .tc-kb { display: flex; }
 #tc-touch .tc-when-playing, #tc-touch.playing .tc-when-menu { display: none; }
 #tc-touch.playing .tc-when-playing { display: block; }
 #tc-touch:not(.playing) .tc-top { left: max(10px, env(safe-area-inset-left)); transform: none; }

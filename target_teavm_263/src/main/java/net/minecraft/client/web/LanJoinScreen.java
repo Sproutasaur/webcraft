@@ -51,7 +51,7 @@ public class LanJoinScreen extends Screen {
 	}
 
 	public LanJoinScreen(final Screen lastScreen, final String worldName, final String address, final String initialError) {
-		super(Component.literal(address == null || address.isEmpty() ? "Join with Code" : cleanWorldTitle(worldName)));
+		super(Component.literal(address == null || address.isEmpty() ? "用代码加入" : cleanWorldTitle(worldName)));
 		this.lastScreen = lastScreen;
 		this.worldName = cleanWorldTitle(worldName);
 		this.address = address == null ? "" : address;
@@ -85,7 +85,7 @@ public class LanJoinScreen extends Screen {
 	public static void connectDirect(final Screen parent, final String name, final String address, final String password) {
 		String cleanName = cleanWorldTitle(name);
 		LanServers.usePassword(address, password);
-		ServerData data = new ServerData(cleanName.isEmpty() ? "LAN World" : cleanName, address, ServerData.Type.OTHER);
+		ServerData data = new ServerData(cleanName.isEmpty() ? "局域网世界" : cleanName, address, ServerData.Type.OTHER);
 		ConnectScreen.startConnecting(parent, Minecraft.getInstance(), ServerAddress.parseString(address), data, false, null);
 	}
 
@@ -117,9 +117,9 @@ public class LanJoinScreen extends Screen {
 		int boxW = 240;
 		int y = this.height / 2 - 54;
 		if (this.byCode()) {
-			this.codeEdit = new EditBox(this.font, left, y, boxW - 60, 20, Component.literal("Code"));
+			this.codeEdit = new EditBox(this.font, left, y, boxW - 60, 20, Component.literal("代码"));
 			this.codeEdit.setMaxLength(16384);
-			this.codeEdit.setHint(Component.literal("Paste join code or invite").withColor(GREY));
+			this.codeEdit.setHint(Component.literal("粘贴加入码或邀请").withColor(GREY));
 			this.codeEdit.setResponder(value -> {
 				if (this.p2pWaiting) {
 					return;
@@ -138,17 +138,17 @@ public class LanJoinScreen extends Screen {
 				}
 			});
 			this.addRenderableWidget(this.codeEdit);
-			this.pasteCodeButton = this.addRenderableWidget(Button.builder(Component.literal("Paste"), button -> this.pasteAndJoin())
+			this.pasteCodeButton = this.addRenderableWidget(Button.builder(Component.literal("粘贴"), button -> this.pasteAndJoin())
 				.bounds(left + boxW - 56, y, 56, 20).build());
 			y += 24;
 		}
-		this.passwordEdit = new EditBox(this.font, left, y, boxW, 20, Component.literal("Password"));
+		this.passwordEdit = new EditBox(this.font, left, y, boxW, 20, Component.literal("密码"));
 		this.passwordEdit.setMaxLength(64);
-		this.passwordEdit.setHint(Component.literal(this.byCode() ? "Password (optional)" : "Password").withColor(GREY));
+		this.passwordEdit.setHint(Component.literal(this.byCode() ? "密码（可选）" : "密码").withColor(GREY));
 		this.addRenderableWidget(this.passwordEdit);
 
 		int replyY = this.byCode() ? (this.height / 2 - 30) : (y + 24);
-		this.copyAnswerButton = this.addRenderableWidget(Button.builder(Component.literal("Copy Reply Code"), button -> {
+		this.copyAnswerButton = this.addRenderableWidget(Button.builder(Component.literal("复制回复代码"), button -> {
 			if (!this.p2pAnswer.isEmpty()) {
 				this.copyToClipboard(this.p2pAnswer);
 				this.answerCopiedAt = System.currentTimeMillis();
@@ -156,7 +156,7 @@ public class LanJoinScreen extends Screen {
 		}).bounds(left, replyY, boxW, 20).build());
 		this.copyAnswerButton.visible = !this.p2pAnswer.isEmpty();
 
-		this.p2pAnswerBox = new EditBox(this.font, left, replyY + 24, boxW, 20, Component.literal("Reply Code"));
+		this.p2pAnswerBox = new EditBox(this.font, left, replyY + 24, boxW, 20, Component.literal("回复代码"));
 		this.p2pAnswerBox.setMaxLength(16384);
 		this.p2pAnswerBox.setEditable(false);
 		this.p2pAnswerBox.setValue(this.p2pAnswer);
@@ -213,7 +213,7 @@ public class LanJoinScreen extends Screen {
 				}
 			}
 			if (text.isEmpty()) {
-				this.error = "Clipboard empty — press Ctrl+V in the box";
+				this.error = "剪贴板为空，请在输入框按 Ctrl+V";
 				if (this.codeEdit != null) {
 					this.setFocused(this.codeEdit);
 				}
@@ -248,12 +248,12 @@ public class LanJoinScreen extends Screen {
 			}
 			int[] decoded = LanServers.decodeCode(rawCode);
 			if (decoded == null) {
-				this.error = "Invalid code — paste a 6-letter join code or friend's invite";
+				this.error = "无效代码，请粘贴 6 位加入码或好友邀请";
 				return;
 			}
 			if (decoded[0] > 0) {
 				if (decoded[0] > WebRelays.builtins()) {
-					this.error = "That world is on a relay you don't have";
+					this.error = "该世界使用的中继未配置";
 					return;
 				}
 				String relay = RelayStore.builtin(decoded[0]);
@@ -261,13 +261,13 @@ public class LanJoinScreen extends Screen {
 					WebRelays.select(relay);
 				}
 			} else if (WebRelayAuth.relaySocketUrl().isEmpty()) {
-				this.error = "No relay configured — paste a friend's invite code or add a relay";
+				this.error = "未配置中继，请粘贴好友邀请码或添加中继";
 				return;
 			}
 			target = LanServers.address(decoded[1]);
 		}
 		if (LanServers.isP2pAddress(target) && !"open".equals(p2pGuestStateJs())) {
-			this.error = "Direct link closed — ask the host for a fresh invite";
+			this.error = "直连已关闭，请向房主索要新的邀请";
 			return;
 		}
 		if (LanServers.isP2pAddress(target)) {
@@ -293,28 +293,28 @@ public class LanJoinScreen extends Screen {
 
 	private static String friendlyJoinError(final String raw) {
 		if (raw == null || raw.isEmpty()) {
-			return "Could not connect — ask the host for a new invite";
+			return "无法连接，请向房主索要新的邀请";
 		}
 		String low = raw.toLowerCase(Locale.ROOT);
 		if (low.contains("ice")) {
 			return "Could not connect directly (firewall/NAT). Try a Relay LAN code.";
 		}
 		if (low.contains("prefix") || low.contains("base64") || low.contains("invalid") || low.contains("malformed") || low.contains("range")) {
-			return "Invalid invite code — ask the host to copy it again";
+			return "无效邀请码，请房主重新复制";
 		}
 		return raw;
 	}
 
 	private void startP2pGuestHandshake(final String offerCode) {
 		if (!isP2pSupportedJs()) {
-			this.error = "Direct connect is unavailable in this browser";
+			this.error = "此浏览器不支持直连";
 			return;
 		}
 		this.error = "";
 		this.p2pWaiting = true;
 		this.p2pConnectedLaunched = false;
 		this.p2pAnswer = "";
-		this.p2pStatus = "Preparing reply code...";
+		this.p2pStatus = "正在准备回复代码...";
 		this.syncWidgetVisibility();
 		guestAcceptOfferJs(offerCode, (answerCode, err) -> {
 			if (err != null && !err.isEmpty()) {
@@ -325,7 +325,7 @@ public class LanJoinScreen extends Screen {
 				return;
 			}
 			this.p2pAnswer = answerCode == null ? "" : answerCode;
-			this.p2pStatus = "Code copied — send to host (joining automatically...)";
+			this.p2pStatus = "代码已复制，发送给房主（正在自动加入...）";
 			if (this.p2pAnswerBox != null) {
 				this.p2pAnswerBox.setValue(this.p2pAnswer);
 			}
@@ -361,8 +361,8 @@ public class LanJoinScreen extends Screen {
 			if ("open".equals(st)) {
 				this.p2pConnectedLaunched = true;
 				this.p2pWaiting = false;
-				this.p2pStatus = "Connected! Joining world...";
-				connect(this.lastScreen, "Direct LAN World", LanServers.P2P_ADDRESS, this.passwordEdit.getValue());
+				this.p2pStatus = "已连接，正在加入世界...";
+				connect(this.lastScreen, "直连局域网世界", LanServers.P2P_ADDRESS, this.passwordEdit.getValue());
 				return;
 			}
 			if ("error".equals(st) || "closed".equals(st)) {
@@ -376,13 +376,13 @@ public class LanJoinScreen extends Screen {
 		}
 		if (this.copyAnswerButton != null && this.copyAnswerButton.visible) {
 			this.copyAnswerButton.setMessage(Component.literal(
-				System.currentTimeMillis() - this.answerCopiedAt < 1500 ? "Copied!" : "Copy Again"));
+				System.currentTimeMillis() - this.answerCopiedAt < 1500 ? "已复制！" : "再次复制"));
 		}
 
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 78, -1);
 		if (this.byCode() && this.p2pAnswer.isEmpty()) {
-			graphics.centeredText(this.font, Component.literal("Paste any join code or direct invite"),
+			graphics.centeredText(this.font, Component.literal("粘贴加入码或直连邀请"),
 				this.width / 2, this.height / 2 - 66, GREY);
 		}
 		if (!this.p2pStatus.isEmpty()) {
@@ -432,7 +432,7 @@ public class LanJoinScreen extends Screen {
 				final int port,
 				final String password,
 				final boolean p2p) {
-			super(Component.literal("Checking LAN World..."));
+			super(Component.literal("正在检查局域网世界..."));
 			this.parent = parent;
 			this.worldName = worldName;
 			this.address = address;
@@ -581,7 +581,7 @@ public class LanJoinScreen extends Screen {
 				String err = manifest.error;
 				if ("need_password".equals(err) || "wrong_password".equals(err)) {
 					String msg = !manifest.message.isEmpty() ? manifest.message
-						: ("need_password".equals(err) ? "This world needs a password" : "Wrong password");
+						: ("need_password".equals(err) ? "该世界需要密码" : "密码错误");
 					if (this.p2p && !"open".equals(p2pGuestStateJs())) {
 						closeP2pGuestJs();
 						this.minecraft.gui.setScreen(new LanJoinScreen(this.parent, "", "", msg + " (ask host for a new invite)"));
@@ -655,7 +655,7 @@ public class LanJoinScreen extends Screen {
 		@Override
 		public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
 			super.extractRenderState(graphics, mouseX, mouseY, a);
-			graphics.centeredText(this.font, Component.literal("Checking LAN world mods..."),
+			graphics.centeredText(this.font, Component.literal("正在检查局域网世界模组..."),
 				this.width / 2, this.height / 2 - 12, -1);
 			if (!this.worldName.isEmpty()) {
 				graphics.centeredText(this.font, Component.literal(this.worldName),

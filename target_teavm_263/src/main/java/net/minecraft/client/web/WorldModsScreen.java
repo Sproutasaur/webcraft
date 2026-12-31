@@ -75,7 +75,7 @@ public final class WorldModsScreen extends Screen {
 	private final LinkedHashSet<String> orphanWorldModIds = new LinkedHashSet<>();
 
 	private String searchQuery = "";
-	private String cachedHeaderTitle = "World Mods";
+	private String cachedHeaderTitle = "世界模组";
 
 	private final List<ModpackOption> modpackOptions = new ArrayList<>();
 	private @Nullable CycleButton<ModpackOption> modpackButton;
@@ -109,7 +109,7 @@ public final class WorldModsScreen extends Screen {
 			final Consumer<WorldModProfile> onSave) {
 		return new WorldModsScreen(
 			parent,
-			"World Mods",
+			"世界模组",
 			null,
 			initial,
 			onSave,
@@ -126,7 +126,7 @@ public final class WorldModsScreen extends Screen {
 		WorldModProfile current = WorldModProfile.loadForWorld(worldFolder);
 		return new WorldModsScreen(
 			parent,
-			"Mods - " + label,
+			"模组 - " + label,
 			worldFolder,
 			current,
 			null,
@@ -232,29 +232,29 @@ public final class WorldModsScreen extends Screen {
 				CycleButton.<ModpackOption>builder(opt -> Component.literal(this.fitModpackLabel(opt)), initialOpt)
 					.withValues(this.modpackOptions)
 					.withTooltip(opt -> Tooltip.create(Component.literal(opt.tooltip())))
-					.create(0, 0, packW, 20, Component.literal("Modpack"), (btn, val) -> this.onSelectModpack(val)));
+					.create(0, 0, packW, 20, Component.literal("整合包"), (btn, val) -> this.onSelectModpack(val)));
 			row1.addChild(
-				Button.builder(Component.literal("Get Mods"), b -> this.openManageMods())
+				Button.builder(Component.literal("获取模组"), b -> this.openManageMods())
 					.width(getModsW)
 					.build());
 
 			this.searchBox = headerRows.addChild(
-				new EditBox(this.font, 0, 0, barW, 20, Component.literal("Search Mods")));
+				new EditBox(this.font, 0, 0, barW, 20, Component.literal("搜索模组")));
 		} else {
 			this.modpackButton = null;
 			int searchW = Math.max(130, barW - getModsW - gap);
 			LinearLayout row1 = headerRows.addChild(LinearLayout.horizontal().spacing(gap));
 			this.searchBox = row1.addChild(
-				new EditBox(this.font, 0, 0, searchW, 20, Component.literal("Search Mods")));
+				new EditBox(this.font, 0, 0, searchW, 20, Component.literal("搜索模组")));
 			row1.addChild(
-				Button.builder(Component.literal("Get Mods"), b -> this.openManageMods())
+				Button.builder(Component.literal("获取模组"), b -> this.openManageMods())
 					.width(getModsW)
 					.build());
 		}
 
 		this.searchBox.setMaxLength(100);
 		this.searchBox.setValue(this.searchQuery);
-		this.searchBox.setHint(Component.literal("Search mods...").withStyle(EditBox.SEARCH_HINT_STYLE));
+		this.searchBox.setHint(Component.literal("搜索模组...").withStyle(EditBox.SEARCH_HINT_STYLE));
 		this.searchBox.setResponder(val -> {
 			String next = val == null ? "" : val;
 			if (!next.equals(this.searchQuery)) {
@@ -275,11 +275,11 @@ public final class WorldModsScreen extends Screen {
 
 		int bw = Math.min(88, Math.max(66, (this.width - 36) / 4));
 		this.enableAllButton = footer.addChild(
-			Button.builder(Component.literal("Enable All"), b -> this.enableAllWorldMods())
+			Button.builder(Component.literal("全部启用"), b -> this.enableAllWorldMods())
 				.width(bw)
 				.build());
 		this.clearButton = footer.addChild(
-			Button.builder(Component.literal("Clear"), b -> this.clearAllMods())
+			Button.builder(Component.literal("清除"), b -> this.clearAllMods())
 				.width(bw)
 				.build());
 		footer.addChild(
@@ -309,7 +309,7 @@ public final class WorldModsScreen extends Screen {
 			return "None";
 		}
 		String raw = opt.missing ? opt.name + " (Missing)" : opt.name;
-		int prefixW = this.font != null ? this.font.width("Modpack: ") : 52;
+		int prefixW = this.font != null ? this.font.width("整合包：") : 52;
 		int avail = Math.max(52, this.packButtonWidth - prefixW - 14);
 		return this.fitText(raw, avail);
 	}
@@ -735,7 +735,7 @@ public final class WorldModsScreen extends Screen {
 
 		String tooltip() {
 			if (this.isNone) {
-				return "No modpack";
+				return "无整合包";
 			}
 			StringBuilder sb = new StringBuilder(this.name);
 			if (!this.version.isEmpty()) {
@@ -745,7 +745,7 @@ public final class WorldModsScreen extends Screen {
 				sb.append(" - Missing");
 			} else if (!this.modFiles.isEmpty()) {
 				sb.append(" - ").append(this.modFiles.size())
-					.append(this.modFiles.size() == 1 ? " mod" : " mods");
+					.append(this.modFiles.size() == 1 ? " 个模组" : " 个模组");
 			}
 			return sb.toString();
 		}
@@ -831,13 +831,13 @@ public final class WorldModsScreen extends Screen {
 				} else if (WorldModsScreen.this.hasSelectedModpack()) {
 					int n = WorldModsScreen.this.selectedModpackFiles.size();
 					String msg = n > 0
-						? "Modpack active (" + n + (n == 1 ? " mod" : " mods") + " included)."
-						: "Modpack active.";
+						? "整合包已启用 (" + n + (n == 1 ? " 个模组" : " 个模组") + " included)."
+						: "整合包已启用。";
 					this.addEntry(this.emptyNoteEntry(msg, "", COLOR_PURPLE));
 				} else {
 					this.addEntry(this.emptyNoteEntry(
-						"No world mods installed.",
-						"Click 'Get Mods' to browse Modrinth.",
+						"未安装世界模组",
+						"点击“获取模组”浏览 Modrinth。",
 						COLOR_LIGHT_GRAY));
 				}
 			}
@@ -878,11 +878,11 @@ public final class WorldModsScreen extends Screen {
 		}
 
 		private Entry missingWorldModEntry(final String filename) {
-			return new Entry(RowKind.MISSING_WORLD_MOD, null, filename, "Not installed", COLOR_SOFT_RED);
+			return new Entry(RowKind.MISSING_WORLD_MOD, null, filename, "未安装", COLOR_SOFT_RED);
 		}
 
 		private Entry missingOrphanIdEntry(final String modId) {
-			return new Entry(RowKind.MISSING_ORPHAN_ID, null, modId, "Not installed", COLOR_SOFT_RED);
+			return new Entry(RowKind.MISSING_ORPHAN_ID, null, modId, "未安装", COLOR_SOFT_RED);
 		}
 
 		final class Entry extends ObjectSelectionList.Entry<Entry> {
@@ -976,22 +976,22 @@ public final class WorldModsScreen extends Screen {
 				int pillFg;
 				int pillW;
 				if (missing) {
-					pillText = "REMOVE";
+					pillText = "移除";
 					pillBg = hovered ? 0xFFB02A2A : 0xFF8E2424;
 					pillFg = 0xFFFFE0E0;
 					pillW = 48;
 				} else if (inPack) {
-					pillText = "PACK";
+					pillText = "整合包";
 					pillBg = 0xFF6A2FA8;
 					pillFg = 0xFFF3E5FF;
 					pillW = 40;
 				} else if (enabled) {
-					pillText = "ON";
+					pillText = "开";
 					pillBg = hovered ? 0xFF38943D : 0xFF2E7D32;
 					pillFg = COLOR_WHITE;
 					pillW = 36;
 				} else {
-					pillText = "OFF";
+					pillText = "关";
 					pillBg = hovered ? 0xFF4A4A4A : 0xFF333333;
 					pillFg = COLOR_LIGHT_GRAY;
 					pillW = 36;

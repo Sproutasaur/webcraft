@@ -1066,6 +1066,7 @@
 		};
 		T.setTextInput = function (sink) {
 			if (!sink) {
+				if (T.touchSetInputActive) { T.touchSetInputActive(false); }
 				if (!field) { return null; }
 				cancel();
 				send = null;
@@ -1073,6 +1074,7 @@
 				return null;
 			}
 			send = sink;
+			if (T.touchSetInputActive) { T.touchSetInputActive(true); }
 			if (document.activeElement !== field) { T.openKeyboard(false); }
 			return field;
 		};

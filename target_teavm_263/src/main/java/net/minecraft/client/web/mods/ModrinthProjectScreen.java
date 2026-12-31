@@ -45,9 +45,9 @@ public class ModrinthProjectScreen extends Screen {
 	private static final int FOOTER_H = 48;
 
 	private enum ViewMode {
-		VERSIONS("Versions"),
-		CONTENTS("Contents"),
-		DESCRIPTION("Description");
+		VERSIONS("版本"),
+		CONTENTS("内容"),
+		DESCRIPTION("简介");
 
 		final String label;
 
@@ -148,12 +148,12 @@ public class ModrinthProjectScreen extends Screen {
 		if (showLoaderBtn) {
 			int bw = Math.min(96, Math.max(58, (this.width - 40) / 4));
 			this.installButton = footer.addChild(
-				Button.builder(Component.literal("Install"), b -> this.onInstallButtonClicked())
+				Button.builder(Component.literal("安装"), b -> this.onInstallButtonClicked())
 					.width(bw).build());
 			this.loaderFilterButton = footer.addChild(
-				CycleButton.<Boolean>builder(v -> Component.literal(v ? "Compat" : "All"), this.fabricOnly)
+				CycleButton.<Boolean>builder(v -> Component.literal(v ? "兼容" : "全部"), this.fabricOnly)
 					.withValues(Boolean.TRUE, Boolean.FALSE)
-					.create(0, 0, bw, 20, Component.literal("Loader"), (b, val) -> {
+					.create(0, 0, bw, 20, Component.literal("加载器"), (b, val) -> {
 						if (this.installing) {
 							b.setValue(this.fabricOnly);
 							return;
@@ -165,7 +165,7 @@ public class ModrinthProjectScreen extends Screen {
 				CycleButton.<ViewMode>builder(v -> Component.literal(v.label), this.viewMode)
 					.withValues(allowedViews)
 					.displayOnlyValue()
-					.create(0, 0, bw, 20, Component.literal("View"), (b, val) -> {
+					.create(0, 0, bw, 20, Component.literal("查看"), (b, val) -> {
 						this.viewMode = val;
 						this.rebuildWidgets();
 					}));
@@ -175,13 +175,13 @@ public class ModrinthProjectScreen extends Screen {
 		} else {
 			int bw = Math.min(106, Math.max(66, (this.width - 32) / 3));
 			this.installButton = footer.addChild(
-				Button.builder(Component.literal("Install"), b -> this.onInstallButtonClicked())
+				Button.builder(Component.literal("安装"), b -> this.onInstallButtonClicked())
 					.width(bw).build());
 			this.viewModeButton = footer.addChild(
 				CycleButton.<ViewMode>builder(v -> Component.literal(v.label), this.viewMode)
 					.withValues(allowedViews)
 					.displayOnlyValue()
-					.create(0, 0, bw, 20, Component.literal("View"), (b, val) -> {
+					.create(0, 0, bw, 20, Component.literal("查看"), (b, val) -> {
 						this.viewMode = val;
 						this.rebuildWidgets();
 					}));
@@ -199,7 +199,7 @@ public class ModrinthProjectScreen extends Screen {
 			this.loadVersions();
 		} else if (this.versionList != null) {
 			if (this.loadingVersions) {
-				this.versionList.showMessage("Loading versions from Modrinth...");
+				this.versionList.showMessage("正在从 Modrinth 获取版本...");
 			} else {
 				this.versionList.populate(this.versions, this.selectedVersionId.isEmpty() ? null : this.selectedVersionId);
 			}
@@ -285,14 +285,14 @@ public class ModrinthProjectScreen extends Screen {
 		this.versions = new ArrayList<>();
 		this.depPreviewText = "";
 		this.depPreviewVersionId = "";
-		this.statusMessage = "Loading versions...";
+		this.statusMessage = "正在加载版本...";
 		this.statusColor = COLOR_MUTED;
 		if (this.versionList != null) {
-			this.versionList.showMessage("Loading versions from Modrinth...");
+			this.versionList.showMessage("正在从 Modrinth 获取版本...");
 		}
 		this.updateButtons();
 
-		String loader = this.fabricOnly ? "compatible" : "";
+		String loader = this.fabricOnly ? "兼容" : "";
 		ModrinthClient.fetchVersions(
 			this.hit.id,
 			loader,
@@ -319,7 +319,7 @@ public class ModrinthProjectScreen extends Screen {
 					}
 				}
 				if (list.isEmpty()) {
-					this.statusMessage = "No downloadable files found";
+					this.statusMessage = "没有可下载的文件";
 					this.statusColor = COLOR_AMBER;
 				} else {
 					this.updateSelectedVersionStatus();
@@ -382,7 +382,7 @@ public class ModrinthProjectScreen extends Screen {
 				return;
 			}
 			this.loadingPackSummary = true;
-			this.depPreviewText = "Inspecting .mrpack...";
+			this.depPreviewText = "正在检查 .mrpack...";
 			if (this.contentsList != null) {
 				this.contentsList.rebuild();
 			}
@@ -416,7 +416,7 @@ public class ModrinthProjectScreen extends Screen {
 		}
 		if (sel.requiredDepIds.isEmpty()) {
 			this.depPreviewText = sel.requiredDepCount > 0
-				? (sel.requiredDepCount + " required dep(s)")
+				? (sel.requiredDepCount + " 个必需依赖")
 				: "";
 			return;
 		}
@@ -427,10 +427,10 @@ public class ModrinthProjectScreen extends Screen {
 				return;
 			}
 			if (names.isEmpty()) {
-				this.depPreviewText = sel.requiredDepCount + " required dep(s)";
+				this.depPreviewText = sel.requiredDepCount + " 个必需依赖";
 				return;
 			}
-			StringBuilder sb = new StringBuilder("Requires: ");
+			StringBuilder sb = new StringBuilder("需要：");
 			for (int i = 0; i < Math.min(3, names.size()); i++) {
 				if (i > 0) {
 					sb.append(", ");
@@ -485,7 +485,7 @@ public class ModrinthProjectScreen extends Screen {
 		this.installing = true;
 		this.progressLoaded = 0;
 		this.progressTotal = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, v.fileSize));
-		this.statusMessage = "Downloading " + v.filename + "...";
+		this.statusMessage = "下载中 " + v.filename + "...";
 		this.statusColor = COLOR_AQUA;
 		this.updateButtons();
 
@@ -507,10 +507,10 @@ public class ModrinthProjectScreen extends Screen {
 					this.statusMessage = label;
 				} else if (total > 0) {
 					int pct = (int) Math.min(100L, (loaded * 100L) / total);
-					this.statusMessage = stepTag + "Downloading " + label + " (" + pct + "% - "
+					this.statusMessage = stepTag + "下载中 " + label + " (" + pct + "% - "
 						+ formatBytes(loaded) + " / " + formatBytes(total) + ")";
 				} else {
-					this.statusMessage = stepTag + "Downloading " + label + " (" + formatBytes(loaded) + ")";
+					this.statusMessage = stepTag + "下载中 " + label + " (" + formatBytes(loaded) + ")";
 				}
 			},
 			(ok, msg) -> {
@@ -533,10 +533,10 @@ public class ModrinthProjectScreen extends Screen {
 		boolean busyInstall = this.installing || ModrinthClient.isInstallInProgress();
 		if (this.installButton != null) {
 			if (busyInstall) {
-				this.installButton.setMessage(Component.literal("Installing..."));
+				this.installButton.setMessage(Component.literal("安装中..."));
 				this.installButton.active = false;
 			} else {
-				this.installButton.setMessage(Component.literal(this.isInstalledCached() ? "Reinstall" : "Install"));
+				this.installButton.setMessage(Component.literal(this.isInstalledCached() ? "重新安装" : "安装"));
 				this.installButton.active = sel != null;
 			}
 		}
@@ -601,7 +601,7 @@ public class ModrinthProjectScreen extends Screen {
 
 		int rightX = panelR - 2;
 		if (this.isInstalledCached()) {
-			String inst = "Installed";
+			String inst = "已安装";
 			int iw = this.font.width(inst);
 			if (rightX - iw > tx + 32) {
 				rightX -= iw;
@@ -624,9 +624,9 @@ public class ModrinthProjectScreen extends Screen {
 		long downloads = this.detail != null ? this.detail.downloads : this.hit.downloads;
 		long followers = this.detail != null ? this.detail.followers : this.hit.follows;
 		StringBuilder stats = new StringBuilder();
-		stats.append(ModrinthClient.formatCount(downloads)).append(" downloads");
+		stats.append(ModrinthClient.formatCount(downloads)).append(" 次下载");
 		if (followers > 0L) {
-			stats.append(" · ").append(ModrinthClient.formatCount(followers)).append(" followers");
+			stats.append(" · ").append(ModrinthClient.formatCount(followers)).append(" 关注");
 		}
 		if (this.detail != null && !this.detail.license.isEmpty()) {
 			stats.append(" · ").append(this.detail.license);
@@ -641,8 +641,8 @@ public class ModrinthProjectScreen extends Screen {
 			graphics.text(this.font, lines.get(i), tx, thumbY + 24 + i * 10, COLOR_TEXT_GRAY);
 		}
 
-		String sectionLabel = this.viewMode == ViewMode.VERSIONS ? "Versions"
-			: (this.viewMode == ViewMode.CONTENTS ? "Pack Contents" : "Description");
+		String sectionLabel = this.viewMode == ViewMode.VERSIONS ? "版本"
+			: (this.viewMode == ViewMode.CONTENTS ? "整合包内容" : "简介");
 		graphics.text(this.font, sectionLabel, panelL + 2, HEADER_H - 12, COLOR_LIGHT_GRAY);
 		if (this.viewMode == ViewMode.VERSIONS || this.viewMode == ViewMode.CONTENTS) {
 			if (!this.depPreviewText.isEmpty()) {
@@ -652,7 +652,7 @@ public class ModrinthProjectScreen extends Screen {
 				graphics.text(this.font, depStr, panelR - this.font.width(depStr) - 2, HEADER_H - 12, COLOR_AQUA);
 			} else if (this.viewMode == ViewMode.VERSIONS) {
 				String vCount = this.loadingVersions
-					? "Loading..."
+					? "加载中..."
 					: (this.versions.size() + (this.fabricOnly ? " compatible" : " files"));
 				int vcw = this.font.width(vCount);
 				graphics.text(this.font, vCount, panelR - vcw - 2, HEADER_H - 12, COLOR_MUTED);
@@ -693,28 +693,28 @@ public class ModrinthProjectScreen extends Screen {
 
 	private static String cleanProjectType(final String projectType) {
 		if ("modpack".equals(projectType)) {
-			return "Modpack";
+			return "整合包";
 		}
 		if ("shader".equals(projectType)) {
-			return "Shader";
+			return "光影";
 		}
 		if ("resourcepack".equals(projectType)) {
-			return "Resource Pack";
+			return "资源包";
 		}
 		if ("datapack".equals(projectType)) {
-			return "Data Pack";
+			return "数据包";
 		}
-		return "Mod";
+		return "模组";
 	}
 
 	private static String cleanChannelName(final String versionType) {
 		if ("beta".equalsIgnoreCase(versionType)) {
-			return "Beta";
+			return "测试版";
 		}
 		if ("alpha".equalsIgnoreCase(versionType)) {
-			return "Alpha";
+			return "内测版";
 		}
-		return "Release";
+		return "正式版";
 	}
 
 	private String fitText(final String text, final int maxWidth) {
@@ -858,18 +858,18 @@ public class ModrinthProjectScreen extends Screen {
 			ModrinthClient.ProjectVersion sel = ModrinthProjectScreen.this.selectedVersion();
 			if (sel == null) {
 				this.addEntry(new RowEntry(ModrinthProjectScreen.this.loadingVersions
-					? "Loading modpack versions..." : "Select a modpack version first.", COLOR_MUTED));
+					? "正在加载整合包版本..." : "请先选择整合包版本。", COLOR_MUTED));
 				this.setSelected(null);
 				return;
 			}
 			ModrinthClient.ModpackSummary sum = ModrinthProjectScreen.this.modpackSummaries.get(sel.id);
 			if (sum == null) {
 				if (ModrinthProjectScreen.this.loadingPackSummary) {
-					this.addEntry(new RowEntry("Inspecting " + sel.filename + "...", COLOR_AQUA));
+					this.addEntry(new RowEntry("正在检查 " + sel.filename + "...", COLOR_AQUA));
 				} else if (!ModrinthProjectScreen.this.packSummaryError.isEmpty()) {
-					this.addEntry(new RowEntry("Could not inspect .mrpack: " + ModrinthProjectScreen.this.packSummaryError, COLOR_ERROR));
+					this.addEntry(new RowEntry("无法检查 .mrpack：" + ModrinthProjectScreen.this.packSummaryError, COLOR_ERROR));
 				} else {
-					this.addEntry(new RowEntry("No manifest preview available.", COLOR_MUTED));
+					this.addEntry(new RowEntry("无法预览清单。", COLOR_MUTED));
 				}
 				this.setSelected(null);
 				return;
@@ -894,15 +894,15 @@ public class ModrinthProjectScreen extends Screen {
 				this.addEntry(new RowEntry(counts, COLOR_LIGHT_GRAY));
 			}
 			if (sum.skippedServerOnlyCount > 0) {
-				this.addEntry(new RowEntry(sum.skippedServerOnlyCount + " server-only file(s) skipped automatically", COLOR_MUTED));
+				this.addEntry(new RowEntry(sum.skippedServerOnlyCount + " 个仅服务端文件已自动跳过", COLOR_MUTED));
 			}
 			if (!sum.modNames.isEmpty()) {
-				this.addEntry(new RowEntry("Included Mods (" + sum.modCount + "):", COLOR_WHITE));
+				this.addEntry(new RowEntry("包含模组 (" + sum.modCount + "):", COLOR_WHITE));
 				for (int i = 0; i < sum.modNames.size(); i++) {
 					this.addEntry(new RowEntry("  " + (i + 1) + ". " + sum.modNames.get(i), COLOR_TEXT_GRAY));
 				}
 				if (sum.modCount > sum.modNames.size()) {
-					this.addEntry(new RowEntry("  ... +" + (sum.modCount - sum.modNames.size()) + " more", COLOR_MUTED));
+					this.addEntry(new RowEntry("  ... +" + (sum.modCount - sum.modNames.size()) + " 更多", COLOR_MUTED));
 				}
 			} else {
 				this.addEntry(new RowEntry("No JAR mods listed (overrides/packs only).", COLOR_MUTED));
@@ -959,7 +959,7 @@ public class ModrinthProjectScreen extends Screen {
 			}
 			List<String> lines = ModrinthProjectScreen.this.wrapMarkdownBody(source, maxW);
 			if (lines.isEmpty()) {
-				this.addEntry(new LineEntry("No description available.", COLOR_MUTED));
+				this.addEntry(new LineEntry("暂无简介。", COLOR_MUTED));
 			} else {
 				for (String l : lines) {
 					this.addEntry(new LineEntry(l, COLOR_TEXT_GRAY));
@@ -1011,7 +1011,7 @@ public class ModrinthProjectScreen extends Screen {
 		void populate(final List<ModrinthClient.ProjectVersion> list, final @Nullable String keepId) {
 			this.clearEntries();
 			if (list.isEmpty()) {
-				this.addEntry(new Entry(null, "No downloadable versions available."));
+				this.addEntry(new Entry(null, "没有可下载的版本。"));
 				this.setSelected(null);
 				return;
 			}
@@ -1157,7 +1157,7 @@ public class ModrinthProjectScreen extends Screen {
 				if (sb.length() > 0) {
 					sb.append(" · ");
 				}
-				sb.append(v.requiredDepCount).append(v.requiredDepCount == 1 ? " dep" : " deps");
+				sb.append(v.requiredDepCount).append(v.requiredDepCount == 1 ? " 依赖" : " 依赖");
 			}
 			if (v.datePublished.length() >= 10) {
 				if (sb.length() > 0) {

@@ -19,8 +19,8 @@ import net.minecraft.network.chat.MutableComponent;
  * to update, to leave it for later, or not to be asked again for this version.
  */
 public class WebUpdateScreen extends Screen {
-	private static final Component TITLE = Component.literal("Update Available");
-	private static final Component NOTE = Component.literal("Reopen this from the main menu's corner button.");
+	private static final Component TITLE = Component.literal("有可用更新");
+	private static final Component NOTE = Component.literal("可从主菜单角落的按钮再次打开。");
 	private static final int HEADER_HEIGHT = 44;
 	private static final int FOOTER_HEIGHT = 52;
 	private static final int MAX_TEXT_WIDTH = 360;
@@ -62,12 +62,12 @@ public class WebUpdateScreen extends Screen {
 		LinearLayout buttons = footer.addChild(LinearLayout.horizontal().spacing(BUTTON_GAP), LayoutSettings::alignHorizontallyCenter);
 		int buttonWidth = this.buttonWidth();
 		this.updateButton = buttons.addChild(
-			Button.builder(Component.literal(WebUpdater.isOffline() ? "Download Update" : "Update Now"), button -> this.update()).width(buttonWidth).build());
-		this.laterButton = buttons.addChild(Button.builder(Component.literal("Later"), button -> this.onClose()).width(buttonWidth).build());
+			Button.builder(Component.literal(WebUpdater.isOffline() ? "下载更新" : "立即更新"), button -> this.update()).width(buttonWidth).build());
+		this.laterButton = buttons.addChild(Button.builder(Component.literal("稍后"), button -> this.onClose()).width(buttonWidth).build());
 		this.ignoreButton = buttons.addChild(
-			Button.builder(Component.literal("Ignore"), button -> this.ignore())
+			Button.builder(Component.literal("忽略"), button -> this.ignore())
 				.width(buttonWidth)
-				.tooltip(Tooltip.create(Component.literal("Do not ask again for v" + latest)))
+				.tooltip(Tooltip.create(Component.literal("不再提示版本 v" + latest)))
 				.build());
 
 		this.layout.visitWidgets(this::addRenderableWidget);
@@ -199,7 +199,7 @@ public class WebUpdateScreen extends Screen {
 			lines++;
 		}
 		if (lines == 0) {
-			text.append(Component.literal("Includes bug fixes and performance updates.").withStyle(ChatFormatting.GRAY));
+			text.append(Component.literal("包含问题修复和性能优化。").withStyle(ChatFormatting.GRAY));
 		}
 		return text;
 	}

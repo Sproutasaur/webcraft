@@ -376,31 +376,31 @@
 	}
 
 	function buildSettingsPanel() {
-		var panel = T.el("div", { class: "tc-settings", role: "dialog", "aria-label": "Touch control settings" });
+		var panel = T.el("div", { class: "tc-settings", role: "dialog", "aria-label": "触屏控制设置" });
 		panel.hidden = true;
 		panel.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-		panel.appendChild(T.el("div", { class: "tc-settings-title", text: "Touch Controls" }));
-		panel.appendChild(makeOptionRow("Move", "mode", [
-			{ label: "D-pad", val: "dpad" },
-			{ label: "Joystick", val: "joystick" }
+		panel.appendChild(T.el("div", { class: "tc-settings-title", text: "触屏控制" }));
+		panel.appendChild(makeOptionRow("移动方式", "mode", [
+			{ label: "方向键", val: "dpad" },
+			{ label: "摇杆", val: "joystick" }
 		]));
-		panel.appendChild(makeOptionRow("Size", "size", [
+		panel.appendChild(makeOptionRow("大小", "size", [
 			{ label: "S", val: "s" },
 			{ label: "M", val: "m" },
 			{ label: "L", val: "l" }
 		]));
-		panel.appendChild(makeOptionRow("Opacity", "opacity", [
+		panel.appendChild(makeOptionRow("不透明度", "opacity", [
 			{ label: "40%", val: "l" },
 			{ label: "65%", val: "m" },
 			{ label: "85%", val: "h" }
 		]));
-		panel.appendChild(makeOptionRow("Canvas tap", "canvasTap", [
-			{ label: "On", val: true },
-			{ label: "Off", val: false }
+		panel.appendChild(makeOptionRow("点击画面", "canvasTap", [
+			{ label: "开", val: true },
+			{ label: "关", val: false }
 		]));
-		panel.appendChild(makeOptionRow("Extra keys", "extras", [
-			{ label: "Hide", val: false },
-			{ label: "Show", val: true }
+		panel.appendChild(makeOptionRow("额外按键", "extras", [
+			{ label: "隐藏", val: false },
+			{ label: "显示", val: true }
 		]));
 		return panel;
 	}
@@ -426,7 +426,7 @@
 	}
 
 	function buildDpad() {
-		pad = T.el("div", { class: "tc-pad", "aria-label": "Directional pad" });
+		pad = T.el("div", { class: "tc-pad", "aria-label": "方向键" });
 		var cells = [
 			["ul", "Forward left", ["forward", "left"], 0, true],
 			["up", "Forward", ["forward"], 0, false],
@@ -506,7 +506,7 @@
 	}
 
 	function buildJoystick() {
-		joy = T.el("div", { class: "tc-joy", "aria-label": "Movement joystick" });
+		joy = T.el("div", { class: "tc-joy", "aria-label": "移动摇杆" });
 		var ring = T.el("div", { class: "tc-joy-ring" });
 		ring.appendChild(sprite("joyBase", "tc-joy-base"));
 		joyKnob = sprite("joyKnob", "tc-joy-knob");
@@ -592,7 +592,7 @@
 	}
 
 	function build() {
-		root = T.el("div", { id: "tc-touch", "aria-label": "Phone controls" });
+		root = T.el("div", { id: "tc-touch", "aria-label": "触屏控制" });
 
 		// Movement cluster (D-pad or Joystick + Sprint toggle above)
 		root.appendChild(buildDpad());
@@ -604,7 +604,7 @@
 		root.appendChild(sprintBtn);
 
 		// Right-side Bedrock action cluster
-		var actions = T.el("div", { class: "tc-actions", "aria-label": "Action buttons" });
+		var actions = T.el("div", { class: "tc-actions", "aria-label": "操作按钮" });
 		var jump = btn("tc-jump", "Jump", sprite("jump"));
 		holdable(jump, function () { key("jump", true); }, function () { key("jump", false); });
 		var attack = btn("tc-attack", "Attack or break", sprite("attack"));
@@ -622,12 +622,12 @@
 		root.appendChild(actions);
 
 		// Extra PC key strip (hidden unless enabled in Touch Controls settings)
-		var extras = T.el("div", { class: "tc-extras", "aria-label": "Extra keys" });
+		var extras = T.el("div", { class: "tc-extras", "aria-label": "额外按键" });
 		var pick = btn("tc-small-btn tc-pick", "Pick block", sprite("pick"));
 		tappable(pick, function () { tapMouse(1); });
-		var drop = framedIconBtn("tc-small-btn tc-drop", "Drop item", dropGlyph());
+		var drop = framedIconBtn("tc-small-btn tc-drop", "丢弃物品", dropGlyph());
 		tappable(drop, function () { tapKey("drop"); });
-		var swap = framedIconBtn("tc-small-btn tc-swap", "Swap hand", swapGlyph());
+		var swap = framedIconBtn("tc-small-btn tc-swap", "交换副手", swapGlyph());
 		tappable(swap, function () { tapKey("swap"); });
 		extras.appendChild(pick);
 		extras.appendChild(drop);
@@ -636,7 +636,7 @@
 
 		// Top bar: Pause/Back, Chat, Perspective (F5), Settings
 		var top = T.el("div", { class: "tc-top" });
-		var pause = framedIconBtn("tc-small-btn tc-esc", "Pause or back",
+		var pause = framedIconBtn("tc-small-btn tc-esc", "暂停/返回",
 			icon([svgNode("rect", { x: 4, y: 3, width: 3, height: 10 }),
 				svgNode("rect", { x: 9, y: 3, width: 3, height: 10 })], "tc-when-playing"),
 			icon("M7 3 2 8l5 5V10h7V6H7z", "tc-when-menu"));
@@ -644,11 +644,11 @@
 			if (menuVisible) { setSettingsOpen(false); return; }
 			tapKey("pause");
 		});
-		var chat = btn("tc-small-btn tc-chat", "Chat", sprite("chat"));
+		var chat = btn("tc-small-btn tc-chat", "聊天", sprite("chat"));
 		tappable(chat, openChat);
 		var view = btn("tc-small-btn tc-view", "Perspective", sprite("perspective"));
 		tappable(view, function () { tapKey("perspective"); });
-		settingsBtn = framedIconBtn("tc-small-btn tc-gear", "Touch settings", gearGlyph());
+		settingsBtn = framedIconBtn("tc-small-btn tc-gear", "触屏设置", gearGlyph());
 		settingsBtn.setAttribute("aria-expanded", "false");
 		tappable(settingsBtn, function () { setSettingsOpen(!menuVisible); });
 		top.appendChild(pause);
@@ -660,7 +660,7 @@
 		settingsPanel = buildSettingsPanel();
 		root.appendChild(settingsPanel);
 
-		var inv = framedIconBtn("tc-inv", "Inventory", icon([2, 6.75, 11.5].map(function (x) {
+		var inv = framedIconBtn("tc-inv", "背包", icon([2, 6.75, 11.5].map(function (x) {
 			return svgNode("rect", { x: x, y: 6.75, width: 2.5, height: 2.5 });
 		})));
 		tappable(inv, function () { setSettingsOpen(false); tapKey("inventory"); });
@@ -697,13 +697,22 @@
 		document.addEventListener("webkitfullscreenchange", T.layoutHotbar);
 		T.layoutHotbar();
 
-		var kb = framedIconBtn("tc-small-btn tc-kb", "Keyboard", icon("M1 4h14v8H1zM3 6v1h1V6zm2 0v1h1V6zm2 0v1h1V6zm2 0v1h1V6zm2 0v1h1V6zM4 9v1h8V9z"));
-		tappable(kb, function () { T.openKeyboard(false); });
+		var kb = framedIconBtn("tc-small-btn tc-kb", "键盘", icon("M1 4h14v8H1zM3 6v1h1V6zm2 0v1h1V6zm2 0v1h1V6zm2 0v1h1V6zm2 0v1h1V6zM4 9v1h8V9z"));
+		tappable(kb, function () {
+			if (playing) {
+				openChat();
+				return;
+			}
+			if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("tc-field")) {
+				T.openKeyboard(false);
+			}
+		});
 		root.appendChild(kb);
+		T.touchSetInputActive = function (on) { root.classList.toggle("has-input", !!on); };
 
 		var rotate = T.el("div", { class: "tc-rotate" });
-		rotate.appendChild(T.el("div", { class: "tc-rotate-text", text: "Turn your phone sideways to play" }));
-		var dismissRotate = T.el("button", { class: "tc-btn tc-small tc-rotate-dismiss", type: "button", text: "Play anyway" });
+		rotate.appendChild(T.el("div", { class: "tc-rotate-text", text: "请将设备横屏游玩" }));
+		var dismissRotate = T.el("button", { class: "tc-btn tc-small tc-rotate-dismiss", type: "button", text: "仍要竖屏" });
 		tappable(dismissRotate, function () {
 			root.classList.add("allow-portrait");
 		});

@@ -351,7 +351,7 @@
 	<div id="boot" role="progressbar" aria-label="Loading webcraft" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 		<img id="logo" src="boot-logo.png" alt="Mojang Studios" />
 		<div id="bar"><div id="fill"></div></div>
-		<div id="stage">Loading</div>
+		<div id="stage">加载中...</div>
 		<div id="joining" hidden></div>
 	</div>
 	<script>
@@ -1917,7 +1917,7 @@
 							window.__minecraftEnsureStructures();
 						}
 						var navLang = (typeof navigator !== "undefined" && navigator.language) ? navigator.language : "en";
-						if (wantExtremeAssets && meta.unifontUhex03 && !eagerUnifont && !/^en(?:[-_]|$)/i.test(navLang)) {
+						if (wantExtremeAssets && meta.unifontUhex03 && !eagerUnifont) {
 							var idleUni = function () { ensureUnifontUhex03(meta); };
 							if (typeof requestIdleCallback === "function") {
 								requestIdleCallback(idleUni, { timeout: 3000 });

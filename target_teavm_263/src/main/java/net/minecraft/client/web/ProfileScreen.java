@@ -24,11 +24,11 @@ import net.minecraft.world.entity.player.PlayerSkin;
 import org.jspecify.annotations.Nullable;
 
 public class ProfileScreen extends Screen {
-	private static final Component TITLE = Component.literal("Profile");
-	private static final Component USERNAME_LABEL = Component.literal("Username");
-	private static final Component UPLOAD = Component.literal("Upload Skin...");
-	private static final Component LINK = Component.literal("Link Microsoft Account");
-	private static final Component TAB_OFFLINE = Component.literal("Offline");
+	private static final Component TITLE = Component.literal("档案");
+	private static final Component USERNAME_LABEL = Component.literal("用户名");
+	private static final Component UPLOAD = Component.literal("上传皮肤...");
+	private static final Component LINK = Component.literal("关联 Microsoft 账号");
+	private static final Component TAB_OFFLINE = Component.literal("离线");
 	private static final Component TAB_MICROSOFT = Component.literal("Microsoft");
 
 	private static final int WHITE = -1;
@@ -58,7 +58,7 @@ public class ProfileScreen extends Screen {
 	private boolean slim = WebProfile.slim();
 	private boolean custom = WebProfile.hasCustomSkin();
 	private boolean microsoftTab = WebProfile.microsoftMode();
-	private String profileStatus = "Only import trusted profiles. Mods can run on import.";
+	private String profileStatus = "只导入可信的档案，导入的模组可能会运行。";
 	private int profileStatusColor = GREY;
 	private @Nullable String hoveredSkinName;
 	private @Nullable PlayerSkin hoveredSkinPreview;
@@ -94,9 +94,9 @@ public class ProfileScreen extends Screen {
 		int x = (this.width - footerWidth) / 2;
 		int y = this.height - 26;
 		int w = (footerWidth - 8) / 3;
-		this.addRenderableWidget(Button.builder(Component.literal("Export .epk"), button -> this.exportProfile())
+		this.addRenderableWidget(Button.builder(Component.literal("导出 .epk"), button -> this.exportProfile())
 			.bounds(x, y, w, 20).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Import .epk"), button -> WebProfilePack.chooseProfileFile(this::onImport))
+		this.addRenderableWidget(Button.builder(Component.literal("导入 .epk"), button -> WebProfilePack.chooseProfileFile(this::onImport))
 			.bounds(x + w + 4, y, w, 20).build());
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
 			.bounds(x + 2 * w + 8, y, footerWidth - 2 * w - 8, 20).build());
@@ -132,9 +132,9 @@ public class ProfileScreen extends Screen {
 					if (confirmed) WebMods.reloadNow();
 					else this.minecraft.gui.setScreen(this);
 				},
-				Component.literal("Reload to apply imported mods?"),
-				Component.literal("Some imported mods will start the next time Webcraft loads."),
-				Component.literal("Reload Now"), Component.literal("Later")));
+				Component.literal("重载以应用导入的模组？"),
+				Component.literal("部分导入的模组会在下次加载 Webcraft 时启动。"),
+				Component.literal("立即重载"), Component.literal("稍后")));
 		}
 	}
 
@@ -190,7 +190,7 @@ public class ProfileScreen extends Screen {
 				.bounds(startX + modelW + gap, actionRowY, uploadW, 20).build()
 		);
 		this.removeUploadButton = this.addRenderableWidget(
-			Button.builder(Component.literal("Remove"), button -> {
+			Button.builder(Component.literal("移除"), button -> {
 				WebProfile.clearCustomSkin();
 				this.custom = false;
 				this.rebuild();
@@ -236,7 +236,7 @@ public class ProfileScreen extends Screen {
 		int y = BODY_Y + 12;
 		if (this.isMicrosoftPending()) {
 			this.addRenderableWidget(
-				Button.builder(Component.literal("Open Microsoft Login"), button -> this.openVerificationUri())
+				Button.builder(Component.literal("打开 Microsoft 登录"), button -> this.openVerificationUri())
 					.bounds(this.width / 2 - 100, y, 136, 20).build()
 			);
 			this.addRenderableWidget(
@@ -248,7 +248,7 @@ public class ProfileScreen extends Screen {
 			);
 		} else if (this.isMicrosoftLinked()) {
 			this.addRenderableWidget(
-				Button.builder(Component.literal("Unlink Account"), button -> {
+				Button.builder(Component.literal("解除关联"), button -> {
 					WebAccountVault.signOut();
 					WebRelayAuth.unlink();
 					WebProfile.applySession(WebProfile.username());
@@ -288,7 +288,7 @@ public class ProfileScreen extends Screen {
 	}
 
 	private Component modelLabel() {
-		return Component.literal(this.slim ? "Model: Slim (Alex)" : "Model: Classic (Steve)");
+		return Component.literal(this.slim ? "模型：纤细 (Alex)" : "模型：经典 (Steve)");
 	}
 
 	private PlayerSkin activeSelectedSkin() {
@@ -300,7 +300,7 @@ public class ProfileScreen extends Screen {
 
 	private String activeSelectedLabel() {
 		if (this.custom && WebProfile.hasCustomSkin()) {
-			return "Uploaded Skin";
+			return "已上传皮肤";
 		}
 		return skinSubtitle(this.skinIndex);
 	}
@@ -410,16 +410,16 @@ public class ProfileScreen extends Screen {
 			return Component.literal(error);
 		}
 		if (WebAccountVault.directLinkState() == WebAccountVault.DIRECT_PENDING) {
-			return Component.literal("Enter code " + WebAccountVault.directUserCode() + " at " + WebAccountVault.directVerificationUri());
+			return Component.literal("输入代码 " + WebAccountVault.directUserCode() + " at " + WebAccountVault.directVerificationUri());
 		}
 		if (WebRelayAuth.state() == WebRelayAuth.PENDING) {
-			return Component.literal("Enter code " + WebRelayAuth.userCode() + " at " + WebRelayAuth.verificationUri());
+			return Component.literal("输入代码 " + WebRelayAuth.userCode() + " at " + WebRelayAuth.verificationUri());
 		}
 		if (this.isMicrosoftLinked()) {
 			String name = this.activeLinkedName();
-			return Component.literal(name.isEmpty() ? "Linked" : ("Linked as " + name));
+			return Component.literal(name.isEmpty() ? "已关联" : ("已关联：" + name));
 		}
-		return Component.literal("Not linked");
+		return Component.literal("未关联");
 	}
 
 	private int statusColor() {
@@ -433,15 +433,15 @@ public class ProfileScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		graphics.centeredText(this.font, this.title, this.width / 2, 10, WHITE);
 		String status = this.profileStatus;
-		if (this.font.width(status) > this.width - 16 && status.endsWith("Singleplayer > Import World.")) {
+		if (this.font.width(status) > this.width - 16 && status.endsWith("单人游戏 > 导入世界。")) {
 			status = "World save. Use Singleplayer > Import World.";
 		}
 		graphics.centeredText(this.font, this.font.plainSubstrByWidth(status, this.width - 16),
 			this.width / 2, this.height - 63, this.profileStatusColor);
 		if (this.microsoftTab) {
-			graphics.text(this.font, Component.literal("Account"), this.width / 2 - 100 + 1, BODY_Y, GREY);
+			graphics.text(this.font, Component.literal("账号"), this.width / 2 - 100 + 1, BODY_Y, GREY);
 			if (this.height >= 169 && this.isMicrosoftLinked() && WebAccountVault.isProtected()) {
-				String badge = "Session Protected";
+				String badge = "会话保护";
 				int bw = this.font.width(badge) + 14;
 				int bx = this.width / 2 - bw / 2;
 				int by = BODY_Y + 38;
@@ -468,7 +468,7 @@ public class ProfileScreen extends Screen {
 			PlayerSkin previewSkin = this.hoveredSkinPreview != null ? this.hoveredSkinPreview : this.activeSelectedSkin();
 			int labelColor = this.hoveredSkinName != null ? SKY : LIGHT_GREY;
 
-			String prefix = "Skin: ";
+			String prefix = "皮肤：";
 			int totalW = 14 + this.font.width(prefix) + this.font.width(displayLabel);
 			int sx = Math.max(8, (this.width - totalW) / 2);
 			int sy = BODY_Y + 23;
@@ -521,14 +521,14 @@ public class ProfileScreen extends Screen {
 			this.clearEntries();
 
 			if (ProfileScreen.this.custom || WebProfile.hasCustomSkin()) {
-				this.addEntry(new RowEntry("Uploaded Skin", null));
+				this.addEntry(new RowEntry("已上传皮肤", null));
 				List<SkinItem> uploaded = new ArrayList<>(1);
-				uploaded.add(new SkinItem(true, -1, "Uploaded Skin", WebProfile::skin));
+				uploaded.add(new SkinItem(true, -1, "已上传皮肤", WebProfile::skin));
 				this.addEntry(new RowEntry(null, uploaded));
 			}
 
 			int defaultCount = WebProfile.defaultSkinCount();
-			this.addEntry(new RowEntry("Default Skins (" + defaultCount + ")", null));
+			this.addEntry(new RowEntry("默认皮肤 (" + defaultCount + ")", null));
 			List<SkinItem> defaults = new ArrayList<>(defaultCount);
 			for (int i = 0; i < defaultCount; i++) {
 				final int idx = i;
@@ -542,7 +542,7 @@ public class ProfileScreen extends Screen {
 			this.addChunkedRows(defaults, 9);
 
 			int consoleCount = WebProfile.consoleSkinCount();
-			this.addEntry(new RowEntry("Console Edition (" + consoleCount + ")", null));
+			this.addEntry(new RowEntry("主机版 (" + consoleCount + ")", null));
 			List<SkinItem> console = new ArrayList<>(consoleCount);
 			for (int i = 0; i < consoleCount; i++) {
 				final int idx = defaultCount + i;
@@ -666,7 +666,7 @@ public class ProfileScreen extends Screen {
 				if (this.sectionTitle != null) {
 					return Component.literal(this.sectionTitle);
 				}
-				return Component.literal("Skin row");
+				return Component.literal("皮肤行");
 			}
 		}
 	}

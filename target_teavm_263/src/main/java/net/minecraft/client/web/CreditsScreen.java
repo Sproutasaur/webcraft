@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 public class CreditsScreen extends Screen {
 	private static final String DISPLAY_NAME = "webcraft";
 	private static final Component TITLE = Component.literal(Credits.BUTTON);
-	private static final String PREFIX = DISPLAY_NAME + " by ";
+	private static final String PREFIX = DISPLAY_NAME;
 	private static final int GREY = -6250336;
 	private static int lineFrames;
 
@@ -118,9 +118,9 @@ public class CreditsScreen extends Screen {
 		int y = this.height / 2 - 50;
 		graphics.centeredText(this.font, this.title, x, 15, -1);
 		graphics.centeredText(this.font, Component.literal(DISPLAY_NAME), x, y, -1);
-		graphics.centeredText(this.font, Component.literal("Minecraft: Java Edition in the browser"), x, y + 14, GREY);
-		graphics.centeredText(this.font, Component.literal("Made by " + Credits.AUTHOR), x, y + 38, -1);
+		graphics.centeredText(this.font, Component.literal("在浏览器中运行的 Minecraft: Java Edition"), x, y + 14, GREY);
+		graphics.centeredText(this.font, Component.literal("作者：" + Credits.AUTHOR), x, y + 38, -1);
 		graphics.centeredText(this.font, Component.literal(Credits.GITHUB), x, y + 52, GREY);
-		graphics.centeredText(this.font, Component.literal("Contributors: JMLambo"), x, y + 72, GREY);
+		graphics.centeredText(this.font, Component.literal("贡献者：JMLambo"), x, y + 72, GREY);
 	}
 }

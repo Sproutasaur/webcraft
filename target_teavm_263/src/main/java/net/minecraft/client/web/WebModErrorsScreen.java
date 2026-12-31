@@ -47,7 +47,7 @@ public class WebModErrorsScreen extends Screen {
 	private String customStatus = "";
 
 	public WebModErrorsScreen(final @Nullable Screen lastScreen) {
-		super(Component.literal("Mod Errors"));
+		super(Component.literal("模组错误"));
 		this.lastScreen = lastScreen;
 	}
 
@@ -68,18 +68,18 @@ public class WebModErrorsScreen extends Screen {
 		LinearLayout buttons = footer.addChild(LinearLayout.horizontal().spacing(BUTTON_GAP), LayoutSettings::alignHorizontallyCenter);
 		int buttonWidth = this.buttonWidth();
 		this.copyButton = buttons.addChild(
-			Button.builder(Component.literal("Copy Report"), button -> this.copyReport())
+			Button.builder(Component.literal("复制报告"), button -> this.copyReport())
 				.width(buttonWidth)
-				.tooltip(Tooltip.create(Component.literal("Copy the sanitized mod error report to your clipboard")))
+				.tooltip(Tooltip.create(Component.literal("将脱敏后的模组错误报告复制到剪贴板")))
 				.build());
 		this.discordButton = buttons.addChild(
-			Button.builder(Component.literal("Join Discord"), button -> this.openDiscord())
+			Button.builder(Component.literal("加入 Discord"), button -> this.openDiscord())
 				.width(buttonWidth)
-				.tooltip(Tooltip.create(Component.literal("Open the Webcraft Discord invite")))
+				.tooltip(Tooltip.create(Component.literal("打开 Webcraft Discord 邀请链接")))
 				.build());
 		if (!(this.lastScreen instanceof ModsScreen)) {
 			this.modsButton = buttons.addChild(
-				Button.builder(Component.literal("Open Mods"), button -> {
+				Button.builder(Component.literal("打开模组"), button -> {
 					WebModErrors.clear();
 					this.minecraft.gui.setScreen(ModsScreen.create(this.lastScreen));
 				}).width(buttonWidth).build());
@@ -125,15 +125,15 @@ public class WebModErrorsScreen extends Screen {
 		int buttonWidth = this.buttonWidth();
 		if (this.copyButton != null) {
 			this.copyButton.setWidth(buttonWidth);
-			this.copyButton.setMessage(this.buttonLabel(buttonWidth, "Copy Report", "Copy"));
+			this.copyButton.setMessage(this.buttonLabel(buttonWidth, "复制报告", "复制"));
 		}
 		if (this.discordButton != null) {
 			this.discordButton.setWidth(buttonWidth);
-			this.discordButton.setMessage(this.buttonLabel(buttonWidth, "Join Discord", "Discord"));
+			this.discordButton.setMessage(this.buttonLabel(buttonWidth, "加入 Discord", "Discord"));
 		}
 		if (this.modsButton != null) {
 			this.modsButton.setWidth(buttonWidth);
-			this.modsButton.setMessage(this.buttonLabel(buttonWidth, "Open Mods", "Mods"));
+			this.modsButton.setMessage(this.buttonLabel(buttonWidth, "打开模组", "模组"));
 		}
 		if (this.doneButton != null) {
 			this.doneButton.setWidth(buttonWidth);
@@ -195,14 +195,14 @@ public class WebModErrorsScreen extends Screen {
 
 	private static Component headingComponent() {
 		int n = WebModErrors.count();
-		String label = n <= 1 ? "Mod Error" : (n + " Mod Errors");
+		String label = n <= 1 ? "模组错误" : (n + " Mod Errors");
 		return Component.literal(label).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 	}
 
 	private static Component subtitleComponent() {
 		String text = WebModErrors.overflowed()
-			? "Showing the first 12 errors. See the browser console for more."
-			: "Some mods could not load or reported errors.";
+			? "仅显示前 12 个错误，更多内容请查看浏览器控制台。"
+			: "部分模组无法加载或报告了错误。";
 		return Component.literal(text).withStyle(ChatFormatting.GRAY);
 	}
 
@@ -210,13 +210,13 @@ public class WebModErrorsScreen extends Screen {
 		if (!this.customStatus.isEmpty()) {
 			return Component.literal(this.customStatus).withStyle(ChatFormatting.GREEN);
 		}
-		return Component.literal("Need help? Copy the report and share it in Discord.").withStyle(ChatFormatting.DARK_GRAY);
+		return Component.literal("需要帮助？复制报告并分享到 Discord。").withStyle(ChatFormatting.DARK_GRAY);
 	}
 
 	private static Component buildBody() {
 		String raw = WebModErrors.encodedItems();
 		if (raw == null || raw.isEmpty()) {
-			return Component.literal("No mod errors recorded.").withStyle(ChatFormatting.GRAY);
+			return Component.literal("没有记录到模组错误。").withStyle(ChatFormatting.GRAY);
 		}
 		MutableComponent out = Component.empty();
 		String[] records = raw.split("\u001e");
@@ -228,9 +228,9 @@ public class WebModErrorsScreen extends Screen {
 				continue;
 			}
 			String[] parts = rec.split("\u001f", -1);
-			String mod = parts.length > 0 ? parts[0] : "Mod loader";
-			String side = parts.length > 1 ? parts[1] : "Client";
-			String stage = parts.length > 2 ? parts[2] : "Loading";
+			String mod = parts.length > 0 ? parts[0] : "模组加载器";
+			String side = parts.length > 1 ? parts[1] : "客户端";
+			String stage = parts.length > 2 ? parts[2] : "加载中";
 			String detail = parts.length > 3 ? parts[3] : "";
 			if (shown > 0) {
 				out.append("\n\n");
@@ -250,7 +250,7 @@ public class WebModErrorsScreen extends Screen {
 			shown++;
 		}
 		if (shown == 0) {
-			return Component.literal("No mod errors recorded.").withStyle(ChatFormatting.GRAY);
+			return Component.literal("没有记录到模组错误。").withStyle(ChatFormatting.GRAY);
 		}
 		return out;
 	}
