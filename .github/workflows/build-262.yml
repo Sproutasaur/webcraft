@@ -46,8 +46,23 @@ jobs:
           "$RUNNER_TEMP/binaryen/bin/wasm-opt" --version
       - name: Install python deps
         run: python3 -m pip install --disable-pip-version-check pillow brotli numpy
+      - name: Cache Minecraft 26.2 files
+        uses: actions/cache@v4
+        with:
+          path: mc
+          key: mc-26.2-${{ runner.os }}-v1
       - name: Download Minecraft 26.2 (client jar, libraries, assets) into ignored folder
         run: python3 scripts/fetch_mc_version.py 26.2 mc
+      - name: Cache TeaVM compiler, Maven and Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/teavm
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: teavm-26.2-${{ runner.os }}-${{ hashFiles('patches/manifest.json', 'patches/compiler.patch', 'patches/compiler-web262.patch', 'build.py', 'target_teavm_263/build.gradle.kts', 'gradle/**') }}
+          restore-keys: |
+            teavm-26.2-${{ runner.os }}-
       - name: Configure built-in relays
         env:
           WEBCRAFT_RELAYS: ${{ vars.WEBCRAFT_RELAYS || secrets.WEBCRAFT_RELAYS || 'wss://pengu.cyou/socket/ wss://deckparty.online/socket/' }}
