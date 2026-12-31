@@ -73,7 +73,7 @@ public class ModrinthResourcePackScreen extends Screen {
 
 	private enum VersionFilter {
 		ANY("All MC", "any"),
-		MC_263("MC 26.3", "26.3"),
+		MC_263("MC 26.2", "26.2"),
 		MC_26X("MC 26.x", "26.x");
 
 		final String label;
@@ -579,7 +579,7 @@ public class ModrinthResourcePackScreen extends Screen {
 		if (ver == null || ver.isEmpty()) {
 			return false;
 		}
-		return "26.3".equals(ver) || ver.startsWith("26.3.") || ver.startsWith("26.3-");
+		return "26.2".equals(ver) || ver.startsWith("26.2.") || ver.startsWith("26.2-");
 	}
 
 	private static boolean isOutdatedForCurrentMc(final ModrinthClient.@Nullable ProjectHit hit) {

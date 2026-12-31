@@ -462,7 +462,7 @@ final class WebEpkPack {
 			data.putInt("version", 19133);
 			CompoundTag version = new CompoundTag();
 			version.putInt("Id", VERSION);
-			version.putString("Name", "26.3");
+			version.putString("Name", "26.2");
 			version.putString("Series", SharedConstants.SERIES);
 			version.putBoolean("Snapshot", false);
 			data.put("Version", version);

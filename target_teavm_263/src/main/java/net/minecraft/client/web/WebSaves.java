@@ -179,9 +179,9 @@ public final class WebSaves {
 		final boolean[] booted = {false};
 		final boolean wipe = allowWipe && wipeRequested() && !split;
 		if (wipe) {
-			System.out.println("[26.3-web] ?wipe=1: clearing persisted worlds");
+			System.out.println("[26.2-web] ?wipe=1: clearing persisted worlds");
 		} else if (split && wipeRequested()) {
-			System.out.println("[26.3-web] ?wipe=1 ignored: worker mode owns /saves in the other realm");
+			System.out.println("[26.2-web] ?wipe=1 ignored: worker mode owns /saves in the other realm");
 		}
 		openAndRestore(DB, SCHEMA, wipe, joinRoots(), (key, data) -> {
 			try {
@@ -201,24 +201,24 @@ public final class WebSaves {
 				}
 				files[0]++;
 			} catch (Throwable e) {
-				System.out.println("[26.3-web] could not restore " + key + ": " + e);
+				System.out.println("[26.2-web] could not restore " + key + ": " + e);
 			}
 		}, ok -> {
 			try {
 				enabled = ok;
 				if (ok) {
-					System.out.println("[26.3-web] restored " + files[0] + " persisted entries in "
+					System.out.println("[26.2-web] restored " + files[0] + " persisted entries in "
 						+ (System.currentTimeMillis() - start) + "ms");
 					takeSnapshot();
 				} else {
-					System.out.println("[26.3-web] IndexedDB unavailable; worlds will not survive a reload");
+					System.out.println("[26.2-web] IndexedDB unavailable; worlds will not survive a reload");
 				}
 				installFsTracker();
 				restoreState = 2;
 			} catch (Throwable e) {
 				enabled = false;
 				restoreState = 2;
-				System.out.println("[26.3-web] storage initialization failed: " + e);
+				System.out.println("[26.2-web] storage initialization failed: " + e);
 				if (WebWorkerTransport.inWorker()) {
 					booted[0] = true;
 					pendingRestoreNext = null;
@@ -441,7 +441,7 @@ public final class WebSaves {
 			}
 		} catch (Throwable e) {
 			abortTx();
-			System.out.println("[26.3-web] could not write save batch: " + e);
+			System.out.println("[26.2-web] could not write save batch: " + e);
 			return;
 		} finally {
 			endTx();
@@ -1385,7 +1385,7 @@ public final class WebSaves {
 		+ "  if (rq && rq.readyState === 'done' && elapsed < hardCapMs && idle < idleLimit) {"
 		+ "    timerId = setTimeout(deadline, Math.min(1000, hardCapMs - elapsed)); return;"
 		+ "  }"
-		+ "  console.error('[26.3-web] IndexedDB timed out after ' + elapsed + 'ms'"
+		+ "  console.error('[26.2-web] IndexedDB timed out after ' + elapsed + 'ms'"
 		+ "    + (isFileOrigin ? ' (file:// origin)' : '') + '; continuing without persistence');"
 		+ "  finish(false);"
 		+ "};"
@@ -1396,11 +1396,11 @@ public final class WebSaves {
 		+ "  var open = function(retry) {"
 		+ "  if (settled) { return; }"
 		+ "  try { rq = retry ? globalThis.indexedDB.open(name) : globalThis.indexedDB.open(name, schema); }"
-		+ "  catch (err) { if (typeof console !== 'undefined' && console.warn) { console.warn('[26.3-web] IndexedDB open threw:', err); } fail(); return; }"
+		+ "  catch (err) { if (typeof console !== 'undefined' && console.warn) { console.warn('[26.2-web] IndexedDB open threw:', err); } fail(); return; }"
 		+ "  rq.onerror = function() {"
-		+ "    if (!retry && rq.error && rq.error.name === 'VersionError') { open(true); } else { if (typeof console !== 'undefined' && console.warn) { console.warn('[26.3-web] IndexedDB open failed:', rq.error && rq.error.name, rq.error && rq.error.message); } fail(); }"
+		+ "    if (!retry && rq.error && rq.error.name === 'VersionError') { open(true); } else { if (typeof console !== 'undefined' && console.warn) { console.warn('[26.2-web] IndexedDB open failed:', rq.error && rq.error.name, rq.error && rq.error.message); } fail(); }"
 		+ "  };"
-		+ "  rq.onblocked = function() { if (typeof console !== 'undefined' && console.warn) { console.warn('[26.3-web] IndexedDB open blocked'); } fail(); };"
+		+ "  rq.onblocked = function() { if (typeof console !== 'undefined' && console.warn) { console.warn('[26.2-web] IndexedDB open blocked'); } fail(); };"
 		+ "  rq.onupgradeneeded = function() {"
 		+ "    if (retry) { rq.transaction.abort(); return; }"
 		+ "    var db = rq.result;"
@@ -1417,7 +1417,7 @@ public final class WebSaves {
 		+ "    try {"
 		+ "      var tx = db.transaction('files', 'readonly');"
 		+ "      tx.onerror = tx.onabort = function() {"
-		+ "        console.error('[26.3-web] IndexedDB restore', tx.error && tx.error.name, tx.error && tx.error.message);"
+		+ "        console.error('[26.2-web] IndexedDB restore', tx.error && tx.error.name, tx.error && tx.error.message);"
 		+ "        fail();"
 		+ "      };"
 		+ "      var os = tx.objectStore('files');"
@@ -1479,7 +1479,7 @@ public final class WebSaves {
 			onDone(ok, retry, error || '');
 		}
 		function log(where, err) {
-			console.error('[26.3-web] IndexedDB ' + where, err && err.name, err && err.message);
+			console.error('[26.2-web] IndexedDB ' + where, err && err.name, err && err.message);
 		}
 		function reopen() {
 			if (globalThis.__minecraftDb === db) { globalThis.__minecraftDb = null; }

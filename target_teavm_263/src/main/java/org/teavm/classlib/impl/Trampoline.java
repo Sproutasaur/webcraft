@@ -138,7 +138,7 @@ public final class Trampoline {
 			return true;
 		}
 		if (WOULD_BLOCK_LOGGED.add(site)) {
-			System.out.println("[26.3-web] would block in " + site + " on thread \"" + Thread.currentThread().getName()
+			System.out.println("[26.2-web] would block in " + site + " on thread \"" + Thread.currentThread().getName()
 					+ "\": nothing queued can satisfy it, and a browser fiber cannot wait");
 		}
 		return false;

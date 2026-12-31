@@ -294,7 +294,7 @@ public final class TURL implements Serializable {
         switch (protocol) {
             case "http":
             case "https":
-                // [26.3-web] No XHRURLConnection. Its asynchronous request is a suspension point, and
+                // [26.2-web] No XHRURLConnection. Its asynchronous request is a suspension point, and
                 // through generic call sites it made ~74k methods resumable state machines (see
                 // docs/PHONE_PERFORMANCE.md, 2026-11-10). Nothing in this port relies on it: skins come
                 // through WebRemoteSkins, server packs through DownloadQueue, and CORS blocks the

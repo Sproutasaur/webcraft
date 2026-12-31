@@ -175,7 +175,7 @@ public class TThread extends TObject implements TRunnable {
         if (currentThread() == this || !alive) {
             return;
         }
-        // [26.3-web] Never Object.wait here. A browser cannot block one fiber on another, and this
+        // [26.2-web] Never Object.wait here. A browser cannot block one fiber on another, and this
         // single call site of Object.wait made TeaVM's AsyncMethodFinder mark 121,376 methods
         // suspendable (join <- Runtime.exit <- System.exit <- class initializers <- everything), so
         // ~90% of hot WASM code ran as resumable state machines (measured 2026-11-10, see
@@ -184,7 +184,7 @@ public class TThread extends TObject implements TRunnable {
         // as it would have anyway. Same reasoning as yield() below.
         org.teavm.classlib.impl.Trampoline.yield();
         if (alive) {
-            System.out.println("[26.3-web] Thread.join returned while \"" + getName()
+            System.out.println("[26.2-web] Thread.join returned while \"" + getName()
                     + "\" is still running: joins cannot block in the browser");
         }
     }

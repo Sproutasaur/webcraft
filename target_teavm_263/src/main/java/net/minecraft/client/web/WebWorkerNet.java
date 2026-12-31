@@ -124,7 +124,7 @@ public final class WebWorkerNet {
 	static void markStartupFailed(final String reason) {
 		failed = true;
 		failureReason = reason;
-		System.out.println("[26.3-web] " + reason + "; singleplayer is unavailable");
+		System.out.println("[26.2-web] " + reason + "; singleplayer is unavailable");
 		WebWorkerLifecycle.onWorkerFailed(reason);
 	}
 
@@ -173,7 +173,7 @@ public final class WebWorkerNet {
 			if (reason.isEmpty()) {
 				reason = "Worker constructor failed";
 			}
-			System.out.println("[26.3-web] worker could not start: " + reason);
+			System.out.println("[26.2-web] worker could not start: " + reason);
 			failureReason = reason;
 			disableWorker();
 		}
@@ -218,7 +218,7 @@ public final class WebWorkerNet {
 		lodInbound = WebWorkerLodBridge::receiveOnClient;
 		pageReady = true;
 		WebSavesIpc.expectInitialList();
-		System.out.println("[26.3-web] worker READY: server realm owns integrated-server worlds");
+		System.out.println("[26.2-web] worker READY: server realm owns integrated-server worlds");
 	}
 
 	public static boolean pageStarted() {
@@ -267,7 +267,7 @@ public final class WebWorkerNet {
 				sendClientTitleIfReady();
 				WebWorkerLifecycle.onWorkerReady();
 			} catch (Throwable e) {
-				System.out.println("[26.3-web] worker READY activation failed: " + e);
+				System.out.println("[26.2-web] worker READY activation failed: " + e);
 				failureReason = String.valueOf(e);
 				disableWorker();
 			}
@@ -277,7 +277,7 @@ public final class WebWorkerNet {
 				detail = WebWorkerBoot.timeoutDetail(BOOT.lastStage());
 			}
 			failureReason = WebWorkerBoot.sanitizeDetail(detail);
-			System.out.println("[26.3-web] worker did not reach READY"
+			System.out.println("[26.2-web] worker did not reach READY"
 				+ (failureReason.isEmpty() ? "" : ": " + failureReason) + "; singleplayer is unavailable");
 			disableWorker();
 		} else if (pageReady && WebWorkerBoot.isFailed(message)) {
@@ -298,7 +298,7 @@ public final class WebWorkerNet {
 			return;
 		}
 		if (WebWorkerLifecycle.active()) {
-			System.out.println("[26.3-web] worker crashed with a world open; cannot recover on the page thread"
+			System.out.println("[26.2-web] worker crashed with a world open; cannot recover on the page thread"
 				+ (detail.isEmpty() ? "" : " (" + detail + ")"));
 			return;
 		}
@@ -330,7 +330,7 @@ public final class WebWorkerNet {
 			WebWorkerTransport.terminate(worker);
 			worker = null;
 		}
-		System.out.println("[26.3-web] worker unavailable; singleplayer remains worker-only");
+		System.out.println("[26.2-web] worker unavailable; singleplayer remains worker-only");
 		WebWorkerLifecycle.onWorkerFailed(failureReason);
 	}
 
@@ -401,10 +401,10 @@ public final class WebWorkerNet {
 
 	static void announceWorkerFailed(final String stage, final Throwable error) {
 		String formatted = formatWorkerThrowable(stage, error);
-		System.out.println("[26.3-server] worker boot failed: " + formatted);
+		System.out.println("[26.2-server] worker boot failed: " + formatted);
 		if (error != null) {
 			for (Throwable cause = error.getCause(); cause != null && cause != cause.getCause(); cause = cause.getCause()) {
-				System.out.println("[26.3-server]   caused by: " + cause);
+				System.out.println("[26.2-server]   caused by: " + cause);
 			}
 		}
 		WebWorkerTransport.selfSend(WebWorkerBoot.CHANNEL, WebWorkerBoot.failed(formatted));

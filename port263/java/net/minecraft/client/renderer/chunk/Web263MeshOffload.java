@@ -548,13 +548,13 @@ public final class Web263MeshOffload {
          try {
             pJob.web263Complete(usable ? r : 0L);
          } catch (Throwable t) {
-            System.out.println("[26.3-web] mesh worker: publishing job " + jobId + " failed: " + t);
+            System.out.println("[26.2-web] mesh worker: publishing job " + jobId + " failed: " + t);
             b.note(NOTE_ERROR, jobId, 1);
             if (usable && !pJob.web263Cancelled()) {
                try {
                   pJob.web263Complete(0L);
                } catch (Throwable fallbackErr) {
-                  System.out.println("[26.3-web] mesh worker: fallback compile for job " + jobId + " failed: " + fallbackErr);
+                  System.out.println("[26.2-web] mesh worker: fallback compile for job " + jobId + " failed: " + fallbackErr);
                   b.note(NOTE_ERROR, jobId, 3);
                }
             }
@@ -615,7 +615,7 @@ public final class Web263MeshOffload {
          return snapshot(b, caps, job, sectionPos, region, compiler, sections, ambientOcclusion);
       } catch (Throwable t) {
          broken = true;
-         System.out.println("[26.3-web] mesh worker disabled, snapshot failed: " + t);
+         System.out.println("[26.2-web] mesh worker disabled, snapshot failed: " + t);
          b.note(NOTE_ERROR, 0, 2);
          return false;
       }
@@ -2531,7 +2531,7 @@ public final class Web263MeshOffload {
             recordStart = -1;
          }
 
-         System.out.println("[26.3-web] mesh worker: cannot flatten " + s + ": " + t);
+         System.out.println("[26.2-web] mesh worker: cannot flatten " + s + ": " + t);
          need |= NEED_NEVER | NEED_NEVER_NEIGHBOUR;
          modelId = 65535;
          tints = NO_TINTS;

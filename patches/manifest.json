@@ -321,7 +321,7 @@
 				{
 					"path": "port263/java/net/minecraft/client/Minecraft.java",
 					"edits": "port263/net/minecraft/client/Minecraft.json",
-					"sha256": "7d3e9aa3ada7afaaa05f58ffa2be16e8f407dc7c93b82e21d43574a6acd47c85"
+					"sha256": "37fa97bfbe1aee1a0683141422de95cc5e1f13a8fdbe4c7ca83b7ac73169f44a"
 				}
 			]
 		},

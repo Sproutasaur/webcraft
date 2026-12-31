@@ -5674,7 +5674,7 @@ public final class WebMods {
 			finished = true;
 			org.lwjgl.glfw.GLFW.setUnloadPrompt(true);
 			status = "Reload paused. Keep this tab open. " + detail;
-			System.out.println("[26.3-web] " + status);
+			System.out.println("[26.2-web] " + status);
 			jsReloadError(status, () -> {
 				pendingReload = new Reload();
 				pendingReload.localServer = localServer;
@@ -8583,7 +8583,7 @@ public final class WebMods {
 		+ "var api = {"
 		+ "  version: '1.0.0',"
 		+ "  apiVersion: 1,"
-		+ "  minecraftVersion: '26.3',"
+		+ "  minecraftVersion: '26.2',"
 		+ "  _modListEpoch: 0,"
 		+ "  _liveState: liveState,"
 		+ "  _livePlayer: livePlayer,"

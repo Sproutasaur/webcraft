@@ -111,7 +111,7 @@ public final class WebChunkBuildQueue implements Executor {
 			try {
 				task.run();
 			} catch (Throwable e) {
-				System.out.println("[26.3-web] chunk build task failed: "
+				System.out.println("[26.2-web] chunk build task failed: "
 						+ task.getClass().getSimpleName() + " -> " + e);
 			}
 			ran++;
@@ -149,7 +149,7 @@ public final class WebChunkBuildQueue implements Executor {
 			try {
 				task.run();
 			} catch (Throwable e) {
-				System.out.println("[26.3-web] chunk build task failed: "
+				System.out.println("[26.2-web] chunk build task failed: "
 						+ task.getClass().getSimpleName() + " -> " + e);
 			}
 			ran++;

@@ -71,7 +71,7 @@ public class WebMain {
 			}
 			WebWorkerNet.startPage();
 			if (!WebWorkerNet.hasFailed()) {
-				System.out.println("[26.3-web] worker: waiting for server realm READY");
+				System.out.println("[26.2-web] worker: waiting for server realm READY");
 			}
 		} catch (Throwable t) {
 			WebWorkerNet.markStartupFailed("Could not start the integrated server worker: " + t);
@@ -138,7 +138,7 @@ public class WebMain {
 		}
 		HTMLCanvasElement canvas = canvas();
 		if (canvas == null) {
-			System.out.println("[26.3-web] no #game_frame canvas; cannot boot");
+			System.out.println("[26.2-web] no #game_frame canvas; cannot boot");
 			return;
 		}
 		ensureWorkerStarted();
@@ -148,7 +148,7 @@ public class WebMain {
 		long bootstrapStart = System.currentTimeMillis();
 		Bootstrap.bootStrap();
 		ClientBootstrap.bootstrap();
-		System.out.println("[26.3-web] registries bootstrapped in " + (System.currentTimeMillis() - bootstrapStart) + "ms");
+		System.out.println("[26.2-web] registries bootstrapped in " + (System.currentTimeMillis() - bootstrapStart) + "ms");
 		GameLoadTimesEvent.INSTANCE.beginStep(TelemetryProperty.LOAD_TIME_TOTAL_TIME_MS);
 		GameLoadTimesEvent.INSTANCE.beginStep(TelemetryProperty.LOAD_TIME_PRE_WINDOW_MS);
 
@@ -161,10 +161,10 @@ public class WebMain {
 
 	private static void chooseBackend(HTMLCanvasElement canvas, boolean tryWebGpu) {
 		if (tryWebGpu && com.mojang.blaze3d.webgpu.WebGpuBackend.claimCanvas()) {
-			System.out.println("[26.3-web] graphics: WebGPU - " + com.mojang.blaze3d.webgpu.WebGpuBackend.reason());
+			System.out.println("[26.2-web] graphics: WebGPU - " + com.mojang.blaze3d.webgpu.WebGpuBackend.reason());
 			initRenderThread();
 		} else {
-			System.out.println("[26.3-web] graphics: WebGL2 - " + com.mojang.blaze3d.webgpu.WebGpuBackend.reason());
+			System.out.println("[26.2-web] graphics: WebGL2 - " + com.mojang.blaze3d.webgpu.WebGpuBackend.reason());
 			if (!initGl(canvas)) {
 				return;
 			}
@@ -241,7 +241,7 @@ public class WebMain {
 		if (lowRamForCloudDisable()) {
 			options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
 		}
-		System.out.println("[26.3-web] fast defaults: view 4, simulation 5, fast leaves, no shadows,"
+		System.out.println("[26.2-web] fast defaults: view 4, simulation 5, fast leaves, no shadows,"
 			+ " minimal particles, no biome blend, flat lighting, no menu blur, no vignette, mipmap 1, weather radius 5");
 	}
 
@@ -313,20 +313,20 @@ public class WebMain {
 			WebSaves.bindDirectoryManager();
 			net.minecraft.util.Util.openUriHandler = WebMain::openUri;
 		} catch (Throwable e) {
-			System.out.println("[26.3-web] construction failed: " + e.getClass().getName() + " msg=" + e.getMessage());
+			System.out.println("[26.2-web] construction failed: " + e.getClass().getName() + " msg=" + e.getMessage());
 			if (com.mojang.blaze3d.webgpu.WebGpuBackend.live()
 					&& graphicsConstructionFailure(e, "engine".equals(WebMods.engineMode()))) {
 				com.mojang.blaze3d.webgpu.WebGpuBackend.reloadWithWebGl("construction failed: " + e);
 				return;
 			}
-			org.slf4j.LoggerFactory.getLogger("26.3-web").error("Minecraft construction failed", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-web").error("Minecraft construction failed", e);
 			Throwable c = e;
 			for (int depth = 0; c != null && depth < 6; depth++) {
 				StackTraceElement[] st = c.getStackTrace();
-				System.out.println("[26.3-web] cause" + depth + " " + c.getClass().getName() + " nframes=" + (st == null ? -1 : st.length));
+				System.out.println("[26.2-web] cause" + depth + " " + c.getClass().getName() + " nframes=" + (st == null ? -1 : st.length));
 				if (st != null) {
 					for (int i = 0; i < Math.min(st.length, 24); i++) {
-						System.out.println("[26.3-web]   at " + st[i]);
+						System.out.println("[26.2-web]   at " + st[i]);
 					}
 				}
 				c = c.getCause();
@@ -335,7 +335,7 @@ public class WebMain {
 			net.minecraft.client.web.mods.WebMods.engineHoldAndReload(String.valueOf(e));
 			return;
 		}
-		System.out.println("[26.3-web] Minecraft constructed in " + (System.currentTimeMillis() - t) + "ms; starting frame loop");
+		System.out.println("[26.2-web] Minecraft constructed in " + (System.currentTimeMillis() - t) + "ms; starting frame loop");
 		// The game's own loop method up to its first frame: the browser paces the frames, but what hooks into the
 		// start of that method (a mod's "client started") has to run once.
 		Minecraft.web263FrameDriven = true;
@@ -343,7 +343,7 @@ public class WebMain {
 			try {
 				minecraft.run();
 			} catch (Throwable e) {
-				System.out.println("[26.3-web] start of the game loop failed: " + e);
+				System.out.println("[26.2-web] start of the game loop failed: " + e);
 			}
 		}
 		installFullscreenSync();
@@ -405,10 +405,10 @@ public class WebMain {
 		boolean capture = locationSearch().contains("capture");
 		JSObject rawContext = getWebGL2Context(canvas, capture);
 		if (rawContext == null) {
-			System.out.println("[26.3-web] WebGL2 unavailable; cannot boot");
+			System.out.println("[26.2-web] WebGL2 unavailable; cannot boot");
 			return false;
 		}
-		System.out.println("[26.3-web] GL " + glIdentity(rawContext) + "; canvas "
+		System.out.println("[26.2-web] GL " + glIdentity(rawContext) + "; canvas "
 			+ canvas.getWidth() + "x" + canvas.getHeight() + " backing");
 		installGlContextLossGuard(canvas, () -> glContextLost = true, () -> WebMods.reloadForGpuRecovery(null));
 		initRenderThread();
@@ -447,7 +447,7 @@ public class WebMain {
 		if (server == null || server.isBlank()) {
 			return new GameConfig.QuickPlayData(null, GameConfig.QuickPlayVariant.DISABLED);
 		}
-		System.out.println("[26.3-web] quick play: joining " + server);
+		System.out.println("[26.2-web] quick play: joining " + server);
 		return new GameConfig.QuickPlayData(null, new GameConfig.QuickPlayMultiplayerData(server));
 	}
 
@@ -544,12 +544,12 @@ public class WebMain {
 		+ "    traps = 0;"
 		+ "  } catch (err) {"
 		+ "    traps++;"
-		+ "    console.error('[26.3-web] frame trap (' + traps + '/5):', err);"
+		+ "    console.error('[26.2-web] frame trap (' + traps + '/5):', err);"
 		+ "    if (onTrap) { try { onTrap(); } catch (e2) {} }"
 		+ "    if (traps <= 5) {"
 		+ "      window.requestAnimationFrame(run);"
 		+ "    } else {"
-		+ "      console.error('[26.3-web] FRAME LOOP STOPPED after ' + traps + ' consecutive JS/WASM traps; reload to recover.');"
+		+ "      console.error('[26.2-web] FRAME LOOP STOPPED after ' + traps + ' consecutive JS/WASM traps; reload to recover.');"
 		+ "    }"
 		+ "  }"
 		+ "};"
@@ -839,15 +839,15 @@ public class WebMain {
 			}
 			int inWindow = recordFailure();
 			if (++consecutiveFrameFailures == 1) {
-				org.slf4j.LoggerFactory.getLogger("26.3-web").error("frame attempt " + frameAttempts
+				org.slf4j.LoggerFactory.getLogger("26.2-web").error("frame attempt " + frameAttempts
 						+ " failed, continuing (presented frames stay at " + frames + ")", e);
 			} else {
-				System.out.println("[26.3-web] frame attempt " + frameAttempts + " failed ("
+				System.out.println("[26.2-web] frame attempt " + frameAttempts + " failed ("
 						+ consecutiveFrameFailures + " in a row, " + inWindow + " in " + (FAILURE_WINDOW_MS / 1000)
 						+ "s; presented frames stuck at " + frames + "): " + e);
 			}
 			if (inWindow >= MAX_FAILURES_PER_WINDOW) {
-				org.slf4j.LoggerFactory.getLogger("26.3-web").error("FRAME LOOP STOPPED — the client is no"
+				org.slf4j.LoggerFactory.getLogger("26.2-web").error("FRAME LOOP STOPPED — the client is no"
 						+ " longer rendering. " + inWindow + " failures in " + (FAILURE_WINDOW_MS / 1000)
 						+ "s, after " + frames + " presented frames and " + frameAttempts
 						+ " attempts. The canvas is frozen from here; reload to recover.", e);
@@ -863,7 +863,7 @@ public class WebMain {
 		}
 		org.lwjgl.glfw.GLFW.setUnloadPrompt(minecraft.level != null || WebWorkerLifecycle.active());
 		if (frames++ == 0) {
-			System.out.println("[26.3-web] MILESTONE 4: first client frame presented "
+			System.out.println("[26.2-web] MILESTONE 4: first client frame presented "
 					+ (System.currentTimeMillis() - bootStartMs) + "ms after Play");
 		}
 		if (minecraft.isRunning()) {
@@ -871,7 +871,7 @@ public class WebMain {
 			armWorkPump();
 		} else {
 			WebWorkerNet.setFramePacedDrain(false);
-			System.out.println("[26.3-web] client stopped after " + frames + " frames");
+			System.out.println("[26.2-web] client stopped after " + frames + " frames");
 		}
 	}
 
@@ -927,7 +927,7 @@ public class WebMain {
 			Object scr = minecraft.gui.screen();
 			if (scr instanceof net.minecraft.client.web.mods.ModsScreen.ModConfigHostScreen hostScr) {
 				try {
-					System.err.println("[26.3-web] Closing crashing ModConfigHostScreen after "
+					System.err.println("[26.2-web] Closing crashing ModConfigHostScreen after "
 						+ consecutiveFrameFailures + " failed frames");
 					hostScr.onClose();
 				} catch (Throwable ignored) {
@@ -967,7 +967,7 @@ public class WebMain {
 				+ " srvReady=" + srvReady;
 		if (!status.equals(lastStatus)) {
 			lastStatus = status;
-			System.out.println("[26.3-web] frame " + frames + " " + status);
+			System.out.println("[26.2-web] frame " + frames + " " + status);
 		}
 	}
 
@@ -987,7 +987,7 @@ public class WebMain {
 		if (openTab(url)) {
 			return true;
 		}
-		System.out.println("[26.3-web] popup blocked, URL copied to the clipboard instead: " + url);
+		System.out.println("[26.2-web] popup blocked, URL copied to the clipboard instead: " + url);
 		if (minecraft != null) {
 			minecraft.keyboardHandler.setClipboard(url);
 		}
@@ -1020,7 +1020,7 @@ public class WebMain {
 		+ "   recovered = true;"
 		+ "   lossActive = false;"
 		+ "   clearFallback();"
-		+ "   console.warn('[26.3-web] WebGL2 context ' + reason + '; reloading to rebuild GPU resources');"
+		+ "   console.warn('[26.2-web] WebGL2 context ' + reason + '; reloading to rebuild GPU resources');"
 		+ "   restored();"
 		+ " }"
 		+ " function armFallback(ms) {"
@@ -1043,7 +1043,7 @@ public class WebMain {
 		+ "   if (e && e.preventDefault) { e.preventDefault(); }"
 		+ "   lossActive = true;"
 		+ "   lost();"
-		+ "   console.warn('[26.3-web] WebGL2 context lost (background tab / GPU reset); awaiting restore');"
+		+ "   console.warn('[26.2-web] WebGL2 context lost (background tab / GPU reset); awaiting restore');"
 		+ "   armFallback(5000);"
 		+ " }, false);"
 		+ " canvas.addEventListener('webglcontextrestored', function () {"
@@ -1058,7 +1058,7 @@ public class WebMain {
 		}
 		if (deferredIdle) {
 			deferredIdle = false;
-			System.out.println("[26.3-web] background work queued at frame " + frames
+			System.out.println("[26.2-web] background work queued at frame " + frames
 					+ " (collapses so far: " + Trampoline.collapseCount() + ")");
 			return;
 		}
@@ -1067,7 +1067,7 @@ public class WebMain {
 			: (isLoadingScreen() ? LOADING_DEFERRED_BUDGET_MS : DEFERRED_BUDGET_MS);
 		budget = Math.min(budget, Math.max(1L, remainingNanos / 1_000_000L));
 		if (Trampoline.drainDeferred(budget)) {
-			System.out.println("[26.3-web] background work drained at frame " + frames
+			System.out.println("[26.2-web] background work drained at frame " + frames
 					+ ", " + (System.currentTimeMillis() - bootStartMs) + "ms after boot");
 		}
 	}
@@ -1110,12 +1110,12 @@ public class WebMain {
 		}
 		try {
 			if (Trampoline.drainDeferred(isLoadingScreen() ? LOADING_WORK_SLICE_MS : WORK_SLICE_MS)) {
-				System.out.println("[26.3-web] background work drained between frames, "
+				System.out.println("[26.2-web] background work drained between frames, "
 						+ (System.currentTimeMillis() - bootStartMs) + "ms after boot");
 				return;
 			}
 		} catch (Throwable e) {
-			org.slf4j.LoggerFactory.getLogger("26.3-web").error("background work slice failed", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-web").error("background work slice failed", e);
 			return;
 		}
 		armWorkPump();

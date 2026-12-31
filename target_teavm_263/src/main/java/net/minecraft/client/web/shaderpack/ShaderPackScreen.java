@@ -903,7 +903,7 @@ public class ShaderPackScreen extends Screen {
 		if (ver == null || ver.isEmpty()) {
 			return false;
 		}
-		return "26.3".equals(ver) || ver.startsWith("26.3.") || ver.startsWith("26.3-");
+		return "26.2".equals(ver) || ver.startsWith("26.2.") || ver.startsWith("26.2-");
 	}
 
 	private static boolean isOutdatedForCurrentMc(final ModrinthClient.@Nullable ProjectHit hit) {

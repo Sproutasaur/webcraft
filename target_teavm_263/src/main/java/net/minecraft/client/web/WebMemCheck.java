@@ -79,7 +79,7 @@ final class WebMemCheck {
 			t.printStackTrace();
 		}
 		long[] st = MemoryUtil.debugStats();
-		System.out.println("[26.3-web] memcheck " + (fail.length() == 0 ? "PASS" : "FAIL:" + fail) + " linear=" + MemoryUtil.LINEAR + " blocks=" + st[0] + " bytes=" + st[1] + " foreign=" + st[2]);
+		System.out.println("[26.2-web] memcheck " + (fail.length() == 0 ? "PASS" : "FAIL:" + fail) + " linear=" + MemoryUtil.LINEAR + " blocks=" + st[0] + " bytes=" + st[1] + " foreign=" + st[2]);
 	}
 
 	private static void check(StringBuilder fail, String name, boolean ok) {

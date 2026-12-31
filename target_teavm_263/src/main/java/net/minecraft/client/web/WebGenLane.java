@@ -74,7 +74,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 	private int failureRespawns;
 
 	private static void notice(final String message) {
-		System.out.println("[26.3-server] gen lane: " + message);
+		System.out.println("[26.2-server] gen lane: " + message);
 	}
 
 	public static boolean preSpawn() {
@@ -106,7 +106,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 			instance.disable();
 		}
 		instance = lane;
-		System.out.println("[26.3-server] gen lane: " + lane.workers.size() + " worker(s) spawned (shared Wasm module)");
+		System.out.println("[26.2-server] gen lane: " + lane.workers.size() + " worker(s) spawned (shared Wasm module)");
 		return true;
 	}
 
@@ -130,7 +130,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 		try {
 			w.spawn();
 		} catch (Throwable e) {
-			System.out.println("[26.3-server] gen worker " + idx + " failed to spawn: " + e);
+			System.out.println("[26.2-server] gen worker " + idx + " failed to spawn: " + e);
 			return false;
 		}
 		workers.add(w);
@@ -140,7 +140,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 	public static void stop() {
 		WebGenLane lane = instance;
 		if (lane != null && !lane.disabled) {
-			System.out.println("[26.3-server] gen lane stopping: " + stats());
+			System.out.println("[26.2-server] gen lane stopping: " + stats());
 			lane.disable();
 		}
 	}
@@ -288,7 +288,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 		}
 		lastRespawnAttemptMillis = now;
 		if (spawnOne()) {
-			System.out.println("[26.3-server] gen lane: respawned worker on backlog (workers=" + workers.size() + "/" + maxWorkers + ")");
+			System.out.println("[26.2-server] gen lane: respawned worker on backlog (workers=" + workers.size() + "/" + maxWorkers + ")");
 		}
 	}
 
@@ -400,7 +400,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 						}
 					}
 					if (terminated > 0) {
-						System.out.println("[26.3-server] gen lane: scaled down " + terminated
+						System.out.println("[26.2-server] gen lane: scaled down " + terminated
 							+ " idle worker(s) (keeping " + workers.size() + " warm)");
 					}
 					idleSinceMillis = 0L;
@@ -413,7 +413,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 		}
 		if (completed > 0 && now - lastReportMillis > 10_000L) {
 			lastReportMillis = now;
-			System.out.println("[26.3-server] gen lane: " + stats());
+			System.out.println("[26.2-server] gen lane: " + stats());
 		}
 		return !results.isEmpty();
 	}
@@ -423,7 +423,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 		byte tag = buf.readByte();
 		if (tag == WebGenCodec.READY) {
 			int index = buf.readVarInt();
-			System.out.println("[26.3-server] gen worker " + index + " ready");
+			System.out.println("[26.2-server] gen worker " + index + " ready");
 			for (GenWorker w : workers) {
 				if (w.index == index) {
 					w.ready = true;
@@ -455,7 +455,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 					notice("worker declined " + dim.identifier() + " (" + reason + "); using the server thread");
 				}
 			} else {
-				System.out.println("[26.3-server] gen worker declined job " + id + " (" + reason + "); running inline");
+				System.out.println("[26.2-server] gen worker declined job " + id + " (" + reason + "); running inline");
 			}
 			fallbacks++;
 			runInline(p);
@@ -539,7 +539,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 			w.terminate();
 		}
 		workers.clear();
-		System.out.println("[26.3-server] gen lane disabled; " + orphans.size() + " stage(s) run inline");
+		System.out.println("[26.2-server] gen lane disabled; " + orphans.size() + " stage(s) run inline");
 		for (Pending p : orphans) {
 			fallbacks++;
 			runInline(p);
@@ -549,7 +549,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 	// A crashed worker (often low memory on small devices) is replaced a few times before the lane
 	// gives up; previously one failure sent every chunk to the server thread until a page reload.
 	private void onWorkerFailed(final GenWorker w, final String reason) {
-		System.out.println("[26.3-server] gen worker " + w.index + " failed: " + reason);
+		System.out.println("[26.2-server] gen worker " + w.index + " failed: " + reason);
 		if (disabled) {
 			return;
 		}
@@ -573,7 +573,7 @@ public final class WebGenLane implements Web263GenOffload.Handler {
 		if (failureRespawns < MAX_FAILURE_RESPAWNS) {
 			failureRespawns++;
 			if (spawnOne()) {
-				System.out.println("[26.3-server] gen lane: replaced failed worker (" + failureRespawns + "/" + MAX_FAILURE_RESPAWNS + ")");
+				System.out.println("[26.2-server] gen lane: replaced failed worker (" + failureRespawns + "/" + MAX_FAILURE_RESPAWNS + ")");
 				return;
 			}
 		}

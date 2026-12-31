@@ -738,9 +738,9 @@ public final class WebPacks {
 
 	@JSBody(params = {}, script = ""
 		+ "var input = document.getElementById('minecraft-pack-file');"
-		+ "if (!input) { console.error('[26.3-web] pack file input missing'); return; }"
+		+ "if (!input) { console.error('[26.2-web] pack file input missing'); return; }"
 		+ "if (navigator.userActivation && !navigator.userActivation.isActive) {"
-		+ "  console.error('[26.3-web] the browser will not open a file dialog here: no user activation');"
+		+ "  console.error('[26.2-web] the browser will not open a file dialog here: no user activation');"
 		+ "}"
 		+ "input.click();")
 	private static native void clickPicker();

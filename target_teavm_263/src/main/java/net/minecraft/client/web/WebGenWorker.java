@@ -395,8 +395,8 @@ public final class WebGenWorker {
 	private static native void post(Int8Array dat);
 
 	private static void log(final String line) {
-		System.out.println("[26.3-gen] " + line);
-		postLog("[26.3-gen] " + line);
+		System.out.println("[26.2-gen] " + line);
+		postLog("[26.2-gen] " + line);
 	}
 
 	@JSBody(params = {"line"}, script = "self.postMessage({__minecraftGenLog: line});")

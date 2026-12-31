@@ -298,7 +298,7 @@ public final class WebWorlds {
 			return "could not write " + folder + ": " + e;
 		}
 		WorldModProfile.invalidateWorld(folder);
-		System.out.println("[26.3-web] imported world " + folder + " (" + written + " files, " + bytes + " bytes)");
+		System.out.println("[26.2-web] imported world " + folder + " (" + written + " files, " + bytes + " bytes)");
 		WebSaves.flush();
 		return null;
 	}
@@ -407,12 +407,12 @@ public final class WebWorlds {
 			}
 		}
 		if (entries.isEmpty()) {
-			System.out.println("[26.3-web] nothing to export: " + dir + " is empty");
+			System.out.println("[26.2-web] nothing to export: " + dir + " is empty");
 			return null;
 		}
 		byte[] zip = zipEntries(entries);
 		if (zip != null) {
-			System.out.println("[26.3-web] built archive for " + levelId + " ("
+			System.out.println("[26.2-web] built archive for " + levelId + " ("
 				+ entries.size() + " files, " + zip.length + " bytes)");
 		}
 		return zip;
@@ -544,14 +544,14 @@ public final class WebWorlds {
 				zip.closeEntry();
 			}
 		} catch (Throwable e) {
-			System.out.println("[26.3-web] could not write zip: " + e);
+			System.out.println("[26.2-web] could not write zip: " + e);
 			return null;
 		}
 		return out.toByteArray();
 	}
 
 	private static void fail(final String message) {
-		System.out.println("[26.3-web] world import/export failed: " + message);
+		System.out.println("[26.2-web] world import/export failed: " + message);
 	}
 
 	private static Screen currentScreen() {
@@ -617,7 +617,7 @@ public final class WebWorlds {
 			WebSaves.flush();
 			return true;
 		} catch (java.io.IOException | RuntimeException e) {
-			System.out.println("[26.3-web] could not rename " + levelId + ": " + e);
+			System.out.println("[26.2-web] could not rename " + levelId + ": " + e);
 			return false;
 		}
 	}
@@ -692,9 +692,9 @@ public final class WebWorlds {
 
 	@JSBody(params = {}, script = ""
 		+ "var input = document.getElementById('minecraft-world-file');"
-		+ "if (!input) { console.error('[26.3-web] world file input missing'); return; }"
+		+ "if (!input) { console.error('[26.2-web] world file input missing'); return; }"
 		+ "if (navigator.userActivation && !navigator.userActivation.isActive) {"
-		+ "  console.error('[26.3-web] the browser will not open a file dialog here: no user activation');"
+		+ "  console.error('[26.2-web] the browser will not open a file dialog here: no user activation');"
 		+ "}"
 		+ "input.click();")
 	private static native void clickWorldPicker();
@@ -709,6 +709,6 @@ public final class WebWorlds {
 		+ "  document.body.appendChild(a);"
 		+ "  a.click();"
 		+ "  setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);"
-		+ "} catch (e) { console.error('[26.3-web] download failed', e); }")
+		+ "} catch (e) { console.error('[26.2-web] download failed', e); }")
 	private static native void downloadFile(String name, Int8Array data);
 }

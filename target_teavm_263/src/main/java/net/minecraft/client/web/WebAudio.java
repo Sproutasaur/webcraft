@@ -113,7 +113,7 @@ public final class WebAudio {
 				assetPaths = new String[] { MANIFEST };
 			}
 			hashes = map;
-			System.out.println("[26.3-web] sounds_index.json: " + map.size() + " sounds");
+			System.out.println("[26.2-web] sounds_index.json: " + map.size() + " sounds");
 		}
 		return hashes;
 	}
@@ -171,7 +171,7 @@ public final class WebAudio {
 		try (var stream = resource.open()) {
 			return createPackUrl(Int8Array.copyFromJavaArray(stream.readAllBytes()));
 		} catch (IOException e) {
-			System.err.println("[26.3-web] Cannot read sound " + key + ": " + e);
+			System.err.println("[26.2-web] Cannot read sound " + key + ": " + e);
 			return null;
 		}
 	}
@@ -214,13 +214,13 @@ public final class WebAudio {
 		armed = true;
 		installDebug(WebAudio::debugJson);
 		if (!hasWebAudio()) {
-			System.out.println("[26.3-web] no WebAudio in this browser; audio stays silent");
+			System.out.println("[26.2-web] no WebAudio in this browser; audio stays silent");
 		} else if (!mayHaveAudio()) {
-			System.out.println("[26.3-web] no sounds served; audio stays silent");
+			System.out.println("[26.2-web] no sounds served; audio stays silent");
 		} else {
 			audioAvailable = true;
 			armGesture(WebAudio::ensureContext);
-			System.out.println("[26.3-web] AudioContext deferred until first user gesture");
+			System.out.println("[26.2-web] AudioContext deferred until first user gesture");
 		}
 	}
 
@@ -231,9 +231,9 @@ public final class WebAudio {
 		contextTried = true;
 		try {
 			ctx = new AudioContext();
-			System.out.println("[26.3-web] AudioContext created on gesture, state=" + ctx.getState());
+			System.out.println("[26.2-web] AudioContext created on gesture, state=" + ctx.getState());
 		} catch (Throwable t) {
-			System.out.println("[26.3-web] AudioContext creation failed: " + t);
+			System.out.println("[26.2-web] AudioContext creation failed: " + t);
 			audioAvailable = false;
 			flushDeferredLoadsAsNull();
 			return null;
@@ -307,7 +307,7 @@ public final class WebAudio {
 				decodeCount++;
 			} else {
 				failCount++;
-				System.out.println("[26.3-web] sound failed to load: " + soundKey);
+				System.out.println("[26.2-web] sound failed to load: " + soundKey);
 			}
 			List<Consumer<@Nullable AudioBuffer>> callbacks = pending.remove(soundKey);
 			if (callbacks != null) {

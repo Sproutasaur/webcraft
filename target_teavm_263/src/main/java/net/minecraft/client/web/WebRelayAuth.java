@@ -292,11 +292,11 @@ public final class WebRelayAuth {
 			certificatesInFlightEpoch = -1L;
 			if (status == 401) {
 				error = "Sign-in rejected. Retry or relink your Microsoft account.";
-				System.out.println("[26.3-web] relay: " + error);
+				System.out.println("[26.2-web] relay: " + error);
 				return;
 			}
 			if (status != 200) {
-				System.out.println("[26.3-web] relay: certificates unavailable (relay status " + status + " " + WebAccountVault.scrub(message(text)) + ")");
+				System.out.println("[26.2-web] relay: certificates unavailable (relay status " + status + " " + WebAccountVault.scrub(message(text)) + ")");
 				return;
 			}
 			String sig = field(text, "publicKeySignatureV2");
@@ -307,11 +307,11 @@ public final class WebRelayAuth {
 			String pub = field(text, "publicKey");
 			Certificates certificates = new Certificates(priv, pub, sig, field(text, "expiresAt"), field(text, "refreshedAfter"));
 			if (priv.isEmpty() || pub.isEmpty() || sig.isEmpty() || !certificates.usable()) {
-				System.out.println("[26.3-web] relay: certificates were missing or expired; will retry when chat asks again");
+				System.out.println("[26.2-web] relay: certificates were missing or expired; will retry when chat asks again");
 				return;
 			}
 			if (!storeRequiredAccount(text)) {
-				System.out.println("[26.3-web] relay: certificates returned an invalid rotated account");
+				System.out.println("[26.2-web] relay: certificates returned an invalid rotated account");
 				return;
 			}
 			cachedCertificates = certificates;
@@ -419,18 +419,18 @@ public final class WebRelayAuth {
 				return;
 			}
 			if (status != 200) {
-				System.out.println("[26.3-web] relay: skin unavailable (HTTP " + status + " " + WebAccountVault.scrub(message(body)) + ")");
+				System.out.println("[26.2-web] relay: skin unavailable (HTTP " + status + " " + WebAccountVault.scrub(message(body)) + ")");
 				afterSkin(afterSkin);
 				return;
 			}
 			if (!storeRequiredAccount(body)) {
-				System.out.println("[26.3-web] relay: skin returned an invalid rotated account");
+				System.out.println("[26.2-web] relay: skin returned an invalid rotated account");
 				afterSkin(afterSkin);
 				return;
 			}
 			String png = field(body, "skinPng");
 			if (png.isEmpty()) {
-				System.out.println("[26.3-web] relay: account has no skin set; keeping the chosen one");
+				System.out.println("[26.2-web] relay: account has no skin set; keeping the chosen one");
 				afterSkin(afterSkin);
 				return;
 			}
@@ -465,7 +465,7 @@ public final class WebRelayAuth {
 			error = message.isEmpty() ? "The Relay refused the sign-in (HTTP " + status + ")" : message;
 		}
 		state = UNLINKED;
-		System.out.println("[26.3-web] relay link failed: " + error);
+		System.out.println("[26.2-web] relay link failed: " + error);
 		changed();
 	}
 

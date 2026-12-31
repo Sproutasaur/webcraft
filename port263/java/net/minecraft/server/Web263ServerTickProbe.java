@@ -109,7 +109,7 @@ public final class Web263ServerTickProbe {
 		if (other < 0L) {
 			other = 0L;
 		}
-		StringBuilder sb = new StringBuilder("[26.3-web] SRVTICK n=").append(n)
+		StringBuilder sb = new StringBuilder("[26.2-web] SRVTICK n=").append(n)
 			.append(" mean=").append(ms(total / n))
 			.append("ms worst=").append(ms(worst)).append("ms |");
 		for (int i = 0; i < N; i++) {

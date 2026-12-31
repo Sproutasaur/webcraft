@@ -46,7 +46,7 @@ public final class WebModConventionalTags {
 		Map<String, List<String>> tags = collectTags();
 		ByteArrayOutputStream baos = new ByteArrayOutputStream(16384);
 		try (ZipOutputStream zos = new ZipOutputStream(baos)) {
-			String mcmeta = "{\"pack\":{\"description\":\"Built-in conventional c: tags (vanilla 26.3)\","
+			String mcmeta = "{\"pack\":{\"description\":\"Built-in conventional c: tags (vanilla 26.2)\","
 				+ "\"min_format\":" + major + ",\"max_format\":" + major
 				+ ",\"pack_format\":" + major + "}}";
 			writeEntry(zos, "pack.mcmeta", mcmeta);

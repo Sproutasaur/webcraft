@@ -53,7 +53,7 @@ public final class WebWorkerLifecycle {
 
 	private static void post(final byte[] message) {
 		if (pipe == null) {
-			System.out.println("[26.3-web] no worker channel attached; dropping a lifecycle message");
+			System.out.println("[26.2-web] no worker channel attached; dropping a lifecycle message");
 			return;
 		}
 		pipe.post(message);
@@ -171,7 +171,7 @@ public final class WebWorkerLifecycle {
 					}
 				}
 				if (!spec.packNames.isEmpty()) {
-					System.out.println("[26.3-web] sending " + spec.packNames.size() + " data pack(s) to the worker (" + bytes + " bytes): " + spec.packNames);
+					System.out.println("[26.2-web] sending " + spec.packNames.size() + " data pack(s) to the worker (" + bytes + " bytes): " + spec.packNames);
 				}
 			}
 		}
@@ -236,7 +236,7 @@ public final class WebWorkerLifecycle {
 			spec.playerName = name;
 			spec.playerId = id;
 			if (net.minecraft.client.web.mods.WebMods.engineReloadWith(wanted, open)) {
-				System.out.println("[26.3-web] reloading to start the mods of " + spec.levelId);
+				System.out.println("[26.2-web] reloading to start the mods of " + spec.levelId);
 				Minecraft minecraft = Minecraft.getInstance();
 				if (minecraft != null) {
 					minecraft.setScreenAndShow(new GenericMessageScreen(Component.literal("Reloading to start this world's mods...")));
@@ -250,7 +250,7 @@ public final class WebWorkerLifecycle {
 			// Only mods that leave nothing in a world differ.
 			return false;
 		}
-		System.out.println("[26.3-web] asking before " + spec.levelId + " is opened: " + why + " (" + differing + ")");
+		System.out.println("[26.2-web] asking before " + spec.levelId + " is opened: " + why + " (" + differing + ")");
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft == null || minecraft.gui == null) {
 			return true;
@@ -291,7 +291,7 @@ public final class WebWorkerLifecycle {
 			spec = null;
 		}
 		if (spec == null || !WorldModProfile.isValidWorldFolder(spec.levelId)) {
-			System.out.println("[26.3-web] the world to go on with after the reload could not be read");
+			System.out.println("[26.2-web] the world to go on with after the reload could not be read");
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
@@ -308,7 +308,7 @@ public final class WebWorkerLifecycle {
 		spec.worldModsJson = "";
 		spec.packNames.clear();
 		spec.packData.clear();
-		System.out.println("[26.3-web] going on with " + spec.levelId + " after the reload for its mods");
+		System.out.println("[26.2-web] going on with " + spec.levelId + " after the reload for its mods");
 		resumedSpec = spec;
 		try {
 			requestOpen(spec);
@@ -347,7 +347,7 @@ public final class WebWorkerLifecycle {
 			return;
 		}
 		queuedOpen = null;
-		System.out.println("[26.3-web] worker is now ready; opening queued world " + spec.levelId);
+		System.out.println("[26.2-web] worker is now ready; opening queued world " + spec.levelId);
 		requestOpen(spec);
 	}
 
@@ -389,7 +389,7 @@ public final class WebWorkerLifecycle {
 			return;
 		}
 		if (WebWorkerNet.hasFailed()) {
-			System.out.println("[26.3-web] cannot open a singleplayer world: server worker failed");
+			System.out.println("[26.2-web] cannot open a singleplayer world: server worker failed");
 			queuedOpen = null;
 			showWorkerUnavailable(WebWorkerNet.failureReason());
 			return;
@@ -400,7 +400,7 @@ public final class WebWorkerLifecycle {
 			return;
 		}
 		if (!WebWorkerNet.pageStarted()) {
-			System.out.println("[26.3-web] server worker is still starting; queuing open for " + spec.levelId);
+			System.out.println("[26.2-web] server worker is still starting; queuing open for " + spec.levelId);
 			if (spec.create && spec.packNames.isEmpty()) {
 				collectUserDataPacks(spec);
 			}
@@ -434,7 +434,7 @@ public final class WebWorkerLifecycle {
 		pending = spec;
 		try {
 			pushServerSideModsForWorld(spec.levelId);
-			System.out.println("[26.3-web] -> worker: asking the worker to " + (spec.create ? "create " : "open ") + spec.levelId
+			System.out.println("[26.2-web] -> worker: asking the worker to " + (spec.create ? "create " : "open ") + spec.levelId
 				+ (spec.packNames.isEmpty() ? "" : " (" + spec.packNames.size() + " data pack(s))"));
 			post(WebLifecycleMsg.encodeOpen(spec));
 		} catch (Throwable error) {
@@ -465,7 +465,7 @@ public final class WebWorkerLifecycle {
 		open = false;
 		pauseSent = -1;
 		loadTracker = null;
-		System.out.println("[26.3-web] ?worker: asking the worker to save and stop");
+		System.out.println("[26.2-web] ?worker: asking the worker to save and stop");
 		if (pipe == null) {
 			onFatal("The server worker is unavailable. The world save could not be confirmed.");
 			return;
@@ -679,12 +679,12 @@ public final class WebWorkerLifecycle {
 			}
 			for (String filename : files) {
 				if (!LanGate.isSafeModFilename(filename)) {
-					System.out.println("[26.3-web] skipping server mod " + filename + " (rejected by filename safety check)");
+					System.out.println("[26.2-web] skipping server mod " + filename + " (rejected by filename safety check)");
 					continue;
 				}
 				byte[] bytes = net.minecraft.client.web.mods.WebMods.readStoredModBytes(filename);
 				if (bytes == null || bytes.length == 0 || bytes.length > WebLifecycleMsg.MAX_SERVER_MOD_BYTES) {
-					System.out.println("[26.3-web] skipping server mod " + filename
+					System.out.println("[26.2-web] skipping server mod " + filename
 						+ (bytes == null || bytes.length == 0 ? " (missing bytes)" : " (" + bytes.length + " B exceeds limit)"));
 					continue;
 				}
@@ -889,7 +889,7 @@ public final class WebWorkerLifecycle {
 		if (minecraft == null || spec == null) {
 			return;
 		}
-		System.out.println("[26.3-web] ?worker: worker reports ready; connecting");
+		System.out.println("[26.2-web] ?worker: worker reports ready; connecting");
 		SocketAddress address = new LocalAddress("worker:server");
 		minecraft.connectToWorkerServer(address, spec.create);
 	}
@@ -911,7 +911,7 @@ public final class WebWorkerLifecycle {
 		resetLanUiDefaults();
 		WorldModProfile.clearActiveWorldProfile();
 		pauseSent = -1;
-		System.out.println("[26.3-web] worker stopped; world kept " + (ramOnly ? "in memory" : "in browser storage"));
+		System.out.println("[26.2-web] worker stopped; world kept " + (ramOnly ? "in memory" : "in browser storage"));
 		Screen destination = afterStop;
 		afterStop = null;
 		WebLifecycleMsg.OpenSpec next = pendingAfterStop;
@@ -944,7 +944,7 @@ public final class WebWorkerLifecycle {
 		resetLanUiDefaults();
 		WorldModProfile.clearActiveWorldProfile();
 		pauseSent = -1;
-		org.slf4j.LoggerFactory.getLogger("26.3-web").error("worker server failed: " + message);
+		org.slf4j.LoggerFactory.getLogger("26.2-web").error("worker server failed: " + message);
 		if (net.minecraft.client.web.mods.WebMods.isReloading()) {
 			return;
 		}

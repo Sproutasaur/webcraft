@@ -28,7 +28,7 @@ public final class WebServerPump implements MinecraftServer.ServerLoopHost {
 			}
 			ms = Math.max(5, Math.min(45, ms));
 			workerBudgetNanos = ms * 1000000L;
-			System.out.println("[26.3-server] worker tick budget " + ms + " ms");
+			System.out.println("[26.2-server] worker tick budget " + ms + " ms");
 		}
 		return workerBudgetNanos;
 	}
@@ -143,7 +143,7 @@ public final class WebServerPump implements MinecraftServer.ServerLoopHost {
 			}
 			return false;
 		} catch (Throwable e) {
-			org.slf4j.LoggerFactory.getLogger("26.3-web").error("idle drain failed, halting integrated server", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-web").error("idle drain failed, halting integrated server", e);
 			current.halt(false);
 			return false;
 		}
@@ -273,7 +273,7 @@ public final class WebServerPump implements MinecraftServer.ServerLoopHost {
 				}
 			}
 		} catch (Throwable e) {
-			org.slf4j.LoggerFactory.getLogger("26.3-web").error("held drain failed, halting integrated server", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-web").error("held drain failed, halting integrated server", e);
 			current.halt(false);
 			return false;
 		}
@@ -332,7 +332,7 @@ public final class WebServerPump implements MinecraftServer.ServerLoopHost {
 				churnWorstTicks = ticks;
 			}
 		} catch (Throwable e) {
-			org.slf4j.LoggerFactory.getLogger("26.3-web").error("server tick failed, halting integrated server", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-web").error("server tick failed, halting integrated server", e);
 			current.halt(false);
 		} finally {
 			MinecraftServer.taskDrainBudgetNanos = 0L;

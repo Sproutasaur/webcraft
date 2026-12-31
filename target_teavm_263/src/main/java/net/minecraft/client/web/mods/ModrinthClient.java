@@ -662,7 +662,7 @@ public final class ModrinthClient {
 	}
 
 	private static boolean is263Family(final String gv) {
-		return gv != null && ("26.3".equals(gv) || gv.startsWith("26.3.") || gv.startsWith("26.3-"));
+		return gv != null && ("26.2".equals(gv) || gv.startsWith("26.2.") || gv.startsWith("26.2-"));
 	}
 
 	private static void ensureInstalledMapLoaded() {
@@ -2622,7 +2622,7 @@ public final class ModrinthClient {
 				if (latestGv.isEmpty() && !vers.isEmpty()) {
 					latestGv = vers.get(vers.size() - 1);
 				}
-				boolean has263 = o.has("supports263") ? boolOf(o, "supports263") : vers.contains("26.3");
+				boolean has263 = o.has("supports263") ? boolOf(o, "supports263") : vers.contains("26.2");
 				hits.add(new ProjectHit(
 					strOf(o, "id"),
 					strOf(o, "slug"),

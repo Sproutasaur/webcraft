@@ -100,7 +100,7 @@ public final class WebProfile {
 		modeChosen = !mode.isEmpty();
 		microsoftMode = "1".equals(mode) || (mode.isEmpty() && (WebAccountVault.hasSession() || WebRelayAuth.hasStoredAccount()));
 		WebAccountVault.restore(WebProfile::syncActiveSession);
-		System.out.println("[26.3-web] profile: username=" + username
+		System.out.println("[26.2-web] profile: username=" + username
 			+ ", skin=" + (customPng != null ? "custom" : skinDisplayName(skinIndex))
 			+ ", model=" + (slim ? "slim" : "wide")
 			+ ", mode=" + (microsoftMode ? "microsoft" : "offline")
@@ -367,7 +367,7 @@ public final class WebProfile {
 				} catch (Throwable ignored) {
 				}
 			}
-			System.out.println("[26.3-web] custom skin rejected, falling back to the default: " + WebAccountVault.scrub(String.valueOf(e)));
+			System.out.println("[26.2-web] custom skin rejected, falling back to the default: " + WebAccountVault.scrub(String.valueOf(e)));
 			return false;
 		}
 	}
@@ -419,7 +419,7 @@ public final class WebProfile {
 			}
 			return FaceIcon.fromSkinPng(png);
 		} catch (Throwable e) {
-			System.out.println("[26.3-web] LAN icon: no face from the current skin (" + e + ")");
+			System.out.println("[26.2-web] LAN icon: no face from the current skin (" + e + ")");
 			return new byte[0];
 		}
 	}
@@ -458,9 +458,9 @@ public final class WebProfile {
 		+ "    var img = new Image();"
 		+ "    img.onload = function() {"
 		+ "      if (img.width === 64 && img.height === 64) { onSkin(fr.result); }"
-		+ "      else { console.info('[26.3-web] skin must be 64x64, got ' + img.width + 'x' + img.height); }"
+		+ "      else { console.info('[26.2-web] skin must be 64x64, got ' + img.width + 'x' + img.height); }"
 		+ "    };"
-		+ "    img.onerror = function() { console.info('[26.3-web] not a readable PNG'); };"
+		+ "    img.onerror = function() { console.info('[26.2-web] not a readable PNG'); };"
 		+ "    img.src = fr.result;"
 		+ "  };"
 		+ "  fr.readAsDataURL(f);"
@@ -470,9 +470,9 @@ public final class WebProfile {
 
 	@JSBody(params = {}, script = ""
 		+ "var i = document.getElementById('minecraft-skin-file');"
-		+ "if (!i) { console.error('[26.3-web] skin file input missing'); return; }"
+		+ "if (!i) { console.error('[26.2-web] skin file input missing'); return; }"
 		+ "if (navigator.userActivation && !navigator.userActivation.isActive) {"
-		+ "  console.error('[26.3-web] the browser will not open a file dialog here: no user activation');"
+		+ "  console.error('[26.2-web] the browser will not open a file dialog here: no user activation');"
 		+ "}"
 		+ "i.click();")
 	private static native void clickSkinPicker();

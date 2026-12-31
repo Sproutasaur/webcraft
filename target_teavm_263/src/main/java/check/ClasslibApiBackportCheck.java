@@ -20,7 +20,7 @@ public final class ClasslibApiBackportCheck {
         checkReader();
         checkByteBuffer();
         checkDuration();
-        System.out.println("OK: 26.3 class-library backports match Java 25");
+        System.out.println("OK: 26.2 class-library backports match Java 25");
     }
 
     private static void checkReader() throws Exception {

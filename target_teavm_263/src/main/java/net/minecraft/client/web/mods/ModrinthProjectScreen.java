@@ -1170,7 +1170,7 @@ public class ModrinthProjectScreen extends Screen {
 
 		private boolean has263(final List<String> gameVersions) {
 			for (String gv : gameVersions) {
-				if (gv != null && ("26.3".equals(gv) || gv.startsWith("26.3.") || gv.startsWith("26.3-"))) {
+				if (gv != null && ("26.2".equals(gv) || gv.startsWith("26.2.") || gv.startsWith("26.2-"))) {
 					return true;
 				}
 			}

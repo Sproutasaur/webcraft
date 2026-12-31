@@ -556,7 +556,7 @@ public final class WebVia implements ViaPlatform<Object>, ViaInjector, ViaPlatfo
 
 	@Override
 	public String getPlatformVersion() {
-		return "26.3";
+		return "26.2";
 	}
 
 	@Override

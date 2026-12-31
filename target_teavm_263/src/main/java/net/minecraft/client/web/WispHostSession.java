@@ -863,7 +863,7 @@ public class WispHostSession {
 	}
 
 	protected void log(final String message) {
-		org.slf4j.LoggerFactory.getLogger("26.3-relay").info(message);
+		org.slf4j.LoggerFactory.getLogger("26.2-relay").info(message);
 	}
 
 	private static final class TokenBucket {

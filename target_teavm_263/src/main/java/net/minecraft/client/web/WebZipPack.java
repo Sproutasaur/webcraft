@@ -195,7 +195,7 @@ public final class WebZipPack {
 				}
 			}
 		} catch (Throwable e) {
-			System.out.println("[26.3-web] not a readable zip: " + e);
+			System.out.println("[26.2-web] not a readable zip: " + e);
 			return null;
 		}
 		return entries.isEmpty() || !entries.keySet().equals(expected) ? null : entries;

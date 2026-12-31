@@ -99,7 +99,7 @@ public final class WebLang {
 			languages = langs;
 			lazyAssets = lazy;
 			hasLazyField = lazyPresent;
-			System.out.println("[26.3-web] lang_index.json: " + langs.size() + " languages, " + map.size() + " fetchable"
+			System.out.println("[26.2-web] lang_index.json: " + langs.size() + " languages, " + map.size() + " fetchable"
 				+ (lazy.isEmpty() ? "" : ", " + lazy.size() + " lazy assets"));
 		}
 		return hashes;

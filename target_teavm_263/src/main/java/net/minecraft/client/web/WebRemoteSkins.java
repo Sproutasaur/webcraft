@@ -196,12 +196,12 @@ public final class WebRemoteSkins {
 		}
 		String safeUrl = sanitizeSkinUrl(rawUrl);
 		if (!rawUrl.isEmpty() && safeUrl.isEmpty()) {
-			System.out.println("[26.3-web] remote skin: rejected unsafe texture url for " + id);
+			System.out.println("[26.2-web] remote skin: rejected unsafe texture url for " + id);
 		}
 		String urlKey = safeUrl.isEmpty() ? null : "url:" + safeUrl;
 		String uuidKey = id.version() == 4 ? "uuid:" + undash(id) : null;
 		if (urlKey == null && uuidKey == null && packed.isEmpty()) {
-			System.out.println("[26.3-web] remote skin: skipped " + id + " (no textures, uuid v" + id.version() + ")");
+			System.out.println("[26.2-web] remote skin: skipped " + id + " (no textures, uuid v" + id.version() + ")");
 		}
 		ParsedProfile parsed = new ParsedProfile(urlKey, safeUrl, uuidKey, model);
 		putProfile(key, parsed);
@@ -355,7 +355,7 @@ public final class WebRemoteSkins {
 		int attempt = ATTEMPTS.merge(textureKey, 1, Integer::sum);
 		INFLIGHT.remove(textureKey);
 		if (attempt >= MAX_ATTEMPTS) {
-			System.out.println("[26.3-web] remote skin: giving up on " + id + " after " + attempt + " attempts (relay HTTP " + status + ")");
+			System.out.println("[26.2-web] remote skin: giving up on " + id + " after " + attempt + " attempts (relay HTTP " + status + ")");
 			putTexture(textureKey, NONE_TEXTURE);
 			clearRequestState(textureKey);
 			if (fallbackUuidKey != null) {
@@ -365,7 +365,7 @@ public final class WebRemoteSkins {
 		}
 		long delayMs = 2000L << (attempt - 1);
 		RETRY_AT.put(textureKey, System.currentTimeMillis() + delayMs);
-		System.out.println("[26.3-web] remote skin: retry " + id + " in " + delayMs + " ms (relay HTTP " + status + ", attempt " + attempt + ")");
+		System.out.println("[26.2-web] remote skin: retry " + id + " in " + delayMs + " ms (relay HTTP " + status + ", attempt " + attempt + ")");
 	}
 
 	private static boolean applyRelayResponse(final String textureKey, final UUID id, final int status,
@@ -376,7 +376,7 @@ public final class WebRemoteSkins {
 		String pngB64 = nl >= 0 ? parsed.substring(nl + 1) : "";
 		int maxBase64Len = ((MAX_SKIN_PNG_BYTES + 2) / 3) * 4 + 8;
 		if (pngB64.isEmpty() || pngB64.length() > maxBase64Len) {
-			System.out.println("[26.3-web] remote skin: none for " + id + " (relay HTTP " + status + "): "
+			System.out.println("[26.2-web] remote skin: none for " + id + " (relay HTTP " + status + "): "
 				+ (text == null ? "" : text.substring(0, Math.min(160, text.length()))));
 			return false;
 		}
@@ -384,7 +384,7 @@ public final class WebRemoteSkins {
 			byte[] pngBytes = Base64.getDecoder().decode(pngB64);
 			return registerSkinPng(textureKey, pngBytes, relayModel, "relay skin " + id);
 		} catch (Throwable e) {
-			System.out.println("[26.3-web] remote skin failed for " + id + ": " + e);
+			System.out.println("[26.2-web] remote skin failed for " + id + ": " + e);
 			return false;
 		}
 	}
@@ -392,7 +392,7 @@ public final class WebRemoteSkins {
 	private static boolean registerSkinPng(final String textureKey, final byte[] bytes, final String detectedModel,
 			final String label) {
 		if (!isValidPngBytes(bytes)) {
-			System.out.println("[26.3-web] remote skin rejected (invalid or oversized PNG): " + label);
+			System.out.println("[26.2-web] remote skin rejected (invalid or oversized PNG): " + label);
 			return false;
 		}
 		NativeImage image = null;
@@ -405,7 +405,7 @@ public final class WebRemoteSkins {
 			int width = image.getWidth();
 			int height = image.getHeight();
 			if (!isValidSkinDimensions(width, height)) {
-				System.out.println("[26.3-web] remote skin rejected (" + width + "x" + height + "): " + label);
+				System.out.println("[26.2-web] remote skin rejected (" + width + "x" + height + "): " + label);
 				image.close();
 				image = null;
 				return false;
@@ -417,7 +417,7 @@ public final class WebRemoteSkins {
 			NativeImage registered = image;
 			image = null;
 			putTexture(textureKey, new TextureEntry(tex, detectedModel));
-			System.out.println("[26.3-web] remote skin applied (" + registered.getWidth() + "x" + registered.getHeight() + "): " + label);
+			System.out.println("[26.2-web] remote skin applied (" + registered.getWidth() + "x" + registered.getHeight() + "): " + label);
 			return true;
 		} catch (Throwable e) {
 			if (image != null) {
@@ -426,7 +426,7 @@ public final class WebRemoteSkins {
 				} catch (Throwable ignored) {
 				}
 			}
-			System.out.println("[26.3-web] remote skin failed (" + label + "): " + e);
+			System.out.println("[26.2-web] remote skin failed (" + label + "): " + e);
 			return false;
 		}
 	}

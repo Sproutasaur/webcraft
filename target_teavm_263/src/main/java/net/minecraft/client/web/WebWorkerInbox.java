@@ -120,7 +120,7 @@ public final class WebWorkerInbox {
 			batchCount++;
 		}
 		if (at != frame.length) {
-			System.out.println("[26.3-inbox] dropped a malformed packet batch of " + frame.length + " bytes");
+			System.out.println("[26.2-inbox] dropped a malformed packet batch of " + frame.length + " bytes");
 			return;
 		}
 		if (batchCount == 0) {
@@ -211,7 +211,7 @@ public final class WebWorkerInbox {
 		}
 		if (worst >= STARVE_LOG_MS && now - this.lastLogMs >= LOG_EVERY_MS) {
 			this.lastLogMs = now;
-			System.out.println("[26.3-inbox] receive loop starved ~" + worst + "ms: a '" + worstChannel
+			System.out.println("[26.2-inbox] receive loop starved ~" + worst + "ms: a '" + worstChannel
 				+ "' message waited that long to be drained (" + drained + " this turn). Interactive"
 				+ " round-trip latency is bounded by this; a ~1s dwell is a timer-throttled owner loop.");
 		}

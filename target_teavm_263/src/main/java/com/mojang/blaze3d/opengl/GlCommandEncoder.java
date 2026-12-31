@@ -532,23 +532,23 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
       final int firstInstance
    ) {
       boolean webDbg = web263DrawDbg++ < 3;
-      if (webDbg) System.out.println("[26.3-enc] executeDraw enter idx=" + indexType + " count=" + drawCount + " vb0=" + (renderPass.vertexBuffers[0] != null) + " ib=" + (renderPass.indexBuffer != null) + " pipeline=" + (renderPass.pipeline != null));
+      if (webDbg) System.out.println("[26.2-enc] executeDraw enter idx=" + indexType + " count=" + drawCount + " vb0=" + (renderPass.vertexBuffers[0] != null) + " ib=" + (renderPass.indexBuffer != null) + " pipeline=" + (renderPass.pipeline != null));
       if (this.trySetup(renderPass, Collections.emptyList())) {
-         if (webDbg) System.out.println("[26.3-enc] trySetup ok");
+         if (webDbg) System.out.println("[26.2-enc] trySetup ok");
          this.validateDraw(renderPass, indexType);
-         if (webDbg) System.out.println("[26.3-enc] validate ok");
-         if (webDbg) System.out.println("[26.3-enc] bindings=" + (renderPass.pipeline.info().getVertexFormatBindings() == null ? "null" : renderPass.pipeline.info().getVertexFormatBindings().length) + " lastVa=" + (this.lastVertexArray != null));
+         if (webDbg) System.out.println("[26.2-enc] validate ok");
+         if (webDbg) System.out.println("[26.2-enc] bindings=" + (renderPass.pipeline.info().getVertexFormatBindings() == null ? "null" : renderPass.pipeline.info().getVertexFormatBindings().length) + " lastVa=" + (this.lastVertexArray != null));
          this.lastVertexArray = this.device
             .vertexArrayCache()
             .bindVertexArray(
                renderPass.pipeline.info().getVertexFormatBindings(), renderPass.vertexBuffers, renderPass.vertexBufferDirty ? null : this.lastVertexArray
             );
-         if (webDbg) System.out.println("[26.3-enc] bindVAO ok va=" + (this.lastVertexArray != null));
+         if (webDbg) System.out.println("[26.2-enc] bindVAO ok va=" + (this.lastVertexArray != null));
          renderPass.vertexBufferDirty = false;
          this.drawFromBuffers(renderPass, baseVertex, firstIndex, drawCount, indexType, renderPass.pipeline, instanceCount, firstInstance);
-         if (webDbg) System.out.println("[26.3-enc] drawFromBuffers ok");
+         if (webDbg) System.out.println("[26.2-enc] drawFromBuffers ok");
       } else if (webDbg) {
-         System.out.println("[26.3-enc] trySetup returned false");
+         System.out.println("[26.2-enc] trySetup returned false");
       }
    }
 
@@ -634,9 +634,9 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
       final int firstInstance
    ) {
       if (indexType != null) {
-         if (web263DrawDbg <= 3) System.out.println("[26.3-enc] drawFromBuffers bind ib handle");
+         if (web263DrawDbg <= 3) System.out.println("[26.2-enc] drawFromBuffers bind ib handle");
          GlStateManager._glBindBuffer(34963, ((GlBuffer)renderPass.indexBuffer).handle());
-         if (web263DrawDbg <= 3) System.out.println("[26.3-enc] drawFromBuffers ib bound topo=" + pipeline.info().getPrimitiveTopology() + " firstIndex=" + firstIndex + " baseVertex=" + baseVertex);
+         if (web263DrawDbg <= 3) System.out.println("[26.2-enc] drawFromBuffers ib bound topo=" + pipeline.info().getPrimitiveTopology() + " firstIndex=" + firstIndex + " baseVertex=" + baseVertex);
          if (firstInstance > 0) {
             GlApi.glDrawElementsInstancedBaseVertexBaseInstance(
                GlConst.toGl(pipeline.info().getPrimitiveTopology()),
@@ -648,7 +648,7 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
                firstInstance
             );
          } else {
-            if (web263DrawDbg <= 3) System.out.println("[26.3-enc] glDrawElements call");
+            if (web263DrawDbg <= 3) System.out.println("[26.2-enc] glDrawElements call");
             GlApi.glDrawElementsInstancedBaseVertex(
                GlConst.toGl(pipeline.info().getPrimitiveTopology()),
                drawCount,
@@ -657,7 +657,7 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
                instanceCount,
                baseVertex
             );
-            if (web263DrawDbg <= 3) System.out.println("[26.3-enc] glDrawElements returned");
+            if (web263DrawDbg <= 3) System.out.println("[26.2-enc] glDrawElements returned");
          }
       } else if (firstInstance > 0) {
          GlApi.glDrawArraysInstancedBaseInstance(

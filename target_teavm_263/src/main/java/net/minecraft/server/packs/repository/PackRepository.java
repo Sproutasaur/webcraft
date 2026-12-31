@@ -40,23 +40,23 @@ public class PackRepository {
    }
 
    public void reload() {
-      System.out.println("[26.3-web] PackRepository.reload begin");
+      System.out.println("[26.2-web] PackRepository.reload begin");
       List<String> currentlySelectedNames = new ArrayList<>();
       for (Pack pack : this.selected) {
          currentlySelectedNames.add(pack.getId());
       }
       this.available = this.discoverAvailable();
-      System.out.println("[26.3-web] PackRepository.reload discovered " + this.available.size());
+      System.out.println("[26.2-web] PackRepository.reload discovered " + this.available.size());
       this.selected = this.rebuildSelected(currentlySelectedNames);
-      System.out.println("[26.3-web] PackRepository.reload selected " + this.selected.size());
+      System.out.println("[26.2-web] PackRepository.reload selected " + this.selected.size());
    }
 
    private Map<String, Pack> discoverAvailable() {
       Map<String, Pack> discovered = Maps.newTreeMap();
       for (RepositorySource source : this.sources) {
-         System.out.println("[26.3-web] PackRepository source " + source.getClass().getName());
+         System.out.println("[26.2-web] PackRepository source " + source.getClass().getName());
          source.loadPacks(pack -> discovered.put(pack.getId(), pack));
-         System.out.println("[26.3-web] PackRepository source done " + source.getClass().getName());
+         System.out.println("[26.2-web] PackRepository source done " + source.getClass().getName());
       }
       return ImmutableMap.copyOf(discovered);
    }

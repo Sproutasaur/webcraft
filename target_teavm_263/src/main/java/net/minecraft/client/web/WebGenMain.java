@@ -14,7 +14,7 @@ public final class WebGenMain {
 			WasmGC.touch();
 		}
 		if (!WebWorkerTransport.inWorker() || !WebGenWorker.isGenRole()) {
-			System.out.println("[26.3-gen] not a gen worker; this module has nothing to do here");
+			System.out.println("[26.2-gen] not a gen worker; this module has nothing to do here");
 			return;
 		}
 		try {

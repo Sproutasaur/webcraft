@@ -45,7 +45,7 @@ public final class WebServerMain {
 			WasmGC.touch();
 		}
 		if (!WebWorkerTransport.inWorker()) {
-			System.out.println("[26.3-server] not in a worker; this module has nothing to do on the page");
+			System.out.println("[26.2-server] not in a worker; this module has nothing to do on the page");
 			return;
 		}
 		if (WebGenWorker.isGenRole()) {
@@ -94,7 +94,7 @@ public final class WebServerMain {
 		long t = System.currentTimeMillis();
 		Bootstrap.bootStrap();
 		MappedRegistry.webCompleteBuiltInRegistries();
-		System.out.println("[26.3-server] registries bootstrapped in " + (System.currentTimeMillis() - t) + "ms");
+		System.out.println("[26.2-server] registries bootstrapped in " + (System.currentTimeMillis() - t) + "ms");
 		WebSimdKernels.install();
 		WebWorkerServer.installBenchHooks();
 
@@ -108,7 +108,7 @@ public final class WebServerMain {
 			WebWorkerNet.startWorker();
 			loop();
 			WebWorkerNet.announceWorkerReady();
-			System.out.println("[26.3-server] worker realm READY; /saves restored, channels live");
+			System.out.println("[26.2-server] worker realm READY; /saves restored, channels live");
 			pushWorldList();
 			WebWorkerServer.scheduleFallbackPrewarm(4000);
 			wake();
@@ -186,7 +186,7 @@ public final class WebServerMain {
 			}
 			WebSaves.tick();
 		} catch (Throwable e) {
-			org.slf4j.LoggerFactory.getLogger("26.3-server").error("server loop turn failed", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-server").error("server loop turn failed", e);
 		}
 		busyNanos += System.nanoTime() - turnStart;
 		scheduleNextTurn(more, hold, lodFollowup);

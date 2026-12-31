@@ -170,7 +170,7 @@ public class ModsScreen extends Screen {
 
 	private enum BrowseFilter {
 		COMPAT("Compat", "compatible", "any"),
-		MC_263("MC 26.3", "compatible", "26.3"),
+		MC_263("MC 26.2", "compatible", "26.2"),
 		ALL("All", "all", "any");
 
 		final String label;
@@ -2089,7 +2089,7 @@ public class ModsScreen extends Screen {
 					line3Rem -= tagW + 5;
 				}
 				if (this.hit.supports263 && line3Rem > 42) {
-					String mcTag = "MC 26.3";
+					String mcTag = "MC 26.2";
 					int mcW = ModsScreen.this.font.width(mcTag);
 					graphics.text(ModsScreen.this.font, mcTag, line3X, y + 27, COLOR_AQUA);
 					line3X += mcW + 5;

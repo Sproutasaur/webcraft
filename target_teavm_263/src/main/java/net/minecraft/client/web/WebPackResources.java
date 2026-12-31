@@ -218,11 +218,11 @@ public class WebPackResources implements PackResources {
 			offsets = o;
 			lengths = l;
 			mergeExternal();
-			System.out.println("[26.3-web] fetching assets.bin");
+			System.out.println("[26.2-web] fetching assets.bin");
 			jsBundle = embedded ? decodeEmbeddedBundle() : fetchInt8("assets.bin");
-			System.out.println("[26.3-web] assets.bin " + (jsBundle == null ? "absent" : jsBundle.getLength() + " bytes (js)"));
+			System.out.println("[26.2-web] assets.bin " + (jsBundle == null ? "absent" : jsBundle.getLength() + " bytes (js)"));
 			if (jsBundle == null) {
-				System.out.println("[26.3-web] assets.bin absent; falling back to one XHR per resource");
+				System.out.println("[26.2-web] assets.bin absent; falling back to one XHR per resource");
 			}
 			if (hasEmbeddedExtra()) {
 				mergeEmbeddedExtra();
@@ -277,7 +277,7 @@ public class WebPackResources implements PackResources {
 		index = out == merged.length ? merged : Arrays.copyOf(merged, out);
 		offsets = out == o.length ? o : Arrays.copyOf(o, out);
 		lengths = out == l.length ? l : Arrays.copyOf(l, out);
-		System.out.println("[26.3-web] extra_assets: " + ePaths.length + " assets (" + jsExtraBundle.getLength() + " bytes)");
+		System.out.println("[26.2-web] extra_assets: " + ePaths.length + " assets (" + jsExtraBundle.getLength() + " bytes)");
 	}
 
 	private static void mergeEmbeddedStructures() {
@@ -326,7 +326,7 @@ public class WebPackResources implements PackResources {
 		index = out == merged.length ? merged : Arrays.copyOf(merged, out);
 		offsets = out == o.length ? o : Arrays.copyOf(o, out);
 		lengths = out == l.length ? l : Arrays.copyOf(l, out);
-		System.out.println("[26.3-web] structures.bin: " + sPaths.length + " structures (" + jsStructBundle.getLength() + " bytes)");
+		System.out.println("[26.2-web] structures.bin: " + sPaths.length + " structures (" + jsStructBundle.getLength() + " bytes)");
 	}
 
 	@org.teavm.jso.JSFunctor
@@ -623,7 +623,7 @@ public class WebPackResources implements PackResources {
 			}
 			buildLazySortedIndex(map);
 			if (!map.isEmpty()) {
-				System.out.println("[26.3-web] lazy_assets.json: " + map.size() + " lazy assets");
+				System.out.println("[26.2-web] lazy_assets.json: " + map.size() + " lazy assets");
 			}
 		} else {
 			lazySortedKeys = EMPTY_STRINGS;
@@ -824,7 +824,7 @@ public class WebPackResources implements PackResources {
 	@Nullable
 	@Override
 	public IoSupplier<InputStream> getRootResource(String... path) {
-		System.out.println("[26.3-web] getRootResource " + java.util.Arrays.toString(path));
+		System.out.println("[26.2-web] getRootResource " + java.util.Arrays.toString(path));
 		return null;
 	}
 
@@ -845,7 +845,6 @@ public class WebPackResources implements PackResources {
 
 	@Override
 	public void listResources(PackType type, String namespace, String directory, PackResources.ResourceOutput output) {
-		System.out.println("[26.3-web] listResources " + type + " " + namespace + " " + directory);
 		if (!audioMerged && type == PackType.CLIENT_RESOURCES && "minecraft".equals(namespace)
 			&& ("sounds".equals(directory) || directory.startsWith("sounds/"))) {
 			ensureAudioIndexed();
@@ -885,10 +884,10 @@ public class WebPackResources implements PackResources {
 	@Nullable
 	@Override
 	public <T> T getMetadataSection(MetadataSectionType<T> metadataSerializer) {
-		System.out.println("[26.3-web] getMetadataSection enter");
-		System.out.println("[26.3-web] getMetadataSection serializer builtIn=" + (this.builtInMetadata != null));
+		System.out.println("[26.2-web] getMetadataSection enter");
+		System.out.println("[26.2-web] getMetadataSection serializer builtIn=" + (this.builtInMetadata != null));
 		T out = this.builtInMetadata.getSection(metadataSerializer).orElse(null);
-		System.out.println("[26.3-web] getMetadataSection result " + (out == null ? "null" : out.getClass().getName()));
+		System.out.println("[26.2-web] getMetadataSection result " + (out == null ? "null" : out.getClass().getName()));
 		return out;
 	}
 

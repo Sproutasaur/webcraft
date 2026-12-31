@@ -209,10 +209,10 @@ public final class WebSavesIpc {
 			case LIST:
 				return currentList();
 			case DELETE:
-				System.out.println("[26.3-web] deleting world " + msg.text + ": " + WebWorlds.deleteLevel(msg.text));
+				System.out.println("[26.2-web] deleting world " + msg.text + ": " + WebWorlds.deleteLevel(msg.text));
 				return currentList();
 			case RENAME:
-				System.out.println("[26.3-web] renaming world " + msg.text + ": " + WebWorlds.renameLevel(msg.text, msg.name));
+				System.out.println("[26.2-web] renaming world " + msg.text + ": " + WebWorlds.renameLevel(msg.text, msg.name));
 				return currentList();
 			case EXPORT:
 				return exportResult(msg.text, WebWorlds.buildArchive(msg.text));
@@ -279,18 +279,18 @@ public final class WebSavesIpc {
 		}
 		if (!retriedList) {
 			retriedList = true;
-			System.out.println("[26.3-web] initial world list " + reason + ", requesting it again");
+			System.out.println("[26.2-web] initial world list " + reason + ", requesting it again");
 			scheduleListTimeout();
 			try {
 				request(listRequest());
 				return;
 			} catch (Throwable error) {
-				System.err.println("[26.3-web] world list request failed: " + error);
+				System.err.println("[26.2-web] world list request failed: " + error);
 			}
 		}
 		waitingForList = false;
 		listKnown = true;
-		System.err.println("[26.3-web] initial world list unavailable: " + reason);
+		System.err.println("[26.2-web] initial world list unavailable: " + reason);
 		WebWorlds.refreshWorldList();
 		net.minecraft.client.web.mods.WebMods.toast("Could not load saved worlds",
 			"The integrated server did not return a valid list. Reload the page to retry.");
@@ -353,23 +353,23 @@ public final class WebSavesIpc {
 							shadowFile(folder + WebWorlds.SHADOW_FILES[j], extra[j]);
 						}
 					} catch (IOException e) {
-						System.out.println("[26.3-web] could not shadow " + msg.ids.get(i) + ": " + e);
+						System.out.println("[26.2-web] could not shadow " + msg.ids.get(i) + ": " + e);
 					}
 				}
-				System.out.println("[26.3-web] worker reports " + msg.ids.size() + " worlds");
+				System.out.println("[26.2-web] worker reports " + msg.ids.size() + " worlds");
 				waitingForList = false;
 				listKnown = true;
 				WebWorlds.refreshWorldList();
 				break;
 			case EXPORT_RESULT:
 				if (msg.data == null || msg.data.length == 0) {
-					System.out.println("[26.3-web] worker had nothing to export for " + msg.text);
+					System.out.println("[26.2-web] worker had nothing to export for " + msg.text);
 					break;
 				}
 				WebWorlds.download(msg.text + ".zip", msg.data);
 				break;
 			case IMPORT_RESULT:
-				System.out.println("[26.3-web] world import " + (msg.ok ? "ok: " : "failed: ") + msg.text);
+				System.out.println("[26.2-web] world import " + (msg.ok ? "ok: " : "failed: ") + msg.text);
 				if (msg.ok) request(listRequest());
 				break;
 			default:
@@ -379,7 +379,7 @@ public final class WebSavesIpc {
 
 	public static void request(final byte[] message) {
 		if (pipe == null) {
-			System.out.println("[26.3-web] no worker channel attached; dropping a /saves request");
+			System.out.println("[26.2-web] no worker channel attached; dropping a /saves request");
 			return;
 		}
 		pipe.post(message);

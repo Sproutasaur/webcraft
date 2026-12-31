@@ -52,17 +52,17 @@ public final class WebMeshWorker implements Web263MeshOffload.Bridge {
 
 	public static void install(final boolean disabled) {
 		if (disabled) {
-			System.out.println("[26.3-web] mesh worker: off (?nomeshworker)");
+			System.out.println("[26.2-web] mesh worker: off (?nomeshworker)");
 			return;
 		}
 		if (!present()) {
-			System.out.println("[26.3-web] mesh worker: page script missing, sections mesh on the main thread");
+			System.out.println("[26.2-web] mesh worker: page script missing, sections mesh on the main thread");
 			return;
 		}
 		WebMeshWorker worker = new WebMeshWorker();
 		instance = worker;
 		Web263MeshOffload.bridge = worker;
-		System.out.println("[26.3-web] mesh worker: bridge installed");
+		System.out.println("[26.2-web] mesh worker: bridge installed");
 	}
 
 	@JSBody(script = "return !!(globalThis.__twitMesh && globalThis.__teavmMemory);")

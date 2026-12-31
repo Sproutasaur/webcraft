@@ -39,7 +39,7 @@ public final class WebLanDiscovery {
 			if (status == 200) {
 				acceptLan(body, (motd, address) -> list.addWebServer(motd, address), MAX_LAN_BODY_BYTES, MAX_LAN_SERVERS);
 			}
-			System.out.println("[26.3-web] lan poll: status " + status + " " + (body == null ? "" : body.length() > 200 ? body.substring(0, 200) : body));
+			System.out.println("[26.2-web] lan poll: status " + status + " " + (body == null ? "" : body.length() > 200 ? body.substring(0, 200) : body));
 			if (net.minecraft.client.Minecraft.getInstance().gui.screen()
 					instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen) {
 				setTimeoutJs(() -> pollChain(list, gen), REPOLL_MS);

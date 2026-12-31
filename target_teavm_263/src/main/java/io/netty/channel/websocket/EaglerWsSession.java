@@ -498,7 +498,7 @@ public final class EaglerWsSession implements WebSocketChannel.Transport {
 		writeU16(out, 1);
 		writeU16(out, this.mcProtocol);
 		writeU8Ascii(out, "minecraft-web");
-		writeU8Ascii(out, "26.3");
+		writeU8Ascii(out, "26.2");
 		out.write(0x00); // authSupported = false
 		writeU8Ascii(out, this.loginUsername);
 		this.sendRawBytes(out.toByteArray());
@@ -530,7 +530,7 @@ public final class EaglerWsSession implements WebSocketChannel.Transport {
 				net.minecraft.client.web.via.WebVia.rememberServerProtocol(this.uri, serverMcProto);
 			} else {
 				this.deliverLoginDisconnect("Server negotiated Minecraft protocol " + serverMcProto
-					+ ", but this client uses Minecraft 26.3 (protocol " + net.minecraft.client.web.via.WebVia.clientProtocol() + ").");
+					+ ", but this client uses Minecraft 26.2 (protocol " + net.minecraft.client.web.via.WebVia.clientProtocol() + ").");
 				return;
 			}
 		}
@@ -553,7 +553,7 @@ public final class EaglerWsSession implements WebSocketChannel.Transport {
 		this.mode = MODE_EAGLER;
 		URI_MODE_CACHE.put(this.uri, MODE_EAGLER);
 		int[] supportedList = null;
-		StringBuilder msg = new StringBuilder("Server does not support Minecraft 26.3 (protocol " + this.mcProtocol + ")");
+		StringBuilder msg = new StringBuilder("Server does not support Minecraft 26.2 (protocol " + this.mcProtocol + ")");
 		try {
 			int off = 1;
 			if (off + 2 <= b.length) {

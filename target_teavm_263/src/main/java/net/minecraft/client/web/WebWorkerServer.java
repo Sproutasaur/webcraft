@@ -433,7 +433,7 @@ public final class WebWorkerServer extends MinecraftServer {
 					}
 					WebSaves.writeFile(dir + "/" + name, data);
 				}
-				System.out.println("[26.3-server] stored " + spec.packNames.size() + " data pack(s) in " + dir
+				System.out.println("[26.2-server] stored " + spec.packNames.size() + " data pack(s) in " + dir
 					+ (left > 0 ? ", " + left + " left empty for mods that bring their own data" : ""));
 				spec.packData.clear();
 				spec.packNames.clear();
@@ -539,7 +539,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		} catch (Throwable e) {
 			pendingServerMods = null;
 			unloadServerMods();
-			org.slf4j.LoggerFactory.getLogger("26.3-server").error("world open failed", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-server").error("world open failed", e);
 			reply(WebLifecycleMsg.encodeFatal(String.valueOf(e)));
 		} finally {
 			WebServerMain.wake();
@@ -643,7 +643,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		if (!hosting) {
 			return;
 		}
-		System.out.println("[26.3-lan] hosting: compress=" + lanCompress + " (over " + JsWispHost.deflateBytes + " B) batch=" + WispHostSession.batchFrames
+		System.out.println("[26.2-lan] hosting: compress=" + lanCompress + " (over " + JsWispHost.deflateBytes + " B) batch=" + WispHostSession.batchFrames
 			+ " hold=" + net.minecraft.server.Web263Lan.holdMode + " loaded=" + net.minecraft.server.Web263Lan.loadedMode
 			+ " chunkWindow=" + net.minecraft.server.Web263Lan.chunkWindowStart + ".." + net.minecraft.server.Web263Lan.chunkWindowMax
 			+ " chunksPerTick=" + net.minecraft.server.Web263Lan.chunkBudgetPerTick + " genShare=" + lanGenSharePercent + " ticketSlots=" + net.minecraft.server.Web263Lan.ticketSlots
@@ -829,7 +829,7 @@ public final class WebWorkerServer extends MinecraftServer {
 
 	private static void reply(final byte[] message) {
 		if (pipe == null) {
-			System.out.println("[26.3-server] no page channel attached; dropping a lifecycle reply");
+			System.out.println("[26.2-server] no page channel attached; dropping a lifecycle reply");
 			return;
 		}
 		pipe.post(message);
@@ -962,7 +962,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		} catch (Throwable e) {
 			pendingServerMods = null;
 			unloadServerMods();
-			org.slf4j.LoggerFactory.getLogger("26.3-server").error("world open failed", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-server").error("world open failed", e);
 			reply(WebLifecycleMsg.encodeFatal(String.valueOf(e)));
 		}
 	}
@@ -977,7 +977,7 @@ public final class WebWorkerServer extends MinecraftServer {
 				stop();
 				waitingForFlush = true;
 			} catch (Throwable e) {
-				org.slf4j.LoggerFactory.getLogger("26.3-server").error("shutdown failed", e);
+				org.slf4j.LoggerFactory.getLogger("26.2-server").error("shutdown failed", e);
 				stopError = "World shutdown failed. Keep this tab open. " + e;
 				reply(WebLifecycleMsg.encodeFatal(stopError));
 				return;
@@ -993,7 +993,7 @@ public final class WebWorkerServer extends MinecraftServer {
 				try {
 					WebServerMain.pushWorldList();
 				} catch (Throwable e) {
-					org.slf4j.LoggerFactory.getLogger("26.3-server").error("could not refresh saved world list", e);
+					org.slf4j.LoggerFactory.getLogger("26.2-server").error("could not refresh saved world list", e);
 				}
 				// The worker stays alive at the menu. Flag a RAM-only stop so a late reload
 				// cannot mistake it for a durable save.
@@ -1001,7 +1001,7 @@ public final class WebWorkerServer extends MinecraftServer {
 					: new byte[]{WebLifecycleMsg.STOPPED, 1});
 			});
 		} catch (Throwable e) {
-			org.slf4j.LoggerFactory.getLogger("26.3-server").error("final save failed", e);
+			org.slf4j.LoggerFactory.getLogger("26.2-server").error("final save failed", e);
 			reply(WebLifecycleMsg.encodeFatal("World save failed. Keep this tab open and retry. " + e));
 		}
 	}
@@ -1042,7 +1042,7 @@ public final class WebWorkerServer extends MinecraftServer {
 				try {
 					openLan(spec);
 				} catch (Throwable e) {
-					org.slf4j.LoggerFactory.getLogger("26.3-server").error("relay hosting failed", e);
+					org.slf4j.LoggerFactory.getLogger("26.2-server").error("relay hosting failed", e);
 					replyHostState(WebLifecycleMsg.HOST_ERROR, "", -1, String.valueOf(e));
 				}
 				break;
@@ -1159,7 +1159,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		String fixed = WebWorkerTransport.pageFixedSeed();
 		if (!fixed.isEmpty()) {
 			seed = Long.parseLong(fixed);
-			System.out.println("[26.3-server] using fixed seed " + seed);
+			System.out.println("[26.2-server] using fixed seed " + seed);
 		}
 		WorldOptions options = new WorldOptions(seed, spec.generateStructures, spec.bonusChest);
 		return loadWithModPackRecovery(
@@ -1199,7 +1199,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		net.minecraft.world.level.DataPackConfig packs = spec.enabledPacks.isEmpty()
 			? net.minecraft.world.level.DataPackConfig.DEFAULT
 			: new net.minecraft.world.level.DataPackConfig(List.copyOf(spec.enabledPacks), List.copyOf(spec.disabledPacks));
-		System.out.println("[26.3-server] creating with data packs " + packs.getEnabled() + ", features " + spec.features);
+		System.out.println("[26.2-server] creating with data packs " + packs.getEnabled() + ", features " + spec.features);
 		return new WorldDataConfiguration(packs, features);
 	}
 
@@ -1381,7 +1381,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			}
 
 			if (!implicated.isEmpty() && implicated.size() < enabledModPacks.size()) {
-				System.out.println("[26.3-server] isolating incompatible mod data pack(s) after registry error: " + implicated);
+				System.out.println("[26.2-server] isolating incompatible mod data pack(s) after registry error: " + implicated);
 				try {
 					WorldStem recovered = load(withoutModPacks(packConfig, implicated), supplier);
 					if (removeFailedFiles) {
@@ -1389,12 +1389,12 @@ public final class WebWorkerServer extends MinecraftServer {
 					}
 					return recovered;
 				} catch (Exception secondErr) {
-					System.out.println("[26.3-server] partial mod data pack recovery failed (" + secondErr + "); isolating remaining mod data packs");
+					System.out.println("[26.2-server] partial mod data pack recovery failed (" + secondErr + "); isolating remaining mod data packs");
 				}
 			}
 
 			java.util.Set<String> allModPacks = new java.util.LinkedHashSet<>(enabledModPacks);
-			System.out.println("[26.3-server] skipping incompatible auto-attached mod data pack(s) after registry error: " + allModPacks);
+			System.out.println("[26.2-server] skipping incompatible auto-attached mod data pack(s) after registry error: " + allModPacks);
 			WorldStem recovered = load(withoutModPacks(packConfig, allModPacks), supplier);
 			if (removeFailedFiles) {
 				deleteIsolatedModPackFiles(access, allModPacks);
@@ -1501,34 +1501,34 @@ public final class WebWorkerServer extends MinecraftServer {
 				prewarmQueue.add(r);
 			}
 		};
-		System.out.println("[26.3-server] prewarm setup");
+		System.out.println("[26.2-server] prewarm setup");
 		exec.execute(() -> {
 			if (p.cancelled) {
 				return;
 			}
-			System.out.println("[26.3-server] prewarm task start");
+			System.out.println("[26.2-server] prewarm task start");
 			try {
-				System.out.println("[26.3-server] prewarm createVanillaRepo");
+				System.out.println("[26.2-server] prewarm createVanillaRepo");
 				PackRepository vanillaRepo = ServerPacksSource.createVanillaTrustedRepository();
-				System.out.println("[26.3-server] prewarm repo done");
+				System.out.println("[26.2-server] prewarm repo done");
 				WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(vanillaRepo, WorldDataConfiguration.DEFAULT, false, false);
-				System.out.println("[26.3-server] prewarm createResourceManager");
+				System.out.println("[26.2-server] prewarm createResourceManager");
 				com.mojang.datafixers.util.Pair<WorldDataConfiguration, net.minecraft.server.packs.resources.CloseableResourceManager> opened =
 					packConfig.createResourceManager();
-				System.out.println("[26.3-server] prewarm resourceManager done");
+				System.out.println("[26.2-server] prewarm resourceManager done");
 				WorldDataConfiguration configured = opened.getFirst();
 				p.resources = opened.getSecond();
 				p.initial = RegistryLayer.createRegistryAccess();
-				System.out.println("[26.3-server] prewarm loadTags");
+				System.out.println("[26.2-server] prewarm loadTags");
 				p.staticTags = net.minecraft.tags.TagLoader.loadTagsForExistingRegistries(p.resources, p.initial.getLayer(RegistryLayer.STATIC));
-				System.out.println("[26.3-server] prewarm tags done");
+				System.out.println("[26.2-server] prewarm tags done");
 				net.minecraft.core.RegistryAccess.Frozen loadContext = p.initial.getAccessForLoading(RegistryLayer.WORLDGEN);
 				List<HolderLookup.RegistryLookup<?>> lookups = net.minecraft.tags.TagLoader.buildUpdatedLookups(loadContext, p.staticTags);
-				System.out.println("[26.3-server] prewarm loadWorldgenRegistries");
+				System.out.println("[26.2-server] prewarm loadWorldgenRegistries");
 				net.minecraft.resources.RegistryDataLoader.load(
 					p.resources, lookups, net.minecraft.resources.RegistryDataLoader.WORLDGEN_REGISTRIES, exec
 				).thenComposeAsync(worldgen -> {
-					System.out.println("[26.3-server] prewarm worldgen done");
+					System.out.println("[26.2-server] prewarm worldgen done");
 					if (p.cancelled) {
 						return CompletableFuture.completedFuture(null);
 					}
@@ -1537,22 +1537,22 @@ public final class WebWorkerServer extends MinecraftServer {
 						lookups.stream(), worldgen.listRegistries()
 					).toList();
 					p.worldProvider = HolderLookup.Provider.create(worldLookups.stream());
-					System.out.println("[26.3-server] prewarm loadDimensionRegistries");
+					System.out.println("[26.2-server] prewarm loadDimensionRegistries");
 					return net.minecraft.resources.RegistryDataLoader.load(
 						p.resources, worldLookups, net.minecraft.resources.RegistryDataLoader.DIMENSION_REGISTRIES, exec
 					);
 				}, exec).thenComposeAsync(datapackDims -> {
-					System.out.println("[26.3-server] prewarm dims done");
+					System.out.println("[26.2-server] prewarm dims done");
 					if (p.cancelled || datapackDims == null) {
 						return CompletableFuture.completedFuture(null);
 					}
 					p.datapackDimensions = datapackDims;
-					System.out.println("[26.3-server] prewarm worldPresets");
+					System.out.println("[26.2-server] prewarm worldPresets");
 					WorldDimensions normalDims = net.minecraft.world.level.levelgen.presets.WorldPresets.createNormalWorldDimensions(p.worldProvider);
 					WorldDimensions.Complete complete = normalDims.bake(datapackDims.lookupOrThrow(Registries.LEVEL_STEM));
 					p.normalDimensions = complete.dimensionsRegistryAccess();
 					LayeredRegistryAccess<RegistryLayer> registries = p.initial.replaceFrom(RegistryLayer.WORLDGEN, p.worldgen, p.normalDimensions);
-					System.out.println("[26.3-server] prewarm loadResources");
+					System.out.println("[26.2-server] prewarm loadResources");
 					return net.minecraft.server.ReloadableServerResources.loadResources(
 						p.resources,
 						registries,
@@ -1571,18 +1571,18 @@ public final class WebWorkerServer extends MinecraftServer {
 					if (err != null) {
 						p.failed = err;
 						p.closeResources();
-						System.out.println("[26.3-server] vanilla prewarm failed (" + err + "); will load on demand");
+						System.out.println("[26.2-server] vanilla prewarm failed (" + err + "); will load on demand");
 					} else if (managers != null) {
 						p.dataPackResources = managers;
 						p.done = true;
-						System.out.println("[26.3-server] vanilla registries & data packs pre-warmed in "
+						System.out.println("[26.2-server] vanilla registries & data packs pre-warmed in "
 							+ (System.currentTimeMillis() - p.startMillis) + "ms");
 					}
 				});
 			} catch (Throwable e) {
 				p.failed = e;
 				p.closeResources();
-				System.out.println("[26.3-server] vanilla prewarm failed (" + e + "); will load on demand");
+				System.out.println("[26.2-server] vanilla prewarm failed (" + e + "); will load on demand");
 			}
 		});
 	}
@@ -1682,11 +1682,11 @@ public final class WebWorkerServer extends MinecraftServer {
 						managers.updateComponentsAndStaticRegistryTags();
 						net.minecraft.server.packs.resources.CloseableResourceManager resources = p.resources;
 						p.resources = null;
-						System.out.println("[26.3-server] reused pre-warmed vanilla stem in " + (System.currentTimeMillis() - t0) + "ms");
+						System.out.println("[26.2-server] reused pre-warmed vanilla stem in " + (System.currentTimeMillis() - t0) + "ms");
 						return new WorldStem(resources, managers, registries, output.cookie());
 					} catch (Throwable e) {
 						p.closeResources();
-						System.out.println("[26.3-server] pre-warmed stem reuse failed (" + e + "); falling back to full load");
+						System.out.println("[26.2-server] pre-warmed stem reuse failed (" + e + "); falling back to full load");
 					}
 				} else {
 					p.closeResources();
@@ -1715,7 +1715,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			if (dimensions.isPresent()) {
 				return dimensions.get();
 			}
-			System.out.println("[26.3-server] unknown world preset " + preset + "; falling back to normal");
+			System.out.println("[26.2-server] unknown world preset " + preset + "; falling back to normal");
 		}
 		return net.minecraft.world.level.levelgen.presets.WorldPresets.createNormalWorldDimensions(registries);
 	}
@@ -1845,7 +1845,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		net.minecraft.server.Web263Lan.remoteGuests = guests;
 		if (chunkWaitReport() && ++this.waitReportTick >= LAN_REPORT_TICKS) {
 			this.waitReportTick = 0;
-			System.out.println("[26.3-wait] chunkWaits=" + (net.minecraft.server.Web263Lan.chunkWaits - this.waitReportWaits)
+			System.out.println("[26.2-wait] chunkWaits=" + (net.minecraft.server.Web263Lan.chunkWaits - this.waitReportWaits)
 				+ " ms=" + (net.minecraft.server.Web263Lan.chunkWaitNanos - this.waitReportNanos) / 1000000L
 				+ " notWaited=" + (net.minecraft.server.Web263Lan.chunkSkips - this.waitReportSkips) + " in " + LAN_REPORT_TICKS + " ticks");
 			this.waitReportSkips = net.minecraft.server.Web263Lan.chunkSkips;
@@ -1875,7 +1875,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			double seconds = Math.max(0.001, (now - this.lanReportNanos) / 1.0E9);
 			double[] last = this.lanReportCounters;
 			int acks = net.minecraft.server.Web263Lan.acks - this.lanReportAcks;
-			StringBuilder line = new StringBuilder("[26.3-lan] guests=").append(guests)
+			StringBuilder line = new StringBuilder("[26.2-lan] guests=").append(guests)
 				.append(" wire=").append(oneDecimal((counters[0] - last[0]) / 1024.0 / seconds)).append("KB/s")
 				.append(" raw=").append(oneDecimal((counters[1] - last[1]) / 1024.0 / seconds)).append("KB/s")
 				.append(" frames=").append(oneDecimal((counters[2] - last[2]) / seconds)).append("/s")
@@ -2123,13 +2123,13 @@ public final class WebWorkerServer extends MinecraftServer {
 		}
 		unloadServerMods();
 		if (!ensureServerModRuntimeJs(spec.translatorSource, spec.bridgeSource)) {
-			System.out.println("[26.3-server] server-side mod runtime unavailable in worker; skipping " + spec.mods.size() + " mod(s)");
+			System.out.println("[26.2-server] server-side mod runtime unavailable in worker; skipping " + spec.mods.size() + " mod(s)");
 			return;
 		}
 		ensureServerHostCallbacks();
 		WebWorkerServerHostV2.installExpandedHost();
 		if (!installServerBridgeJs()) {
-			System.out.println("[26.3-server] failed to initialize server-side mod bridge");
+			System.out.println("[26.2-server] failed to initialize server-side mod bridge");
 			return;
 		}
 		java.util.List<WebLifecycleMsg.ServerModBlob> orderedMods = spec.mods;
@@ -2152,7 +2152,7 @@ public final class WebWorkerServer extends MinecraftServer {
 					orderedMods = sorted;
 				}
 			} catch (Throwable t) {
-				System.err.println("[26.3-server] server mod topo-sort warning: " + t.getMessage());
+				System.err.println("[26.2-server] server mod topo-sort warning: " + t.getMessage());
 			}
 		}
 		java.util.List<WebLifecycleMsg.ServerModBlob> validMods = new java.util.ArrayList<>(orderedMods.size());
@@ -2196,7 +2196,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			serverModsStartedOnServer = false;
 			loadedServerModsFingerprint = nextFingerprint;
 			WebWorkerServerHostV2.refreshServerHookFlags(true);
-			System.out.println("[26.3-server] loaded " + loaded + " server-side mod(s) in worker");
+			System.out.println("[26.2-server] loaded " + loaded + " server-side mod(s) in worker");
 		}
 	}
 
@@ -2395,7 +2395,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		try {
 			rootEl = com.google.gson.JsonParser.parseString(regionsJson);
 		} catch (Throwable e) {
-			System.out.println("[26.3-server] failed to parse TerraBlender regions JSON: " + e);
+			System.out.println("[26.2-server] failed to parse TerraBlender regions JSON: " + e);
 			return null;
 		}
 		if (rootEl == null || !rootEl.isJsonObject()) {
@@ -2633,7 +2633,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		if (injected == 0) {
 			return null;
 		}
-		System.out.println("[26.3-server] TerraBlender injected " + injected + " Nether mod biome(s) from " + payload.regions.size() + " region(s)");
+		System.out.println("[26.2-server] TerraBlender injected " + injected + " Nether mod biome(s) from " + payload.regions.size() + " region(s)");
 		return new net.minecraft.world.level.biome.Climate.ParameterList<>(out);
 	}
 
@@ -2864,7 +2864,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		if (replacedCount == 0) {
 			return null;
 		}
-		System.out.println("[26.3-server] TerraBlender injected " + injectedModBiomes.size()
+		System.out.println("[26.2-server] TerraBlender injected " + injectedModBiomes.size()
 			+ " mod biome(s) across " + replacedCount + "/" + merged.size()
 			+ " overworld climate cells from " + payload.regions.size() + " region(s)");
 		return new net.minecraft.world.level.biome.Climate.ParameterList<>(merged);
@@ -2915,7 +2915,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			updated = maybePatchEndDimensionBiomes(dimensions, updated, knownBiomesStr, biomeLookup, noiseLookup, biomesById, worldSeed);
 			return updated != null ? new WorldDimensions(updated) : dimensions;
 		} catch (Throwable e) {
-			System.out.println("[26.3-server] TerraBlender biome injection failed (falling back to vanilla): " + e);
+			System.out.println("[26.2-server] TerraBlender biome injection failed (falling back to vanilla): " + e);
 			return dimensions;
 		}
 	}
@@ -2980,7 +2980,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		+ "    var out = b.getTerraBlenderRegionsJson(String(dimType || 'overworld'), String(knownBiomesCsv || ''));"
 		+ "    return typeof out === 'string' ? out : '';"
 		+ "  }"
-		+ "} catch (e) { try { console.warn('[26.3-server] getTerraBlenderRegionsJson failed:', e); } catch (e2) {} }"
+		+ "} catch (e) { try { console.warn('[26.2-server] getTerraBlenderRegionsJson failed:', e); } catch (e2) {} }"
 		+ "return '';")
 	private static native String getTerraBlenderRegionsJsonJs(String dimType, String knownBiomesCsv);
 
@@ -3012,7 +3012,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			try {
 				rootEl = com.google.gson.JsonParser.parseString(endJson);
 			} catch (Throwable e) {
-				System.out.println("[26.3-server] failed to parse mod End biomes JSON: " + e);
+				System.out.println("[26.2-server] failed to parse mod End biomes JSON: " + e);
 			}
 			if (rootEl != null && rootEl.isJsonObject()) {
 				com.google.gson.JsonObject root = rootEl.getAsJsonObject();
@@ -3029,7 +3029,7 @@ public final class WebWorkerServer extends MinecraftServer {
 					int totalMod = highlands.modCount + midlands.modCount + barrens.modCount + islands.modCount;
 					if (totalMod > 0) {
 						moddedEnd = new WebModEndBiomeSource(vEnd, highlands, midlands, islands, barrens, worldSeed);
-						System.out.println("[26.3-server] injected " + totalMod + " mod End biome(s) (highlands="
+						System.out.println("[26.2-server] injected " + totalMod + " mod End biome(s) (highlands="
 							+ highlands.modCount + ", midlands=" + midlands.modCount + ", barrens=" + barrens.modCount
 							+ ", islands=" + islands.modCount + ")");
 					}
@@ -3283,7 +3283,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		regionLists.add(0, baseList);
 		regionWeights.add(0, vanillaW);
 		int cellQuarts = isNether ? 56 : 128;
-		System.out.println("[26.3-server] TerraBlender Voronoi " + (isNether ? "Nether" : "Overworld") + " source: "
+		System.out.println("[26.2-server] TerraBlender Voronoi " + (isNether ? "Nether" : "Overworld") + " source: "
 			+ uniqueModBiomes.size() + " mod biome(s) across " + (regionLists.size() - 1)
 			+ " mod region(s) (vanillaW=" + vanillaW + ", modW=" + totalModWeight + ", cellQuarts=" + cellQuarts + ")");
 		return new WebModRegionBiomeSource(regionLists, regionWeights, worldSeed, cellQuarts);
@@ -3446,11 +3446,11 @@ public final class WebWorkerServer extends MinecraftServer {
 				base.oreVeinsEnabled(),
 				base.useLegacyRandomSource()
 			);
-			System.out.println("[26.3-server] TerraBlender injected " + (modRules.size() - 1)
+			System.out.println("[26.2-server] TerraBlender injected " + (modRules.size() - 1)
 				+ " mod MaterialRule set(s) into " + dimName);
 			return net.minecraft.core.Holder.direct(next);
 		} catch (Throwable t) {
-			System.out.println("[26.3-server] MaterialRule injection failed for " + dimName + ": " + t);
+			System.out.println("[26.2-server] MaterialRule injection failed for " + dimName + ": " + t);
 			return baseHolder;
 		}
 	}
@@ -3618,7 +3618,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		+ "    var out = b.getModEndBiomesJson(String(knownBiomesCsv || ''));"
 		+ "    return typeof out === 'string' ? out : '';"
 		+ "  }"
-		+ "} catch (e) { try { console.warn('[26.3-server] getModEndBiomesJson failed:', e); } catch (e2) {} }"
+		+ "} catch (e) { try { console.warn('[26.2-server] getModEndBiomesJson failed:', e); } catch (e2) {} }"
 		+ "return '';")
 	private static native String getModEndBiomesJsonJs(String knownBiomesCsv);
 
@@ -3629,7 +3629,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		+ "    var out = b.getModMaterialRulesJson(String(dimType || 'overworld'), String(knownBiomesCsv || ''));"
 		+ "    return typeof out === 'string' ? out : '';"
 		+ "  }"
-		+ "} catch (e) { try { console.warn('[26.3-server] getModMaterialRulesJson failed:', e); } catch (e2) {} }"
+		+ "} catch (e) { try { console.warn('[26.2-server] getModMaterialRulesJson failed:', e); } catch (e2) {} }"
 		+ "return '';")
 	private static native String getModMaterialRulesJsonJs(String dimType, String knownBiomesCsv);
 	static int permissionLevelOf(final PermissionSet perms) {
@@ -3871,7 +3871,7 @@ public final class WebWorkerServer extends MinecraftServer {
 					}
 				}
 			} catch (Throwable e) {
-				System.out.println("[26.3-server] ignoring malformed server command tree JSON: " + e);
+				System.out.println("[26.2-server] ignoring malformed server command tree JSON: " + e);
 			}
 		}
 		if (flatNames != null && !flatNames.isEmpty()) {
@@ -3958,7 +3958,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			WebWorkerServer::invokeRawServerModCommand
 		);
 		if (added > 0) {
-			System.out.println("[26.3-server] bound " + added + " server mod command(s) (total=" + registeredServerCmds.size() + ")");
+			System.out.println("[26.2-server] bound " + added + " server mod command(s) (total=" + registeredServerCmds.size() + ")");
 			for (net.minecraft.server.level.ServerPlayer p : server.getPlayerList().getPlayers()) {
 				server.getCommands().sendCommands(p);
 			}
@@ -4030,7 +4030,7 @@ public final class WebWorkerServer extends MinecraftServer {
 			}
 			if (!err.isEmpty()) {
 				source.sendFailure(Component.literal(err));
-				System.out.println("[26.3-server] mod command '/" + full + "' error: " + err);
+				System.out.println("[26.2-server] mod command '/" + full + "' error: " + err);
 			}
 			return code;
 		} finally {
@@ -4292,7 +4292,7 @@ public final class WebWorkerServer extends MinecraftServer {
 					s.getCommands().performPrefixedCommand(execSrc, cmd);
 					return 1;
 				} catch (Throwable e) {
-					System.out.println("[26.3-server] runVanillaCommand failed for '" + cmd + "': " + e);
+					System.out.println("[26.2-server] runVanillaCommand failed for '" + cmd + "': " + e);
 					return 0;
 				} finally {
 					activeModCommandDepth--;
@@ -4457,7 +4457,7 @@ public final class WebWorkerServer extends MinecraftServer {
 	}
 
 	@org.teavm.jso.JSBody(params = { "broadcast", "sendTo", "feedback", "runCmd", "getPlayers", "getMeta", "setMode", "tp", "give", "getBlk", "setBlk" }, script = ""
-		+ "function _logHostErr(m, e) { try { console.warn('[26.3-server] host.' + m + ' error:', e); } catch (e2) {} }"
+		+ "function _logHostErr(m, e) { try { console.warn('[26.2-server] host.' + m + ' error:', e); } catch (e2) {} }"
 		+ "self.__webcraftServerHost = {"
 		+ "  broadcastChat: function(t) { try { broadcast(String(t == null ? '' : t)); } catch (e) { _logHostErr('broadcastChat', e); } },"
 		+ "  sendPlayerMessage: function(n, t) { try { sendTo(String(n || ''), String(t == null ? '' : t)); } catch (e) { _logHostErr('sendPlayerMessage', e); } },"
@@ -4493,7 +4493,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		+ "    }"
 		+ "  }"
 		+ "  return !!(self.EaglerJvmTranslator && self.EaglerJvmBridge);"
-		+ "} catch (e) { try { console.warn('[26.3-server] ensureServerModRuntimeJs failed:', e); } catch (e2) {} return false; }")
+		+ "} catch (e) { try { console.warn('[26.2-server] ensureServerModRuntimeJs failed:', e); } catch (e2) {} return false; }")
 	private static native boolean ensureServerModRuntimeJs(String translatorSrc, String bridgeSrc);
 
 	@org.teavm.jso.JSBody(script = ""
@@ -4514,7 +4514,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		+ "    self.EaglerJvmBridge.setServerHost(host, rt);"
 		+ "  }"
 		+ "  return !!rt;"
-		+ "} catch (e) { try { console.warn('[26.3-server] installServerBridgeJs failed:', e); } catch (e2) {} return false; }")
+		+ "} catch (e) { try { console.warn('[26.2-server] installServerBridgeJs failed:', e); } catch (e2) {} return false; }")
 	private static native boolean installServerBridgeJs();
 
 	@org.teavm.jso.JSBody(script = "return !!(self.EaglerJvmTranslator && typeof self.EaglerJvmTranslator.loadJarBatch === 'function');")
@@ -4548,11 +4548,11 @@ public final class WebWorkerServer extends MinecraftServer {
 		+ "    var fn = batch[i].filename;"
 		+ "    var res = recs[i] || null;"
 		+ "    if (res && res.errors && res.errors.length) {"
-		+ "      try { console.warn('[26.3-server] mod ' + fn + ' errors:', res.errors); } catch (e2) {}"
+		+ "      try { console.warn('[26.2-server] mod ' + fn + ' errors:', res.errors); } catch (e2) {}"
 		+ "    }"
 		+ "    okMap[fn] = !!(res && res.ok !== false && !res.error);"
 		+ "  }"
-		+ "} catch (e) { try { console.warn('[26.3-server] loadJarBatch failed:', e); } catch (e2) {} }")
+		+ "} catch (e) { try { console.warn('[26.2-server] loadJarBatch failed:', e); } catch (e2) {} }")
 	private static native void runServerModBatchJs();
 
 	@org.teavm.jso.JSBody(params = { "filename" }, script = "return !!(self.__webcraftServerBatchOk && self.__webcraftServerBatchOk[filename]);")
@@ -4570,10 +4570,10 @@ public final class WebWorkerServer extends MinecraftServer {
 		+ "    res = self.EaglerJvmTranslator.loadJar(filename, u8, opts);"
 		+ "  }"
 		+ "  if (res && res.errors && res.errors.length) {"
-		+ "    try { console.warn('[26.3-server] mod ' + filename + ' errors:', res.errors); } catch (e2) {}"
+		+ "    try { console.warn('[26.2-server] mod ' + filename + ' errors:', res.errors); } catch (e2) {}"
 		+ "  }"
 		+ "  return !!(res && res.ok !== false && !res.error);"
-		+ "} catch (e) { try { console.warn('[26.3-server] loadServerModJarJs failed for ' + filename + ':', e); } catch (e2) {} return false; }")
+		+ "} catch (e) { try { console.warn('[26.2-server] loadServerModJarJs failed for ' + filename + ':', e); } catch (e2) {} return false; }")
 	private static native boolean loadServerModJarJs(String filename, org.teavm.jso.typedarrays.Int8Array bytes);
 
 	@org.teavm.jso.JSBody(script = ""
@@ -4610,11 +4610,11 @@ public final class WebWorkerServer extends MinecraftServer {
 	private static native String getRegisteredServerCommandTreeJsonJs();
 
 	@org.teavm.jso.JSBody(params = { "metaJson" }, script = ""
-		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerStart === 'function') { b.dispatchServerStart(JSON.parse(metaJson)); } } catch (e) { try { console.warn('[26.3-server] dispatchServerStart failed:', e); } catch (e2) {} }")
+		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerStart === 'function') { b.dispatchServerStart(JSON.parse(metaJson)); } } catch (e) { try { console.warn('[26.2-server] dispatchServerStart failed:', e); } catch (e2) {} }")
 	private static native void dispatchServerModStartJs(String metaJson);
 
 	@org.teavm.jso.JSBody(params = { "tick", "metaJson" }, script = ""
-		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerTick === 'function') { b.dispatchServerTick(tick | 0, JSON.parse(metaJson)); } } catch (e) { try { console.warn('[26.3-server] dispatchServerTick failed:', e); } catch (e2) {} }")
+		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerTick === 'function') { b.dispatchServerTick(tick | 0, JSON.parse(metaJson)); } } catch (e) { try { console.warn('[26.2-server] dispatchServerTick failed:', e); } catch (e2) {} }")
 	private static native void dispatchServerModTick(int tick, String metaJson);
 
 	@org.teavm.jso.JSBody(params = { "rawCmd", "senderJson" }, script = ""
@@ -4642,15 +4642,15 @@ public final class WebWorkerServer extends MinecraftServer {
 	private static native String dispatchServerModCommandExJs(String rawCmd, String senderJson);
 
 	@org.teavm.jso.JSBody(params = { "infoJson" }, script = ""
-		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerPlayerJoin === 'function') { b.dispatchServerPlayerJoin(JSON.parse(infoJson)); } } catch (e) { try { console.warn('[26.3-server] dispatchServerPlayerJoin failed:', e); } catch (e2) {} }")
+		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerPlayerJoin === 'function') { b.dispatchServerPlayerJoin(JSON.parse(infoJson)); } } catch (e) { try { console.warn('[26.2-server] dispatchServerPlayerJoin failed:', e); } catch (e2) {} }")
 	private static native void dispatchServerModPlayerJoinJs(String infoJson);
 
 	@org.teavm.jso.JSBody(params = { "infoJson" }, script = ""
-		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerPlayerLeave === 'function') { b.dispatchServerPlayerLeave(JSON.parse(infoJson)); } } catch (e) { try { console.warn('[26.3-server] dispatchServerPlayerLeave failed:', e); } catch (e2) {} }")
+		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerPlayerLeave === 'function') { b.dispatchServerPlayerLeave(JSON.parse(infoJson)); } } catch (e) { try { console.warn('[26.2-server] dispatchServerPlayerLeave failed:', e); } catch (e2) {} }")
 	private static native void dispatchServerModPlayerLeaveJs(String infoJson);
 
 	@org.teavm.jso.JSBody(script = ""
-		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerStop === 'function') { b.dispatchServerStop(); } } catch (e) { try { console.warn('[26.3-server] dispatchServerStop failed:', e); } catch (e2) {} }")
+		+ "try { var b = self.EaglerJvmBridge; if (b && typeof b.dispatchServerStop === 'function') { b.dispatchServerStop(); } } catch (e) { try { console.warn('[26.2-server] dispatchServerStop failed:', e); } catch (e2) {} }")
 	private static native void dispatchServerModStopJs();
 
 	@org.teavm.jso.JSBody(params = { "keysCsv" }, script = ""
@@ -4664,12 +4664,12 @@ public final class WebWorkerServer extends MinecraftServer {
 		+ "  if (self.EaglerJvmBridge && typeof self.EaglerJvmBridge.onModsUnloaded === 'function') {"
 		+ "    self.EaglerJvmBridge.onModsUnloaded(keys);"
 		+ "  }"
-		+ "} catch (e) { try { console.warn('[26.3-server] unloadServerModsJs failed:', e); } catch (e2) {} }")
+		+ "} catch (e) { try { console.warn('[26.2-server] unloadServerModsJs failed:', e); } catch (e2) {} }")
 	private static native void unloadServerModsJs(String keysCsv);
 
 	@Override
 	public void reportChunkLoadFailure(final Throwable throwable, final RegionStorageInfo storageInfo, final ChunkPos pos) {
-		org.slf4j.LoggerFactory.getLogger("26.3-server").error("failed to load chunk " + pos, throwable);
+		org.slf4j.LoggerFactory.getLogger("26.2-server").error("failed to load chunk " + pos, throwable);
 	}
 
 	@Override
@@ -4677,7 +4677,7 @@ public final class WebWorkerServer extends MinecraftServer {
 		if (isStopped()) {
 			shutdownFailure = throwable;
 		}
-		org.slf4j.LoggerFactory.getLogger("26.3-server").error("failed to save chunk " + pos, throwable);
+		org.slf4j.LoggerFactory.getLogger("26.2-server").error("failed to save chunk " + pos, throwable);
 	}
 
 	@Override

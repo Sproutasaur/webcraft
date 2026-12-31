@@ -319,7 +319,7 @@ final class WebWorkerServerHostV2 {
 			int f = flags == 0 ? 3 : flags;
 			return lvl.setBlock(pos, parsed.blockState(), f);
 		} catch (Throwable t) {
-			System.err.println("[26.3-server] setBlockStateStr failed (" + stateStr + "): " + t.getMessage());
+			System.err.println("[26.2-server] setBlockStateStr failed (" + stateStr + "): " + t.getMessage());
 			return false;
 		}
 	}
@@ -364,7 +364,7 @@ final class WebWorkerServerHostV2 {
 			entity.snapTo(x, y, z, entity.getYRot(), entity.getXRot());
 			return lvl.addFreshEntity(entity) ? entity.getId() : -1;
 		} catch (Throwable t) {
-			System.err.println("[26.3-server] spawnEntity failed (" + typeId + "): " + t.getMessage());
+			System.err.println("[26.2-server] spawnEntity failed (" + typeId + "): " + t.getMessage());
 			return -1;
 		}
 	}
@@ -590,7 +590,7 @@ final class WebWorkerServerHostV2 {
 			CompoundTag tag = be.saveWithFullMetadata(lvl.registryAccess());
 			return tag != null ? tag.toString() : null;
 		} catch (Throwable t) {
-			System.err.println("[26.3-server] getBlockEntityNbtJson failed: " + t.getMessage());
+			System.err.println("[26.2-server] getBlockEntityNbtJson failed: " + t.getMessage());
 			return null;
 		}
 	}
@@ -611,7 +611,7 @@ final class WebWorkerServerHostV2 {
 			lvl.sendBlockUpdated(pos, st, st, 3);
 			return true;
 		} catch (Throwable t) {
-			System.err.println("[26.3-server] setBlockEntityNbtJson failed: " + t.getMessage());
+			System.err.println("[26.2-server] setBlockEntityNbtJson failed: " + t.getMessage());
 			return false;
 		}
 	}
@@ -665,7 +665,7 @@ final class WebWorkerServerHostV2 {
 			WebSaves.writeFile(norm, data);
 			return true;
 		} catch (Throwable t) {
-			System.err.println("[26.3-server] vfsWriteBase64 failed for " + norm + ": " + t.getMessage());
+			System.err.println("[26.2-server] vfsWriteBase64 failed for " + norm + ": " + t.getMessage());
 			return false;
 		}
 	}
@@ -725,7 +725,7 @@ final class WebWorkerServerHostV2 {
 		script = ""
 		+ "var h = self.__webcraftServerHost;"
 		+ "if (!h) { return; }"
-		+ "function logErr(name, e) { try { console.warn('[26.3-server] host.' + name + ' error:', e); } catch (e2) {} }"
+		+ "function logErr(name, e) { try { console.warn('[26.2-server] host.' + name + ' error:', e); } catch (e2) {} }"
 		+ "function toI8(u) {"
 		+ "  if (!u) { return null; }"
 		+ "  if (u instanceof Int8Array) { return u; }"
@@ -782,7 +782,7 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (!b || typeof b.dispatchServerTickFast !== 'function') { return false; }"
 		+ "try { b.dispatchServerTickFast(tickCount | 0, gtLo >>> 0, gtHi | 0, dtLo >>> 0, dtHi | 0, playerCount | 0, flagsBits | 0, msptX100 | 0); }"
-		+ "catch (e) { try { console.warn('[26.3-server] dispatchServerTickFast error:', e); } catch (e2) {} }"
+		+ "catch (e) { try { console.warn('[26.2-server] dispatchServerTickFast error:', e); } catch (e2) {} }"
 		+ "return true;")
 	private static native boolean jsDispatchServerTickFast(
 		int tickCount, int gtLo, int gtHi, int dtLo, int dtHi, int playerCount, int flagsBits, int msptX100);
@@ -808,7 +808,7 @@ final class WebWorkerServerHostV2 {
 		+ "  if (typeof b.dispatchSimpleEvent === 'function') {"
 		+ "    return !!b.dispatchSimpleEvent(hookName, { dim: dim, x: x | 0, y: y | 0, z: z | 0, blockId: blockId, player: playerName, hand: handOrd | 0, dir: dirOrd | 0, hitX: hitX, hitY: hitY, hitZ: hitZ });"
 		+ "  }"
-		+ "} catch (e) { try { console.warn('[26.3-server] ' + hookName + ' error:', e); } catch (e2) {} }"
+		+ "} catch (e) { try { console.warn('[26.2-server] ' + hookName + ' error:', e); } catch (e2) {} }"
 		+ "return false;")
 	private static native boolean jsDispatchServerBlockEvent(
 		String hookName, String dim, int x, int y, int z, String blockId, String playerName,
@@ -822,7 +822,7 @@ final class WebWorkerServerHostV2 {
 		+ "try {"
 		+ "  var v = b.dispatchServerDamage(entityId | 0, entityType || '', sourceId || '', amount, !!isDeath);"
 		+ "  return (typeof v === 'number' && !isNaN(v)) ? v : NaN;"
-		+ "} catch (e) { try { console.warn('[26.3-server] dispatchServerDamage error:', e); } catch (e2) {} return NaN; }")
+		+ "} catch (e) { try { console.warn('[26.2-server] dispatchServerDamage error:', e); } catch (e2) {} return NaN; }")
 	private static native float jsDispatchServerDamage(int entityId, String entityType, String sourceId, float amount, boolean isDeath);
 
 	@JSBody(
@@ -831,7 +831,7 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (!b || typeof b.dispatchSimpleEvent !== 'function') { return false; }"
 		+ "try { return !!b.dispatchSimpleEvent('serverEntitySpawn', { dim: dim, entityId: entityId | 0, type: entityType, x: x, y: y, z: z }); }"
-		+ "catch (e) { try { console.warn('[26.3-server] serverEntitySpawn error:', e); } catch (e2) {} return false; }")
+		+ "catch (e) { try { console.warn('[26.2-server] serverEntitySpawn error:', e); } catch (e2) {} return false; }")
 	private static native boolean jsDispatchServerEntitySpawn(String dim, int entityId, String entityType, double x, double y, double z);
 
 	@JSBody(
@@ -847,7 +847,7 @@ final class WebWorkerServerHostV2 {
 		+ "  if (typeof b.dispatchSimpleEvent === 'function') {"
 		+ "    return b.dispatchSimpleEvent('serverPlayerChat', { player: playerName, uuid: uuid, message: message }) ? '' : null;"
 		+ "  }"
-		+ "} catch (e) { try { console.warn('[26.3-server] serverPlayerChat error:', e); } catch (e2) {} }"
+		+ "} catch (e) { try { console.warn('[26.2-server] serverPlayerChat error:', e); } catch (e2) {} }"
 		+ "return null;")
 	private static native String jsDispatchServerPlayerChat(String playerName, String uuid, String message);
 
@@ -857,7 +857,7 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (b && typeof b.dispatchSimpleEvent === 'function') {"
 		+ "  try { b.dispatchSimpleEvent(hookName, { dim: dim, chunkX: cx | 0, chunkZ: cz | 0 }); }"
-		+ "  catch (e) { try { console.warn('[26.3-server] ' + hookName + ' error:', e); } catch (e2) {} }"
+		+ "  catch (e) { try { console.warn('[26.2-server] ' + hookName + ' error:', e); } catch (e2) {} }"
 		+ "}")
 	private static native void jsDispatchServerChunkEvent(String hookName, String dim, int cx, int cz);
 
@@ -867,7 +867,7 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (b && typeof b.dispatchSimpleEvent === 'function') {"
 		+ "  try { b.dispatchSimpleEvent(hookName, { value: arg || '' }); }"
-		+ "  catch (e) { try { console.warn('[26.3-server] ' + hookName + ' error:', e); } catch (e2) {} }"
+		+ "  catch (e) { try { console.warn('[26.2-server] ' + hookName + ' error:', e); } catch (e2) {} }"
 		+ "}")
 	private static native void jsDispatchServerSimple(String hookName, String arg);
 
@@ -879,7 +879,7 @@ final class WebWorkerServerHostV2 {
 		+ "try {"
 		+ "  var u8 = data ? new Uint8Array(data.buffer, data.byteOffset | 0, data.byteLength | 0) : new Uint8Array(0);"
 		+ "  b.dispatchServerPacket(channelId || '', u8, senderName || '', senderUuid || '');"
-		+ "} catch (e) { try { console.warn('[26.3-server] dispatchServerPacket error:', e); } catch (e2) {} }")
+		+ "} catch (e) { try { console.warn('[26.2-server] dispatchServerPacket error:', e); } catch (e2) {} }")
 	private static native void jsDispatchServerPacket(String channelId, Int8Array data, String senderName, String senderUuid);
 
 	@JSBody(
@@ -888,7 +888,7 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (!b || typeof b.dispatchSimpleEvent !== 'function') { return false; }"
 		+ "try { return !!b.dispatchSimpleEvent(hookName, { player: playerName, itemId: itemId, count: count | 0, thrown: !!flag }); }"
-		+ "catch (e) { try { console.warn('[26.3-server] ' + hookName + ' error:', e); } catch (e2) {} return false; }")
+		+ "catch (e) { try { console.warn('[26.2-server] ' + hookName + ' error:', e); } catch (e2) {} return false; }")
 	private static native boolean jsDispatchServerItemEvent(String hookName, String playerName, String itemId, int count, boolean flag);
 
 	@JSBody(
@@ -897,7 +897,7 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (!b || typeof b.dispatchSimpleEvent !== 'function') { return false; }"
 		+ "try { return !!b.dispatchSimpleEvent('explosion', { dim: dim, sourceEntityId: sourceId | 0, x: x, y: y, z: z, radius: radius, fire: !!fire }); }"
-		+ "catch (e) { try { console.warn('[26.3-server] explosion error:', e); } catch (e2) {} return false; }")
+		+ "catch (e) { try { console.warn('[26.2-server] explosion error:', e); } catch (e2) {} return false; }")
 	private static native boolean jsDispatchServerExplosion(String dim, int sourceId, double x, double y, double z, float radius, boolean fire);
 
 	@JSBody(
@@ -906,7 +906,7 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (b && typeof b.dispatchSimpleEvent === 'function') {"
 		+ "  try { b.dispatchSimpleEvent('playerAdvancement', { player: playerName, advancement: advId, criterion: criterion, completed: !!completed }); }"
-		+ "  catch (e) { try { console.warn('[26.3-server] playerAdvancement error:', e); } catch (e2) {} }"
+		+ "  catch (e) { try { console.warn('[26.2-server] playerAdvancement error:', e); } catch (e2) {} }"
 		+ "}")
 	private static native void jsDispatchServerAdvancement(String playerName, String advId, String criterion, boolean completed);
 
@@ -916,7 +916,7 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (b && typeof b.dispatchSimpleEvent === 'function') {"
 		+ "  try { b.dispatchSimpleEvent('playerClone', { player: playerName, uuid: uuid, restoreAll: !!restoreAll }); }"
-		+ "  catch (e) { try { console.warn('[26.3-server] playerClone error:', e); } catch (e2) {} }"
+		+ "  catch (e) { try { console.warn('[26.2-server] playerClone error:', e); } catch (e2) {} }"
 		+ "}")
 	private static native void jsDispatchServerPlayerClone(String playerName, String uuid, boolean restoreAll);
 
@@ -926,6 +926,6 @@ final class WebWorkerServerHostV2 {
 		+ "var b = self.EaglerJvmBridge;"
 		+ "if (!b || typeof b.dispatchSimpleEvent !== 'function') { return false; }"
 		+ "try { return !!b.dispatchSimpleEvent('commandExecute', { sender: senderName, command: command }); }"
-		+ "catch (e) { try { console.warn('[26.3-server] commandExecute error:', e); } catch (e2) {} return false; }")
+		+ "catch (e) { try { console.warn('[26.2-server] commandExecute error:', e); } catch (e2) {} return false; }")
 	private static native boolean jsDispatchServerCommandExecute(String senderName, String command);
 }

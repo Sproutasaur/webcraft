@@ -28,11 +28,11 @@ public class Pack {
    public static @Nullable Pack readMetaAndCreate(
       final PackLocationInfo location, final Pack.ResourcesSupplier resources, final PackType packType, final PackSelectionConfig selectionConfig
    ) {
-      System.out.println("[26.3-web] Pack.readMetaAndCreate begin");
+      System.out.println("[26.2-web] Pack.readMetaAndCreate begin");
       PackFormat currentPackVersion = SharedConstants.getCurrentVersion().packVersion(packType);
-      System.out.println("[26.3-web] Pack.readMetaAndCreate packVersion ok");
+      System.out.println("[26.2-web] Pack.readMetaAndCreate packVersion ok");
       Pack.Metadata meta = readPackMetadata(location, resources, currentPackVersion, packType);
-      System.out.println("[26.3-web] Pack.readMetaAndCreate metadata " + (meta != null));
+      System.out.println("[26.2-web] Pack.readMetaAndCreate metadata " + (meta != null));
       return meta != null ? new Pack(location, resources, meta, selectionConfig) : null;
    }
 
@@ -46,14 +46,14 @@ public class Pack {
    public static Pack.@Nullable Metadata readPackMetadata(
       final PackLocationInfo location, final Pack.ResourcesSupplier resources, final PackFormat currentPackVersion, final PackType type
    ) {
-      System.out.println("[26.3-web] Pack.readPackMetadata openPrimary begin");
+      System.out.println("[26.2-web] Pack.readPackMetadata openPrimary begin");
       try (PackResources pack = resources.openPrimary(location)) {
-         System.out.println("[26.3-web] Pack.readPackMetadata openPrimary ok");
+         System.out.println("[26.2-web] Pack.readPackMetadata openPrimary ok");
          PackMetadataSection meta;
          try {
-            System.out.println("[26.3-web] Pack.readPackMetadata getMetadataSection call");
+            System.out.println("[26.2-web] Pack.readPackMetadata getMetadataSection call");
             meta = pack.getMetadataSection(PackMetadataSection.forPackType(type));
-            System.out.println("[26.3-web] Pack.readPackMetadata getMetadataSection ok " + (meta != null));
+            System.out.println("[26.2-web] Pack.readPackMetadata getMetadataSection ok " + (meta != null));
          } catch (JsonParseException e) {
             LOGGER.warn("Error reading pack metadata, attempting fallback type", e);
             meta = pack.getMetadataSection(PackMetadataSection.FALLBACK_TYPE);
