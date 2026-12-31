@@ -32,6 +32,12 @@ public abstract class MessageToByteEncoder<I> extends ChannelOutboundHandlerAdap
 	@SuppressWarnings("unchecked")
 	public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) throws Exception {
 		System.out.println("[26.3-me] write " + this.getClass().getName() + " msg=" + (msg == null ? "null" : msg.getClass().getName()));
+		if (msg instanceof net.minecraft.network.UnconfiguredPipelineHandler.InboundConfigurationTask
+				|| msg instanceof net.minecraft.network.UnconfiguredPipelineHandler.OutboundConfigurationTask) {
+			System.out.println("[26.3-me] config task pass-through " + msg.getClass().getName());
+			ctx.write(msg, promise);
+			return;
+		}
 		if (!this.acceptOutboundMessage(msg)) {
 			System.out.println("[26.3-me] not accepted");
 			ctx.write(msg, promise);
