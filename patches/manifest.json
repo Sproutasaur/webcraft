@@ -1702,7 +1702,7 @@
 				{
 					"path": "port263/java/net/minecraft/network/Connection.java",
 					"edits": "port263/net/minecraft/network/Connection.json",
-					"sha256": "6737763b09ce4f24295f3e0086529d56cdbd6f2e32dd433200ab9e7314536e7a"
+					"sha256": "6114d78b5c49a9d0e1ed81f3cef829936bcf6d83cda932835085816b8928eed9"
 				}
 			]
 		},
