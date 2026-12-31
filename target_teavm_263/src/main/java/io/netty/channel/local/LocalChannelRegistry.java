@@ -26,13 +26,18 @@ public final class LocalChannelRegistry {
 		if (server == null) {
 			throw new ChannelException("connection refused: " + remoteAddress);
 		}
+		System.out.println("[26.3-lc] registry connect " + remoteAddress);
 		LocalChannel client = new LocalChannel();
 		LocalChannel serverSide = server.accept(client);
+		System.out.println("[26.3-lc] accepted");
 		if (clientHandler != null) {
 			client.pipeline().addLast(clientHandler);
 		}
+		System.out.println("[26.3-lc] handler added, activating server");
 		serverSide.activate();
+		System.out.println("[26.3-lc] activating client");
 		client.activate();
+		System.out.println("[26.3-lc] client active");
 		return client;
 	}
 

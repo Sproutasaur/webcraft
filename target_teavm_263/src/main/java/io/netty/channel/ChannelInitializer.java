@@ -8,10 +8,13 @@ public abstract class ChannelInitializer<C extends Channel> extends ChannelInbou
 	@Override
 	@SuppressWarnings("unchecked")
 	public void handlerAdded(ChannelHandlerContext ctx) throws Exception {
+		System.out.println("[26.3-pl] initializer init begin");
 		try {
 			this.initChannel((C)ctx.channel());
+			System.out.println("[26.3-pl] initializer init end");
 		} finally {
 			ctx.pipeline().remove(this);
+			System.out.println("[26.3-pl] initializer removed");
 		}
 	}
 }

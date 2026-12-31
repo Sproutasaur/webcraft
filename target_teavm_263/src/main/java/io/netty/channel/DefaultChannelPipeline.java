@@ -58,9 +58,12 @@ public class DefaultChannelPipeline implements ChannelPipeline {
 		ctx.next = before;
 		before.prev.next = ctx;
 		before.prev = ctx;
+		System.out.println("[26.3-pl] add " + handler.getClass().getName() + " as " + ctx.name);
 		try {
 			handler.handlerAdded(ctx);
+			System.out.println("[26.3-pl] added " + handler.getClass().getName() + " as " + ctx.name);
 		} catch (Throwable var6) {
+			System.out.println("[26.3-pl] add failed " + handler.getClass().getName() + ": " + var6);
 			this.fireExceptionCaught(var6);
 		}
 		return this;
