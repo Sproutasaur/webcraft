@@ -37,6 +37,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install Binaryen (wasm-opt)
+        run: |
+          curl -fsSL https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz -o /tmp/binaryen.tar.gz
+          mkdir -p "$RUNNER_TEMP/binaryen"
+          tar -xzf /tmp/binaryen.tar.gz -C "$RUNNER_TEMP/binaryen" --strip-components=1
+          echo "$RUNNER_TEMP/binaryen/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/binaryen/bin/wasm-opt" --version
       - name: Install python deps
         run: python3 -m pip install --disable-pip-version-check pillow brotli numpy
       - name: Download Minecraft 26.2 (client jar, libraries, assets) into ignored folder
