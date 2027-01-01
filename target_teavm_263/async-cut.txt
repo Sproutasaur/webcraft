@@ -19,3 +19,8 @@ com.mojang.blaze3d.platform.ClientShutdownWatchdog.*
 net.minecraft.client.server.LanServerPinger.*
 net.minecraft.server.chase.ChaseServer.*
 net.minecraft.server.chase.ChaseClient.*
+# Legacy 2014 UUID banlist/mob-owner conversion queries Yggdrasil over HTTP and Thread.sleep()s between
+# retries. Cutting lookupPlayers stops this dedicated-server-only retry path from tainting WebServerPump.spin
+# and engine bridge entrypoints (T*) into async families.
+net.minecraft.server.players.OldUsersConverter.lookupPlayers
+com.mojang.authlib.yggdrasil.YggdrasilGameProfileRepository.findProfilesByNames

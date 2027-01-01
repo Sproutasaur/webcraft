@@ -145,24 +145,34 @@ jobs:
           assert any(n.startswith("commons-compress-") for n in seen)
           assert any(n.startswith("jopt-simple-") for n in seen)
           PY
-      - name: Build sources, jar and TeaVM compiler for mod engine link
+      - name: Build plain client and stage site (iPad-compatible classes263.wasm)
         run: |
-          python3 build.py compiler --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc
-          python3 build.py sources --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc
-          python3 build.py jar --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc
+          python3 build.py all --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc --brotli-quality 6 --link-memory-mb 12288
       - name: Link mod engine wasm (classes263m.wasm)
         run: |
           export JAVA_HOME="${JAVA_HOME_17_X64}"
           export JAVA_TOOL_OPTIONS="-Xss32m"
           chmod +x gradlew
-          ./gradlew --no-daemon --console=plain             -Dmaven.repo.local="$PWD/build/teavm/maven"             -Porg.gradle.java.installations.paths="${JAVA_HOME_17_X64},${JAVA_HOME_25_X64}"             -Pgame263.reconstructedJar="$PWD/build/client-26.2-patched.jar"             -Pweb263.linkMemoryMb=12288             -Pweb263.modEngine=true             :target_teavm_263:generateWasmGC
-          ls -lh target_teavm_263/javascript-wasm-gc/wasm-gc/classes263m.wasm
+          ./gradlew --no-daemon --console=plain \
+            -Dmaven.repo.local="$PWD/build/teavm/maven" \
+            -Porg.gradle.java.installations.paths="${JAVA_HOME_17_X64},${JAVA_HOME_25_X64}" \
+            -Pgame263.reconstructedJar="$PWD/build/client-26.2-patched.jar" \
+            -Pweb263.linkMemoryMb=12288 \
+            -Pweb263.modEngine=true \
+            :target_teavm_263:generateWasmGC
+          ls -lh target_teavm_263/javascript-wasm-gc/wasm-gc/classes263m.wasm target_teavm_263/build/mod-engine/engine-table.json
       - name: Prepare mod engine packs
         run: |
-          python3 -I scripts/mod_engine/prepare.py             --jdk "${JAVA_HOME_25_X64}"             --jar mc/versions/26.2/26.2.jar             --libraries build/game-libs             --mixin-libs build/mixin-libs             --fabric-api "build/fapi/fabric-api-0.161.2+26.2.jar"             --out build/mod-engine
-      - name: Build site (sources -> jar -> compiler -> link -> site with mod engine)
+          python3 -I scripts/mod_engine/prepare.py \
+            --jdk "${JAVA_HOME_25_X64}" \
+            --jar mc/versions/26.2/26.2.jar \
+            --libraries build/game-libs \
+            --mixin-libs build/mixin-libs \
+            --fabric-api "build/fapi/fabric-api-0.161.2+26.2.jar" \
+            --out build/mod-engine
+      - name: Re-stage site with both plain engine and mod engine
         run: |
-          python3 build.py all --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc --brotli-quality 6 --link-memory-mb 12288 --mod-engine build/mod-engine
+          python3 build.py site --jdk17 "${JAVA_HOME_17_X64}" --jdk25 "${JAVA_HOME_25_X64}" --minecraft-dir mc --brotli-quality 6 --link-memory-mb 12288 --mod-engine build/mod-engine
       - name: Verify staged mod engine packs
         run: |
           node scripts/mod_engine/runtime_selfcheck.mjs --pack site/engine/engine-classes.wcp.gz
