@@ -94,7 +94,7 @@ public class OpenToLanScreen extends Screen {
 		GameType guestMode = GameType.byId(WebWorkerLifecycle.lanGameType);
 		this.addRenderableWidget(CycleButton.builder(GameType::getShortDisplayName, guestMode)
 			.withValues(GameType.SURVIVAL, GameType.SPECTATOR, GameType.CREATIVE, GameType.ADVENTURE)
-			.create(left, y, 150, 20, Component.literal("访客模式"), (b, v) -> {
+			.create(left, y, 150, 20, Component.literal("Guest Mode"), (b, v) -> {
 				WebWorkerLifecycle.lanGameType = v.getId();
 				WebWorkerLifecycle.requestLanSettings();
 			}));
@@ -107,29 +107,29 @@ public class OpenToLanScreen extends Screen {
 		y += 23;
 		this.addRenderableWidget(CycleButton.builder(GameType::getShortDisplayName, hostMode)
 			.withValues(GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR)
-			.create(left, y, 150, 20, Component.literal("你的模式"), (b, v) -> {
+			.create(left, y, 150, 20, Component.literal("Your Mode"), (b, v) -> {
 				WebWorkerLifecycle.requestHostSelfGameMode(v.getId());
 			}));
 		this.addRenderableWidget(new MaxPlayersSlider(right, y, 150, 20));
 
 		y += 23;
 		this.visibilityButton = this.addRenderableWidget(CycleButton.<Boolean>builder(
-				priv -> Component.literal(priv ? "私密" : "公开"), WebWorkerLifecycle.lanPrivate)
+				priv -> Component.literal(priv ? "Private" : "Public"), WebWorkerLifecycle.lanPrivate)
 			.withValues(Boolean.FALSE, Boolean.TRUE)
-			.create(left, y, 150, 20, Component.literal("可见性"), (b, v) -> WebWorkerLifecycle.lanPrivate = v));
+			.create(left, y, 150, 20, Component.literal("Visibility"), (b, v) -> WebWorkerLifecycle.lanPrivate = v));
 		this.modSyncButton = this.addRenderableWidget(CycleButton.<String>builder(
 				OpenToLanScreen::modSyncLabel, LanGate.normalizeSyncMode(WebWorkerLifecycle.lanModSyncMode))
 			.withValues(LanGate.SYNC_REQUIRED, LanGate.SYNC_OPTIONAL, LanGate.SYNC_SERVER_ONLY)
-			.create(right, y, 150, 20, Component.literal("模组同步"), (b, v) -> {
+			.create(right, y, 150, 20, Component.literal("Mod Sync"), (b, v) -> {
 				WebWorkerLifecycle.lanModSyncMode = v;
 				this.cachedManifest = WebWorkerLifecycle.buildCurrentLanManifest();
 				WebWorkerLifecycle.requestLanModManifestUpdate();
 			}));
 
 		y += 23;
-		this.passwordEdit = new EditBox(this.font, left, y, 310, 20, Component.literal("密码"));
+		this.passwordEdit = new EditBox(this.font, left, y, 310, 20, Component.literal("Password"));
 		this.passwordEdit.setMaxLength(64);
-		this.passwordEdit.setHint(Component.literal("密码（可选）").withColor(GREY));
+		this.passwordEdit.setHint(Component.literal("Password (optional)").withColor(GREY));
 		this.passwordEdit.setValue(WebWorkerLifecycle.lanPassword);
 		this.passwordEdit.setResponder(value -> {
 			WebWorkerLifecycle.lanPassword = value;
@@ -139,7 +139,7 @@ public class OpenToLanScreen extends Screen {
 
 		// Relay Code OR Guided 2-Click Direct Invite region
 		int shareY = y + 38;
-		this.copyButton = this.addRenderableWidget(Button.builder(Component.literal("复制"), button -> {
+		this.copyButton = this.addRenderableWidget(Button.builder(Component.literal("Copy"), button -> {
 			String code = worldCode();
 			if (!code.isEmpty()) {
 				this.copyToClipboard(code);
@@ -148,27 +148,27 @@ public class OpenToLanScreen extends Screen {
 		}).bounds(this.width / 2 + 60, shareY, 50, 20).build());
 
 		// Step 1 (no active pending invite yet): single prominent Copy Invite button
-		this.p2pStep1CopyButton = this.addRenderableWidget(Button.builder(Component.literal("复制邀请"), b -> this.generateP2pInvite())
+		this.p2pStep1CopyButton = this.addRenderableWidget(Button.builder(Component.literal("Copy Invite"), b -> this.generateP2pInvite())
 			.bounds(this.width / 2 - 95, shareY, 190, 20).build());
 
 		// Step 2 (invite created & copied): 1-click Paste Friend's Code + Copy Invite + New + auto-accept Ctrl+V box
-		this.p2pPasteReplyButton = this.addRenderableWidget(Button.builder(Component.literal("粘贴好友代码"), b -> this.pasteFriendReply())
+		this.p2pPasteReplyButton = this.addRenderableWidget(Button.builder(Component.literal("Paste Friend's Code"), b -> this.pasteFriendReply())
 			.bounds(left, shareY, 156, 20).build());
-		this.p2pCopyAgainButton = this.addRenderableWidget(Button.builder(Component.literal("复制邀请"), b -> {
+		this.p2pCopyAgainButton = this.addRenderableWidget(Button.builder(Component.literal("Copy Invite"), b -> {
 			if (!this.p2pOfferCode.isEmpty()) {
 				this.copyToClipboard(this.p2pOfferCode);
 				this.p2pOfferCopiedAt = System.currentTimeMillis();
-				this.p2pStatus = "邀请已复制！发送给好友。";
+				this.p2pStatus = "Invite copied! Send to your friend.";
 				this.p2pStatusError = false;
 			}
 		}).bounds(left + 160, shareY, 96, 20).build());
-		this.p2pNewInviteButton = this.addRenderableWidget(Button.builder(Component.literal("新建"), b -> this.generateP2pInvite())
+		this.p2pNewInviteButton = this.addRenderableWidget(Button.builder(Component.literal("New"), b -> this.generateP2pInvite())
 			.bounds(left + 260, shareY, 50, 20).build());
 
 		int replyBoxY = shareY + 23;
-		this.p2pReplyEdit = new EditBox(this.font, left, replyBoxY, 310, 20, Component.literal("好友代码"));
+		this.p2pReplyEdit = new EditBox(this.font, left, replyBoxY, 310, 20, Component.literal("Friend's Code"));
 		this.p2pReplyEdit.setMaxLength(16384);
-		this.p2pReplyEdit.setHint(Component.literal("或在此粘贴好友代码 (Ctrl+V)").withColor(GREY));
+		this.p2pReplyEdit.setHint(Component.literal("Or paste friend's code here (Ctrl+V)").withColor(GREY));
 		this.p2pReplyEdit.setResponder(value -> {
 			if (this.p2pBusy || !WebWorkerLifecycle.lanP2pActive || this.p2pOfferCode.isEmpty()) {
 				return;
@@ -193,13 +193,13 @@ public class OpenToLanScreen extends Screen {
 		if (hasRelay) {
 			this.startButton = this.addRenderableWidget(Button.builder(Component.translatable("lanServer.start"), button -> this.toggleRelayLan())
 				.bounds(left, footerY, 114, 20).build());
-			this.p2pButton = this.addRenderableWidget(Button.builder(Component.literal("直连邀请"), button -> this.toggleP2pLan())
+			this.p2pButton = this.addRenderableWidget(Button.builder(Component.literal("Direct Invite"), button -> this.toggleP2pLan())
 				.bounds(left + 118, footerY, 108, 20).build());
 		} else {
 			this.startButton = this.addRenderableWidget(Button.builder(Component.translatable("lanServer.start"), button -> this.toggleRelayLan())
 				.bounds(left, footerY, 114, 20).build());
 			this.startButton.visible = false;
-			this.p2pButton = this.addRenderableWidget(Button.builder(Component.literal("主机世界"), button -> this.toggleP2pLan())
+			this.p2pButton = this.addRenderableWidget(Button.builder(Component.literal("Host World"), button -> this.toggleP2pLan())
 				.bounds(left, footerY, 222, 20).build());
 		}
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
@@ -208,12 +208,12 @@ public class OpenToLanScreen extends Screen {
 
 	private static Component modSyncLabel(final String mode) {
 		if (LanGate.SYNC_OPTIONAL.equals(mode)) {
-			return Component.literal("可选");
+			return Component.literal("Optional");
 		}
 		if (LanGate.SYNC_SERVER_ONLY.equals(mode)) {
-			return Component.literal("仅服务端");
+			return Component.literal("Server-Only");
 		}
-		return Component.literal("必需");
+		return Component.literal("Required");
 	}
 
 	private boolean hasRelayConfigured() {
@@ -271,13 +271,13 @@ public class OpenToLanScreen extends Screen {
 			return;
 		}
 		if (!WebWorkerLifecycle.isP2pSupportedJs()) {
-			this.p2pStatus = "此浏览器不支持直连托管";
+			this.p2pStatus = "Direct hosting is unavailable in this browser";
 			this.p2pStatusError = true;
 			return;
 		}
 		this.p2pOfferCode = "";
 		this.lastAutoReply = "";
-		this.p2pStatus = "正在创建邀请...";
+		this.p2pStatus = "Creating invite...";
 		this.p2pStatusError = false;
 		this.autoCreateInvite = true;
 		WebWorkerLifecycle.requestLanP2pOpen();
@@ -293,7 +293,7 @@ public class OpenToLanScreen extends Screen {
 		if (this.p2pReplyEdit != null) {
 			this.p2pReplyEdit.setValue("");
 		}
-		this.p2pStatus = "正在创建邀请...";
+		this.p2pStatus = "Creating invite...";
 		this.p2pStatusError = false;
 		p2pCreateOfferJs((offer, err) -> {
 			this.p2pBusy = false;
@@ -306,7 +306,7 @@ public class OpenToLanScreen extends Screen {
 			if (!this.p2pOfferCode.isEmpty()) {
 				this.copyToClipboard(this.p2pOfferCode);
 				this.p2pOfferCopiedAt = System.currentTimeMillis();
-				this.p2pStatus = "邀请已复制！发给好友，然后粘贴对方代码。";
+				this.p2pStatus = "Invite copied! Send to friend, then paste their code.";
 				this.p2pStatusError = false;
 			}
 		});
@@ -331,7 +331,7 @@ public class OpenToLanScreen extends Screen {
 				}
 			}
 			if (text.isEmpty()) {
-				this.p2pStatus = "剪贴板为空，请在下方输入框按 Ctrl+V";
+				this.p2pStatus = "Clipboard empty — press Ctrl+V in the box below";
 				this.p2pStatusError = true;
 				if (this.p2pReplyEdit != null) {
 					this.setFocused(this.p2pReplyEdit);
@@ -339,7 +339,7 @@ public class OpenToLanScreen extends Screen {
 				return;
 			}
 			if (text.equals(this.p2pOfferCode)) {
-				this.p2pStatus = "这是你自己的邀请，请先复制好友的回复代码";
+				this.p2pStatus = "That's your own invite — copy your friend's reply code first";
 				this.p2pStatusError = true;
 				return;
 			}
@@ -360,12 +360,12 @@ public class OpenToLanScreen extends Screen {
 			return;
 		}
 		if (ans.equals(this.p2pOfferCode)) {
-			this.p2pStatus = "这是你自己的邀请，请粘贴好友的回复代码";
+			this.p2pStatus = "That's your own invite — paste your friend's reply code";
 			this.p2pStatusError = true;
 			return;
 		}
 		this.p2pBusy = true;
-		this.p2pStatus = "正在连接好友...";
+		this.p2pStatus = "Connecting to friend...";
 		this.p2pStatusError = false;
 		p2pAcceptAnswerJs(ans, (ok, err) -> {
 			this.p2pBusy = false;
@@ -375,7 +375,7 @@ public class OpenToLanScreen extends Screen {
 				}
 				this.lastAutoReply = "";
 				this.p2pOfferCode = "";
-				this.p2pStatus = "好友已接受！正在加入你的世界...";
+				this.p2pStatus = "Friend accepted! Joining your world...";
 				this.p2pStatusError = false;
 			} else {
 				this.p2pStatus = friendlyHostError(err);
@@ -386,17 +386,17 @@ public class OpenToLanScreen extends Screen {
 
 	private static String friendlyHostError(final String raw) {
 		if (raw == null || raw.isEmpty()) {
-			return "无效好友代码，请让对方重新复制";
+			return "Invalid friend code — ask them to copy it again";
 		}
 		String low = raw.toLowerCase(Locale.ROOT);
 		if (low.contains("prefix") || low.contains("base64") || low.contains("invalid") || low.contains("malformed") || low.contains("range")) {
-			return "无效好友代码，请确认你复制了对方的回复";
+			return "Invalid friend code — make sure you copied their reply";
 		}
 		if (low.contains("generate")) {
-			return "请先点击“复制邀请”创建邀请";
+			return "Click Copy Invite first to create an invite";
 		}
 		if (low.contains("maximum")) {
-			return "世界已满（达到直连玩家上限）";
+			return "World is full (max direct players reached)";
 		}
 		return raw;
 	}
@@ -446,11 +446,11 @@ public class OpenToLanScreen extends Screen {
 					this.p2pReplyEdit.setValue("");
 				}
 				if (peers > this.lastObservedPeers) {
-					this.p2pStatus = "好友已连接！(" + peers + " 在线）";
+					this.p2pStatus = "Friend connected! (" + peers + " online)";
 					this.p2pStatusError = false;
 				}
 			} else if (peers > this.lastObservedPeers) {
-				this.p2pStatus = "好友已连接！(" + peers + " 在线）";
+				this.p2pStatus = "Friend connected! (" + peers + " online)";
 				this.p2pStatusError = false;
 			}
 			this.lastObservedPeers = peers;
@@ -460,14 +460,14 @@ public class OpenToLanScreen extends Screen {
 		}
 
 		this.startButton.visible = hasRelay;
-		this.startButton.setMessage(relayOpen ? Component.literal("关闭局域网")
-			: opening && !WebWorkerLifecycle.lanP2pActive ? Component.literal("正在开启...")
-			: Component.literal("开启局域网"));
+		this.startButton.setMessage(relayOpen ? Component.literal("Stop LAN")
+			: opening && !WebWorkerLifecycle.lanP2pActive ? Component.literal("Opening...")
+			: Component.literal("Start LAN"));
 		this.startButton.active = hasRelay && !opening && !p2pOpen && (relayOpen || WebWorkerLifecycle.active());
 
-		this.p2pButton.setMessage(p2pOpen ? Component.literal("停止托管")
-			: opening && WebWorkerLifecycle.lanP2pActive ? Component.literal("正在启动...")
-			: hasRelay ? Component.literal("直连邀请") : Component.literal("主机世界"));
+		this.p2pButton.setMessage(p2pOpen ? Component.literal("Stop Hosting")
+			: opening && WebWorkerLifecycle.lanP2pActive ? Component.literal("Starting...")
+			: hasRelay ? Component.literal("Direct Invite") : Component.literal("Host World"));
 		this.p2pButton.active = !opening && !relayOpen && WebWorkerLifecycle.isP2pSupportedJs() && (p2pOpen || WebWorkerLifecycle.active());
 
 		this.visibilityButton.active = !open && !opening && hasRelay;
@@ -477,7 +477,7 @@ public class OpenToLanScreen extends Screen {
 
 		String code = relayOpen ? worldCode() : "";
 		this.copyButton.visible = !code.isEmpty();
-		this.copyButton.setMessage(Component.literal(System.currentTimeMillis() - this.copiedAt < 1500 ? "已复制！" : "复制"));
+		this.copyButton.setMessage(Component.literal(System.currentTimeMillis() - this.copiedAt < 1500 ? "Copied!" : "Copy"));
 
 		boolean hasPendingInvite = p2pOpen && !this.p2pOfferCode.isEmpty();
 		boolean showStep1 = p2pOpen && !hasPendingInvite;
@@ -486,15 +486,15 @@ public class OpenToLanScreen extends Screen {
 		this.p2pStep1CopyButton.visible = showStep1;
 		this.p2pStep1CopyButton.active = showStep1 && !this.p2pBusy;
 		this.p2pStep1CopyButton.setMessage(Component.literal(
-			this.p2pBusy ? "正在创建邀请..."
-			: peersNow > 0 ? "邀请其他好友" : "复制邀请"));
+			this.p2pBusy ? "Creating Invite..."
+			: peersNow > 0 ? "Invite Another Friend" : "Copy Invite"));
 
 		this.p2pPasteReplyButton.visible = hasPendingInvite;
 		this.p2pPasteReplyButton.active = hasPendingInvite && !this.p2pBusy;
 		this.p2pCopyAgainButton.visible = hasPendingInvite;
 		this.p2pCopyAgainButton.active = hasPendingInvite && !this.p2pBusy;
 		this.p2pCopyAgainButton.setMessage(Component.literal(
-			System.currentTimeMillis() - this.p2pOfferCopiedAt < 1500 ? "已复制！" : "复制邀请"));
+			System.currentTimeMillis() - this.p2pOfferCopiedAt < 1500 ? "Copied!" : "Copy Invite"));
 		this.p2pNewInviteButton.visible = hasPendingInvite;
 		this.p2pNewInviteButton.active = hasPendingInvite && !this.p2pBusy;
 		this.p2pReplyEdit.visible = hasPendingInvite;
@@ -508,7 +508,7 @@ public class OpenToLanScreen extends Screen {
 
 		int shareY = this.copyButton.getY();
 		if (!code.isEmpty()) {
-			graphics.text(this.font, Component.literal("代码：" + code), center - 110, shareY + 6, -1);
+			graphics.text(this.font, Component.literal("Code: " + code), center - 110, shareY + 6, -1);
 		} else if (p2pOpen) {
 			int statusY = hasPendingInvite ? (shareY + 47) : (shareY + 26);
 			String msg;
@@ -517,10 +517,10 @@ public class OpenToLanScreen extends Screen {
 				msg = this.p2pStatus;
 				color = this.p2pStatusError ? RED : (this.p2pBusy ? GOLD : GREEN);
 			} else if (peersNow > 0) {
-				msg = "直连托管已开启 · " + peersNow + (peersNow == 1 ? " 位好友在线" : " 位好友在线");
+				msg = "Direct hosting active · " + peersNow + (peersNow == 1 ? " friend online" : " friends online");
 				color = GREEN;
 			} else {
-				msg = "点击“复制邀请”发送给好友";
+				msg = "Click Copy Invite and send it to your friend";
 				color = GREY;
 			}
 			graphics.centeredText(this.font, Component.literal(fit(msg, this.width - 28)), center, statusY, color);
@@ -534,7 +534,7 @@ public class OpenToLanScreen extends Screen {
 	private void renderModSummary(final GuiGraphicsExtractor graphics, final int center, final int y) {
 		LanGate.LanModManifest m = this.cachedManifest;
 		if (m == null || !m.modded) {
-			graphics.centeredText(this.font, Component.literal("模组：原版（仅客户端模组保留在本地）"), center, y, GREY);
+			graphics.centeredText(this.font, Component.literal("Mods: Vanilla (client-only mods stay local)"), center, y, GREY);
 			return;
 		}
 		int synced = 0;
@@ -550,15 +550,15 @@ public class OpenToLanScreen extends Screen {
 		int color;
 		if (m.hasModpack()) {
 			String mpName = m.modpackName.isEmpty() ? m.modpackSlug : m.modpackName;
-			text = "整合包：" + mpName + " (" + m.mods.size() + " 个模组）· 同步：" + m.syncMode;
+			text = "Modpack: " + mpName + " (" + m.mods.size() + " mods) · Sync: " + m.syncMode;
 			color = GOLD;
 		} else if (synced == 0 && serverOnly > 0) {
-			text = "仅服务端模组：" + serverOnly + "（仅主机，访客无需下载）";
+			text = "Server-Only Mods: " + serverOnly + " (host-only, no guest download)";
 			color = CYAN;
 		} else {
-			text = "模组局域网：" + synced + " 访客模组" + (synced == 1 ? "" : "s")
-				+ (serverOnly > 0 ? ", " + serverOnly + " 仅服务端" : "")
-				+ " · 同步：" + m.syncMode;
+			text = "Modded LAN: " + synced + " guest mod" + (synced == 1 ? "" : "s")
+				+ (serverOnly > 0 ? ", " + serverOnly + " server-only" : "")
+				+ " · Sync: " + m.syncMode;
 			color = GOLD;
 		}
 		graphics.centeredText(this.font, Component.literal(fit(text, this.width - 28)), center, y, color);
@@ -644,7 +644,7 @@ public class OpenToLanScreen extends Screen {
 
 		@Override
 		protected void updateMessage() {
-			this.setMessage(Component.literal("最大玩家数：" + this.players()));
+			this.setMessage(Component.literal("Max Players: " + this.players()));
 		}
 
 		@Override

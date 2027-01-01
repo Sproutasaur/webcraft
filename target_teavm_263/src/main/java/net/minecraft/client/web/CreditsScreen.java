@@ -118,9 +118,9 @@ public class CreditsScreen extends Screen {
 		int y = this.height / 2 - 50;
 		graphics.centeredText(this.font, this.title, x, 15, -1);
 		graphics.centeredText(this.font, Component.literal(DISPLAY_NAME), x, y, -1);
-		graphics.centeredText(this.font, Component.literal("在浏览器中运行的 Minecraft: Java Edition"), x, y + 14, GREY);
-		graphics.centeredText(this.font, Component.literal("作者：" + Credits.AUTHOR), x, y + 38, -1);
+		graphics.centeredText(this.font, Component.literal("Minecraft: Java Edition in the browser"), x, y + 14, GREY);
+		graphics.centeredText(this.font, Component.literal("Made by " + Credits.AUTHOR), x, y + 38, -1);
 		graphics.centeredText(this.font, Component.literal(Credits.GITHUB), x, y + 52, GREY);
-		graphics.centeredText(this.font, Component.literal("贡献者：JMLambo"), x, y + 72, GREY);
+		graphics.centeredText(this.font, Component.literal("Contributors: JMLambo"), x, y + 72, GREY);
 	}
 }

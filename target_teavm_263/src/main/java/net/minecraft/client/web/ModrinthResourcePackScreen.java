@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 public class ModrinthResourcePackScreen extends Screen {
 	private static final Component TITLE = Component.literal("Modrinth Resource Packs");
 	private static final Component SEARCH_HINT =
-		Component.literal("搜索 Modrinth 资源包或粘贴链接...").withStyle(EditBox.SEARCH_HINT_STYLE);
+		Component.literal("Search Modrinth resource packs or paste URL...").withStyle(EditBox.SEARCH_HINT_STYLE);
 
 	private static final int HEADER_H = 52;
 	private static final int FOOTER_H = 48;
@@ -57,10 +57,10 @@ public class ModrinthResourcePackScreen extends Screen {
 	private static final int COLOR_ERROR = CommonColors.SOFT_RED;
 
 	private enum SortMode {
-		DOWNLOADS("downloads", "下载量"),
-		RELEVANCE("relevance", "相关度"),
-		UPDATED("updated", "已更新"),
-		NEWEST("newest", "最新");
+		DOWNLOADS("downloads", "Downloads"),
+		RELEVANCE("relevance", "Relevance"),
+		UPDATED("updated", "Updated"),
+		NEWEST("newest", "Newest");
 
 		final String key;
 		final String label;
@@ -86,14 +86,14 @@ public class ModrinthResourcePackScreen extends Screen {
 	}
 
 	private enum BrowseCategory {
-		ALL("", "分类"),
+		ALL("", "Category"),
 		VANILLA_LIKE("vanilla-like", "Vanilla+"),
 		SIMPLISTIC("simplistic", "Simple"),
 		REALISTIC("realistic", "Realistic"),
 		COMBAT("combat", "Combat"),
 		TWEAKS("tweaks", "Tweaks"),
 		GUI("gui", "GUI"),
-		UTILITY("utility", "实用"),
+		UTILITY("utility", "Utility"),
 		THEMED("themed", "Themed"),
 		RES_16X("16x", "16x"),
 		RES_32X("32x", "32x"),
@@ -174,7 +174,7 @@ public class ModrinthResourcePackScreen extends Screen {
 			LinearLayout.horizontal().spacing(gap),
 			s -> s.paddingTop(24).alignVerticallyMiddle());
 		this.searchBox = toolbar.addChild(
-			new EditBox(this.font, 0, 0, searchW, 20, Component.literal("搜索资源包")));
+			new EditBox(this.font, 0, 0, searchW, 20, Component.literal("Search Resource Packs")));
 		this.searchBox.setMaxLength(160);
 		this.searchBox.setValue(this.searchQuery);
 		this.searchBox.setHint(SEARCH_HINT);
@@ -184,7 +184,7 @@ public class ModrinthResourcePackScreen extends Screen {
 			CycleButton.<BrowseCategory>builder(c -> Component.literal(c.label), this.category)
 				.withValues(BrowseCategory.values())
 				.displayOnlyValue()
-				.create(0, 0, catW, 20, Component.literal("分类"), (b, val) -> {
+				.create(0, 0, catW, 20, Component.literal("Category"), (b, val) -> {
 					this.category = val;
 					this.startModrinthSearch(false, false);
 				}));
@@ -193,7 +193,7 @@ public class ModrinthResourcePackScreen extends Screen {
 			CycleButton.<VersionFilter>builder(v -> Component.literal(v.label), this.versionFilter)
 				.withValues(VersionFilter.values())
 				.displayOnlyValue()
-				.create(0, 0, verW, 20, Component.literal("版本"), (b, val) -> {
+				.create(0, 0, verW, 20, Component.literal("Version"), (b, val) -> {
 					this.versionFilter = val;
 					this.startModrinthSearch(false, false);
 				}));
@@ -202,7 +202,7 @@ public class ModrinthResourcePackScreen extends Screen {
 			CycleButton.<SortMode>builder(m -> Component.literal(m.label), this.sortMode)
 				.withValues(SortMode.values())
 				.displayOnlyValue()
-				.create(0, 0, sortW, 20, Component.literal("排序"), (b, val) -> {
+				.create(0, 0, sortW, 20, Component.literal("Sort"), (b, val) -> {
 					this.sortMode = val;
 					this.userPinnedSort = true;
 					this.startModrinthSearch(false, false);
@@ -218,13 +218,13 @@ public class ModrinthResourcePackScreen extends Screen {
 			s -> s.paddingTop(18).alignHorizontallyCenter());
 
 		this.mrInstallButton = footer.addChild(
-			Button.builder(Component.literal("安装"), b -> this.quickInstallSelected(this.selectedHit()))
+			Button.builder(Component.literal("Install"), b -> this.quickInstallSelected(this.selectedHit()))
 				.width(bw).build());
 		this.mrDetailsButton = footer.addChild(
-			Button.builder(Component.literal("详情..."), b -> this.openSelectedDetails())
+			Button.builder(Component.literal("Details..."), b -> this.openSelectedDetails())
 				.width(bw).build());
 		this.mrRefreshButton = footer.addChild(
-			Button.builder(Component.literal("刷新"), b -> {
+			Button.builder(Component.literal("Refresh"), b -> {
 				if (this.offerReload) {
 					WebMods.reloadNow();
 					return;
@@ -476,7 +476,7 @@ public class ModrinthResourcePackScreen extends Screen {
 
 		if (loadMore) {
 			this.browseLoadingMore = true;
-			this.browseStatus = "正在加载更多资源包...";
+			this.browseStatus = "Loading more resource packs...";
 			this.browseStatusColor = COLOR_MUTED;
 			if (this.modrinthList != null) {
 				this.modrinthList.rebuildFromState();
@@ -492,7 +492,7 @@ public class ModrinthResourcePackScreen extends Screen {
 			this.browseHasMore = false;
 			this.browseFallbackNote = "";
 			this.browseStatus = query.isEmpty()
-				? "正在加载 Modrinth 资源包..."
+				? "Loading Modrinth resource packs..."
 				: ("Searching Modrinth for \"" + query + "\"...");
 			this.browseStatusColor = COLOR_MUTED;
 			if (this.modrinthList != null) {
@@ -650,7 +650,7 @@ public class ModrinthResourcePackScreen extends Screen {
 		this.mrProgressLoaded = 0;
 		this.mrProgressTotal = 0;
 		String title = hit.title.isEmpty() ? hit.slug : hit.title;
-		this.browseStatus = "正在获取 " + title + "...";
+		this.browseStatus = "Fetching " + title + "...";
 		this.browseStatusColor = COLOR_AQUA;
 		this.updateModrinthButtons();
 
@@ -663,16 +663,16 @@ public class ModrinthResourcePackScreen extends Screen {
 					this.browseStatus = label;
 				} else if (total > 0) {
 					int pct = (int) Math.min(100L, (loaded * 100L) / total);
-					this.browseStatus = "下载中 " + label + " (" + pct + "% - " + formatBytes(loaded) + ")";
+					this.browseStatus = "Downloading " + label + " (" + pct + "% - " + formatBytes(loaded) + ")";
 				} else {
-					this.browseStatus = "下载中 " + label + " (" + formatBytes(loaded) + ")";
+					this.browseStatus = "Downloading " + label + " (" + formatBytes(loaded) + ")";
 				}
 			},
 			(ok, msg) -> {
 				this.mrInstalling = false;
 				this.mrProgressLoaded = 0;
 				this.mrProgressTotal = 0;
-				this.browseStatus = ok ? msg : (msg == null || msg.isEmpty() ? ("安装失败：" + title) : msg);
+				this.browseStatus = ok ? msg : (msg == null || msg.isEmpty() ? ("Install failed for " + title) : msg);
 				this.browseStatusColor = !ok ? COLOR_ERROR : ModrinthClient.entityFeaturesNeedReload() ? COLOR_AMBER : COLOR_ACTIVE_SOFT;
 				this.updateModrinthButtons();
 			});
@@ -683,14 +683,14 @@ public class ModrinthResourcePackScreen extends Screen {
 		boolean busyInstall = this.mrInstalling || ModrinthClient.isInstallInProgress();
 		if (this.mrInstallButton != null) {
 			if (busyInstall) {
-				this.mrInstallButton.setMessage(Component.literal("安装中..."));
+				this.mrInstallButton.setMessage(Component.literal("Installing..."));
 				this.mrInstallButton.active = false;
 			} else if (hit != null) {
 				String installedFile = ModrinthClient.findInstalledResourcePackFile(hit);
-				this.mrInstallButton.setMessage(Component.literal(installedFile != null ? "重新安装" : "安装"));
+				this.mrInstallButton.setMessage(Component.literal(installedFile != null ? "Reinstall" : "Install"));
 				this.mrInstallButton.active = true;
 			} else {
-				this.mrInstallButton.setMessage(Component.literal("安装"));
+				this.mrInstallButton.setMessage(Component.literal("Install"));
 				this.mrInstallButton.active = false;
 			}
 		}
@@ -699,7 +699,7 @@ public class ModrinthResourcePackScreen extends Screen {
 		}
 		if (this.mrRefreshButton != null) {
 			this.offerReload = ModrinthClient.entityFeaturesNeedReload();
-			this.mrRefreshButton.setMessage(Component.literal(this.offerReload ? "Reload Mods" : "刷新"));
+			this.mrRefreshButton.setMessage(Component.literal(this.offerReload ? "Reload Mods" : "Refresh"));
 			this.mrRefreshButton.active = !this.browseLoading && !busyInstall;
 		}
 	}
@@ -739,7 +739,7 @@ public class ModrinthResourcePackScreen extends Screen {
 			this.clearEntries();
 			if (ModrinthResourcePackScreen.this.browseLoading && ModrinthResourcePackScreen.this.browseHits.isEmpty()) {
 				String msg = ModrinthResourcePackScreen.this.browseStatus.isEmpty()
-					? "正在加载 Modrinth 资源包..."
+					? "Loading Modrinth resource packs..."
 					: ModrinthResourcePackScreen.this.browseStatus;
 				this.addEntry(new Entry(null, msg, COLOR_MUTED, false));
 				this.setSelected(null);
@@ -763,10 +763,10 @@ public class ModrinthResourcePackScreen extends Screen {
 			}
 			if (ModrinthResourcePackScreen.this.browseHasMore) {
 				String moreText = ModrinthResourcePackScreen.this.browseLoadingMore
-					? "正在加载更多资源包..."
+					? "Loading more resource packs..."
 					: (ModrinthResourcePackScreen.this.browseLoadMoreFailed
-						? "加载更多失败，点击重试"
-						: ("加载更多 (" + ModrinthResourcePackScreen.this.browseHits.size() + " / "
+						? "Failed to load more - click to retry"
+						: ("Load More (" + ModrinthResourcePackScreen.this.browseHits.size() + " / "
 							+ ModrinthClient.formatCount(ModrinthResourcePackScreen.this.browseTotalHits) + ")"));
 				int color = ModrinthResourcePackScreen.this.browseLoadMoreFailed ? COLOR_AMBER : COLOR_AQUA;
 				this.addEntry(new Entry(null, moreText, color, true));
@@ -868,7 +868,7 @@ public class ModrinthResourcePackScreen extends Screen {
 				String installedFile = ModrinthClient.findInstalledResourcePackFile(this.hit);
 				if (installedFile != null) {
 					boolean active = WebPacks.isResourcePackSelected(installedFile);
-					String badge = active ? "已启用" : "已安装";
+					String badge = active ? "Active" : "Installed";
 					int bw = ModrinthResourcePackScreen.this.font.width(badge);
 					if (rx - bw > tx + 44) {
 						rx -= bw;
@@ -892,7 +892,7 @@ public class ModrinthResourcePackScreen extends Screen {
 					if (tw <= maxTitleW) {
 						graphics.text(ModrinthResourcePackScreen.this.font, titleStr, tx, y + 3, COLOR_WHITE);
 						if (!this.hit.author.isEmpty() && maxTitleW - tw > 28) {
-							String by = " 作者：" + this.hit.author;
+							String by = " by " + this.hit.author;
 							graphics.text(ModrinthResourcePackScreen.this.font, ModrinthResourcePackScreen.this.fitText(by, maxTitleW - tw), tx + tw, y + 3, COLOR_MUTED);
 						}
 					} else {

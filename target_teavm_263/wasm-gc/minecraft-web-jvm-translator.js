@@ -33387,7 +33387,7 @@ const mcVersion=function(){
 try{const mc=_ii(_is(FLA+"FabricLoader","getInstance","()Lnet/fabricmc/loader/api/FabricLoader;",_EA),FLA+"FabricLoader","getModContainer","(Ljava/lang/String;)Ljava/util/Optional;",["minecraft"]);
 const c=_iv(mc,"orElse","(Ljava/lang/Object;)Ljava/lang/Object;",[null]);
 if(c&&c._meta&&c._meta._version)return String(c._meta._version);}catch(_e){}
-return"26.3";};
+return"26.2";};
 const GPC=FL+"impl/game/minecraft/MinecraftGameProvider";
 const gameProvider={__cls:GPC};
 _reg(FL+"impl/game/GameProvider",{isInterface:true});
@@ -84437,7 +84437,7 @@ const ENGINE_LOADER="0.20.0";
 // Only actual platform components are provided without a jar. Select every other
 // mod by its metadata, including nested jars and declared aliases.
 const ENGINE_PROVIDED={minecraft:1,java:1,fabricloader:1,"fabric-loader":1,mixinextras:1,"com_github_llamalad7_mixinextras":1,forge:1,neoforge:1,fml:1,javafml:1,lowcodefml:1};
-const ENGINE_GAME_VERSION="26.3";
+const ENGINE_GAME_VERSION="26.2";
 const ENGINE_COMPAT_VERSIONS=["26.3","26.2","26.1.2","26.1.1","26.1","1.21.11","1.21.10","1.21.9","1.21.8","1.21.7","1.21.6","1.21.5","1.21.4","1.21.3","1.21.2","1.21.1","1.21","1.20.6","1.20.5","1.20.4","1.20.3","1.20.2","1.20.1","1.20"];
 // Mods that are physically impossible in Webcraft's browser WASM sandbox
 // (native desktop OpenGL/Vulkan/NVIDIA renderers, direct Sodium-only addons,

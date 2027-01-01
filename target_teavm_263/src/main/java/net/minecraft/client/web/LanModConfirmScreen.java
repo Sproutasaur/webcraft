@@ -122,10 +122,10 @@ public class LanModConfirmScreen extends Screen {
 			final String address,
 			final String password,
 			final LanGate.LanModManifest manifest) {
-		super(Component.literal(manifest != null && manifest.modded ? "模组局域网世界" : "局域网模组兼容性"));
+		super(Component.literal(manifest != null && manifest.modded ? "Modded LAN World" : "LAN Mod Compatibility"));
 		this.lastScreen = lastScreen;
 		this.worldName = worldName == null || worldName.isEmpty()
-			? (manifest != null && !manifest.worldName.isEmpty() ? manifest.worldName : "局域网世界")
+			? (manifest != null && !manifest.worldName.isEmpty() ? manifest.worldName : "LAN World")
 			: worldName;
 		this.address = address == null ? "" : address;
 		this.password = password == null ? "" : password;
@@ -291,15 +291,15 @@ public class LanModConfirmScreen extends Screen {
 			}
 			if (item.serverOnly || !item.clientRequired || LanGate.SYNC_SERVER_ONLY.equals(this.manifest.syncMode)) {
 				this.serverOnlyCount++;
-				this.rows.add(new ModRow(item, EntryState.SERVER_ONLY, "", "主机服务端"));
+				this.rows.add(new ModRow(item, EntryState.SERVER_ONLY, "", "Host Server"));
 				continue;
 			}
 			if (item.safeFilename) {
 				this.allowedWorldFiles.add(ModJarInspector.sanitizeFilename(item.filename));
 			}
 			String source = item.trustedSource ? "Modrinth"
-				: (!item.downloadUrl.isEmpty() ? "外部 HTTPS"
-					: (item.isHostTransferable() ? "主机直传（本地 JAR）" : "仅本地"));
+				: (!item.downloadUrl.isEmpty() ? "External HTTPS"
+					: (item.isHostTransferable() ? "Host Direct (Local JAR)" : "Local Only"));
 			WebMods.InstalledMod existing = findExisting(installed, item);
 			if (existing != null) {
 				if (matchesLocalHash(existing, item)) {
@@ -362,7 +362,7 @@ public class LanModConfirmScreen extends Screen {
 			LanGate.LanModItem synthetic = new LanGate.LanModItem(
 				id, name, ver, extraFile, "", "", sz, "", "", "", "*", false, false, false, false);
 			this.tempDisableCount++;
-			this.rows.add(new ModRow(synthetic, EntryState.WILL_TEMP_DISABLE, extraFile, "本地模组（离开后自动恢复）"));
+			this.rows.add(new ModRow(synthetic, EntryState.WILL_TEMP_DISABLE, extraFile, "Local Mod (Auto-Restored on Leave)"));
 		}
 	}
 
@@ -407,7 +407,7 @@ public class LanModConfirmScreen extends Screen {
 		if (allowOptionalSkip) {
 			this.confirmButton = this.addRenderableWidget(Button.builder(this.confirmLabel(), b -> this.beginSyncAndJoin())
 				.bounds(center - 165, footerY, 130, 20).build());
-			this.skipButton = this.addRenderableWidget(Button.builder(Component.literal("不加载模组加入"), b -> this.joinNow(false, false))
+			this.skipButton = this.addRenderableWidget(Button.builder(Component.literal("Join Without Mods"), b -> this.joinNow(false, false))
 				.bounds(center - 30, footerY, 118, 20).build());
 			this.cancelButton = this.addRenderableWidget(Button.builder(Component.literal("Deny / Cancel"), b -> this.denyAndClose())
 				.bounds(center + 93, footerY, 72, 20).build());
@@ -422,34 +422,34 @@ public class LanModConfirmScreen extends Screen {
 	}
 
 	private Component consentLabel() {
-		String state = this.isConsentSatisfied() ? "开" : "关";
+		String state = this.isConsentSatisfied() ? "ON" : "OFF";
 		if (this.hostTransferCount > 0 && this.untrustedDownloadCount > 0) {
-			return Component.literal("允许主机本地 JAR (" + this.hostTransferCount + ") & External URLs ("
+			return Component.literal("Allow Host Local JARs (" + this.hostTransferCount + ") & External URLs ("
 				+ this.untrustedDownloadCount + "): " + state);
 		}
 		if (this.hostTransferCount > 0) {
-			return Component.literal("允许主机直接传输本地 JAR (" + this.hostTransferCount + "): " + state);
+			return Component.literal("Allow Host Direct Local JAR Transfer (" + this.hostTransferCount + "): " + state);
 		}
-		return Component.literal("允许未验证外部来源 (" + this.untrustedDownloadCount + "): " + state);
+		return Component.literal("Allow Unverified External Source (" + this.untrustedDownloadCount + "): " + state);
 	}
 
 	private Component confirmLabel() {
 		if (this.syncing) {
-			return Component.literal("正在同步模组...");
+			return Component.literal("Syncing Mods...");
 		}
 		if (!this.errorMessage.isEmpty()) {
-			return Component.literal("重试同步");
+			return Component.literal("Retry Sync");
 		}
 		if (this.downloadCount > 0) {
-			return Component.literal("确认并下载");
+			return Component.literal("Confirm & Download");
 		}
 		if (this.tempDisableCount > 0 && this.enableOnlyCount == 0) {
-			return Component.literal("确认并加入");
+			return Component.literal("Confirm & Join");
 		}
 		if (this.enableOnlyCount > 0) {
-			return Component.literal("确认并应用");
+			return Component.literal("Confirm & Apply");
 		}
-		return Component.literal("确认并加入");
+		return Component.literal("Confirm & Join");
 	}
 
 	private void updateButtons() {
@@ -494,7 +494,7 @@ public class LanModConfirmScreen extends Screen {
 			return;
 		}
 		if (this.totalDownloadBytes > LanGate.MAX_TOTAL_SYNC_BYTES) {
-			this.errorMessage = "总下载大小超过 " + formatBytes(LanGate.MAX_TOTAL_SYNC_BYTES) + " 安全上限";
+			this.errorMessage = "Total download size exceeds " + formatBytes(LanGate.MAX_TOTAL_SYNC_BYTES) + " safety limit";
 			this.updateButtons();
 			return;
 		}
@@ -519,7 +519,7 @@ public class LanModConfirmScreen extends Screen {
 				LanGate.LanModItem it = row.item;
 				if (!it.safeFilename || !it.validHash || !it.isDownloadable()) {
 					if (it.required && this.manifest.enforcesClientMods()) {
-						this.errorMessage = "已拦截不安全或未验证的必需模组：" + it.filename;
+						this.errorMessage = "Unsafe or unverified required mod blocked: " + it.filename;
 						this.updateButtons();
 						return;
 					}
@@ -562,7 +562,7 @@ public class LanModConfirmScreen extends Screen {
 			return;
 		}
 
-		this.progressLabel = "下载中 " + remoteSpecs.size() + " 个已验证模组...";
+		this.progressLabel = "Downloading " + remoteSpecs.size() + " verified mod(s)...";
 		ModrinthClient.installVerifiedModList(
 			remoteSpecs,
 			true,
@@ -570,7 +570,7 @@ public class LanModConfirmScreen extends Screen {
 				if (this.cancelled) {
 					return;
 				}
-				this.progressLabel = label == null ? "同步中..." : label;
+				this.progressLabel = label == null ? "Syncing..." : label;
 				this.progressStep = stepIndex;
 				this.progressTotal = Math.max(1, totalSteps + hostTransferItems.size());
 				this.progressLoadedBytes = loadedBytes;
@@ -582,7 +582,7 @@ public class LanModConfirmScreen extends Screen {
 				}
 				if (!Boolean.TRUE.equals(ok)) {
 					this.failSync((message == null || message.isEmpty())
-						? "下载或验证必需模组失败" : message);
+						? "Failed to download or verify required mods" : message);
 					return;
 				}
 				if (hostTransferItems.isEmpty()) {
@@ -613,7 +613,7 @@ public class LanModConfirmScreen extends Screen {
 		}
 		if (index >= items.size()) {
 			// Install all verified host-transferred local JARs atomically inside ONE batch!
-			this.progressLabel = "正在应用 " + downloaded.size() + " 个已验证的主机传输模组...";
+			this.progressLabel = "Applying " + downloaded.size() + " verified host-transferred mod(s)...";
 			WebMods.beginBatch();
 			try {
 				for (VerifiedBlob blob : downloaded) {
@@ -626,7 +626,7 @@ public class LanModConfirmScreen extends Screen {
 			return;
 		}
 		final LanGate.LanModItem item = items.get(index);
-		this.progressLabel = "主机传输 (" + (index + 1) + "/" + items.size() + "): "
+		this.progressLabel = "Host transfer (" + (index + 1) + "/" + items.size() + "): "
 			+ (item.name.isEmpty() ? item.filename : item.name);
 		this.progressStep = index;
 		this.progressTotal = items.size();
@@ -638,11 +638,11 @@ public class LanModConfirmScreen extends Screen {
 				return;
 			}
 			if (err != null && !err.isEmpty()) {
-				this.failSync("主机传输失败：" + item.filename + ": " + err);
+				this.failSync("Host transfer failed for " + item.filename + ": " + err);
 				return;
 			}
 			if (bytes == null || bytes.length == 0 || bytes.length > LanGate.MAX_HOST_TRANSFER_FILE_BYTES) {
-				this.failSync("主机传输尺寸越界：" + item.filename);
+				this.failSync("Host transfer size out of bounds for " + item.filename);
 				return;
 			}
 			if (!matchesBytesHash(bytes, item)) {
@@ -713,7 +713,7 @@ public class LanModConfirmScreen extends Screen {
 			if (!done[0]) {
 				done[0] = true;
 				clearAndCleanup.run();
-				cb.done(null, "等待主机 JAR 传输超时");
+				cb.done(null, "Timed out waiting for host JAR transfer");
 			}
 		}, HOST_BLOB_TIMEOUT_MS);
 
@@ -727,7 +727,7 @@ public class LanModConfirmScreen extends Screen {
 			} catch (IllegalStateException e) {
 				done[0] = true;
 				clearAndCleanup.run();
-				cb.done(null, "主机传输数据帧损坏");
+				cb.done(null, "Corrupt host transfer wire frame");
 				return;
 			}
 			if (chunk.length == 0) {
@@ -745,7 +745,7 @@ public class LanModConfirmScreen extends Screen {
 						&& !LanGate.isManifestResponsePrefix(headerBuf, 0, headerFilled[0])) {
 					done[0] = true;
 					clearAndCleanup.run();
-					cb.done(null, "主机传输响应头无效");
+					cb.done(null, "Invalid host transfer response header");
 					return;
 				}
 				if (headerFilled[0] < headerLen) {
@@ -756,7 +756,7 @@ public class LanModConfirmScreen extends Screen {
 					if (expTotal < 0) {
 						done[0] = true;
 						clearAndCleanup.run();
-						cb.done(null, "主机拒绝模组传输");
+						cb.done(null, "Host refused mod transfer");
 						return;
 					}
 					isErrorEnvelope[0] = true;
@@ -767,7 +767,7 @@ public class LanModConfirmScreen extends Screen {
 					if (expTotal < 0) {
 						done[0] = true;
 						clearAndCleanup.run();
-						cb.done(null, "主机传输头声明的尺寸无效");
+						cb.done(null, "Host transfer header declares invalid size");
 						return;
 					}
 					expectedPayloadBytes[0] = expTotal - headerLen;
@@ -791,7 +791,7 @@ public class LanModConfirmScreen extends Screen {
 					LanGate.LanModManifest errM = LanGate.decodeModManifestResponse(acc.toByteArray());
 					done[0] = true;
 					clearAndCleanup.run();
-					cb.done(null, errM != null && !errM.message.isEmpty() ? errM.message : "主机拒绝模组传输");
+					cb.done(null, errM != null && !errM.message.isEmpty() ? errM.message : "Host refused mod transfer");
 				}
 				return;
 			}
@@ -817,13 +817,13 @@ public class LanModConfirmScreen extends Screen {
 				} else {
 					done[0] = true;
 					clearAndCleanup.run();
-					cb.done(null, reason == null || reason.isEmpty() ? "传输期间 P2P 通道关闭" : reason);
+					cb.done(null, reason == null || reason.isEmpty() ? "P2P channel closed during transfer" : reason);
 				}
 			});
 			if (p2pHolder.value == null) {
 				done[0] = true;
 				clearAndCleanup.run();
-				cb.done(null, "P2P 直连会话不可用");
+				cb.done(null, "Direct P2P session unavailable");
 			}
 			return;
 		}
@@ -853,7 +853,7 @@ public class LanModConfirmScreen extends Screen {
 					if (!done[0]) {
 						done[0] = true;
 						clearAndCleanup.run();
-						cb.done(null, "主机提前关闭传输流（原因 " + reason + ")");
+						cb.done(null, "Host closed transfer stream early (reason " + reason + ")");
 					}
 				}
 			},
@@ -877,7 +877,7 @@ public class LanModConfirmScreen extends Screen {
 					if (!done[0]) {
 						done[0] = true;
 						clearAndCleanup.run();
-						cb.done(null, reason == null || reason.isEmpty() ? "传输期间中继流关闭" : reason);
+						cb.done(null, reason == null || reason.isEmpty() ? "Relay stream closed during transfer" : reason);
 					}
 				}
 				default -> {
@@ -898,7 +898,7 @@ public class LanModConfirmScreen extends Screen {
 		if (WebMods.engineSetDiffers(null) && !"off".equals(WebMods.engineMode())) {
 			// Java mods start with the page: come back with this server's mods running, then join again.
 			if (WebMods.engineReloadWith(null, null)) {
-				this.errorMessage = "正在重载以启动该服务端模组，稍后重新加入";
+				this.errorMessage = "Reloading to start this server's mods - join again afterwards";
 				this.updateButtons();
 				return;
 			}
@@ -908,7 +908,7 @@ public class LanModConfirmScreen extends Screen {
 
 	private void failSync(final String message) {
 		this.syncing = false;
-		this.errorMessage = message == null || message.isEmpty() ? "模组同步失败" : message;
+		this.errorMessage = message == null || message.isEmpty() ? "Mod sync failed" : message;
 		this.analyzeManifest();
 		this.updateButtons();
 	}
@@ -970,12 +970,12 @@ public class LanModConfirmScreen extends Screen {
 		int center = this.width / 2;
 		int y = 12;
 
-		String heading = this.manifest.modded ? ("模组局域网世界：" + this.worldName) : ("原版局域网世界：" + this.worldName);
+		String heading = this.manifest.modded ? ("Modded LAN World: " + this.worldName) : ("Vanilla LAN World: " + this.worldName);
 		graphics.centeredText(this.font, Component.literal(fit(heading, this.width - 32)), center, y, COLOR_WHITE);
 		y += 13;
 
 		if (this.manifest.hasModpack()) {
-			String mp = "整合包：" + (this.manifest.modpackName.isEmpty() ? this.manifest.modpackSlug : this.manifest.modpackName)
+			String mp = "Modpack: " + (this.manifest.modpackName.isEmpty() ? this.manifest.modpackSlug : this.manifest.modpackName)
 				+ (this.manifest.modpackVersion.isEmpty() ? "" : " v" + this.manifest.modpackVersion);
 			graphics.centeredText(this.font, Component.literal(fit(mp, this.width - 40)), center, y, COLOR_GOLD);
 			y += 14;
@@ -987,12 +987,12 @@ public class LanModConfirmScreen extends Screen {
 
 		if (this.manifest.rejectedUnsafeCount > 0) {
 			graphics.centeredText(this.font, Component.literal(
-				"安全拦截：" + this.manifest.rejectedUnsafeCount + " unsafe manifest entry(s) (path/size/URL)"),
+				"Security: blocked " + this.manifest.rejectedUnsafeCount + " unsafe manifest entry(s) (path/size/URL)"),
 				center, y, COLOR_RED);
 			y += 14;
 		} else if (this.unavailableRequiredCount > 0) {
 			graphics.centeredText(this.font, Component.literal(
-				this.unavailableRequiredCount + " 个必需模组缺少已验证下载源或哈希"),
+				this.unavailableRequiredCount + " required mod(s) lack a verified download source or hash"),
 				center, y, COLOR_RED);
 			y += 14;
 		} else if (this.hostTransferCount > 0) {
@@ -1002,7 +1002,7 @@ public class LanModConfirmScreen extends Screen {
 			y += 14;
 		} else if (this.untrustedDownloadCount > 0) {
 			graphics.centeredText(this.font, Component.literal(
-				"警告：" + this.untrustedDownloadCount + " 个模组使用非 Modrinth HTTPS 地址（需要确认）"),
+				"Warning: " + this.untrustedDownloadCount + " mod(s) use non-Modrinth HTTPS URLs (consent required)"),
 				center, y, COLOR_AMBER);
 			y += 14;
 		} else if (this.tempDisableCount > 0) {
@@ -1045,7 +1045,7 @@ public class LanModConfirmScreen extends Screen {
 				graphics.text(this.font, fit(title, maxTitleW), panelLeft + 10, rowY + 4, COLOR_WHITE);
 
 				String hashSuffix = (row.state == EntryState.SERVER_ONLY || row.state == EntryState.WILL_TEMP_DISABLE)
-					? "" : (row.item.validHash ? " · 已验证哈希" : " · 无哈希");
+					? "" : (row.item.validHash ? " · verified hash" : " · NO HASH");
 				String meta = row.item.filename
 					+ (row.item.size > 0 ? " · " + formatBytes(row.item.size) : "")
 					+ " · " + row.sourceLabel + hashSuffix;
@@ -1054,7 +1054,7 @@ public class LanModConfirmScreen extends Screen {
 			rowY += ROW_HEIGHT;
 		}
 		if (this.rows.isEmpty()) {
-			graphics.centeredText(this.font, Component.literal("无需修改客户端模组。"), center, (top + bottom) / 2 - 4, COLOR_GREEN);
+			graphics.centeredText(this.font, Component.literal("No client mod changes required."), center, (top + bottom) / 2 - 4, COLOR_GREEN);
 		}
 		graphics.disableScissor();
 
@@ -1096,8 +1096,8 @@ public class LanModConfirmScreen extends Screen {
 				: (this.tempDisableCount > 0
 					? "Temporarily disabled extra world mods are automatically restored when you disconnect."
 					: (this.serverOnlyCount > 0 && this.enableOnlyCount == 0
-						? "仅服务端模组在主机运行，客户端无需下载。"
-						: "点击确认以应用并加入。"));
+						? "Server-only mods run on the host — no client download needed."
+						: "Click Confirm to apply and join."));
 			graphics.centeredText(this.font, Component.literal(fit(hint, this.width - 36)), center, statusY + 4, COLOR_MUTED);
 		}
 	}
@@ -1105,7 +1105,7 @@ public class LanModConfirmScreen extends Screen {
 	private String buildSummaryText() {
 		StringBuilder sb = new StringBuilder();
 		if (this.downloadCount > 0) {
-			sb.append(this.downloadCount).append(" 待下载");
+			sb.append(this.downloadCount).append(" to download");
 			if (this.totalDownloadBytes > 0) {
 				sb.append(" (").append(formatBytes(this.totalDownloadBytes)).append(")");
 			}
@@ -1114,31 +1114,31 @@ public class LanModConfirmScreen extends Screen {
 			if (sb.length() > 0) {
 				sb.append(" · ");
 			}
-			sb.append(this.enableOnlyCount).append(" 待启用");
+			sb.append(this.enableOnlyCount).append(" to enable");
 		}
 		if (this.tempDisableCount > 0) {
 			if (sb.length() > 0) {
 				sb.append(" · ");
 			}
-			sb.append(this.tempDisableCount).append(" 待临时禁用");
+			sb.append(this.tempDisableCount).append(" to temp-disable");
 		}
 		if (this.installedCount > 0) {
 			if (sb.length() > 0) {
 				sb.append(" · ");
 			}
-			sb.append(this.installedCount).append(" 个已安装");
+			sb.append(this.installedCount).append(" installed");
 		}
 		if (this.serverOnlyCount > 0) {
 			if (sb.length() > 0) {
 				sb.append(" · ");
 			}
-			sb.append(this.serverOnlyCount).append(" 仅服务端");
+			sb.append(this.serverOnlyCount).append(" server-only");
 		}
 		if (sb.length() == 0) {
-			sb.append("无需客户端模组");
+			sb.append("No client mods required");
 		}
 		if (this.manifest.modded) {
-			sb.append(" · 策略：").append(this.manifest.syncMode);
+			sb.append(" · Policy: ").append(this.manifest.syncMode);
 		}
 		return sb.toString();
 	}
@@ -1146,23 +1146,23 @@ public class LanModConfirmScreen extends Screen {
 	private static String badgeText(final EntryState state) {
 		switch (state) {
 			case SERVER_ONLY:
-				return "[仅服务端]";
+				return "[Server-Only]";
 			case INSTALLED_ENABLED:
-				return "[已安装]";
+				return "[Installed]";
 			case INSTALLED_DISABLED:
-				return "[将启用]";
+				return "[Will Enable]";
 			case WILL_DOWNLOAD:
-				return "[下载]";
+				return "[Download]";
 			case HASH_MISMATCH_REDOWNLOAD:
-				return "[重新下载]";
+				return "[Re-Download]";
 			case EXTERNAL_CONSENT_NEEDED:
-				return "[外部来源]";
+				return "[External Source]";
 			case HOST_TRANSFER_CONSENT_NEEDED:
-				return "[主机传输]";
+				return "[Host Transfer]";
 			case WILL_TEMP_DISABLE:
-				return "[将临时禁用]";
+				return "[Will Temp-Disable]";
 			default:
-				return "[不可用]";
+				return "[Unavailable]";
 		}
 	}
 

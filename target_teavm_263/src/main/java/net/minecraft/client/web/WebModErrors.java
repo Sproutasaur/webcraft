@@ -109,7 +109,7 @@ public final class WebModErrors {
 	public static String copyReport(final Minecraft minecraft) {
 		String report = reportText();
 		if (report == null || report.isEmpty()) {
-			return "没有可复制的模组错误报告。";
+			return "No mod error report to copy.";
 		}
 		if (minecraft != null && minecraft.keyboardHandler != null) {
 			try {
@@ -118,7 +118,7 @@ public final class WebModErrors {
 			}
 		}
 		jsWriteClipboard(report);
-		return "报告已复制，分享前请检查内容。";
+		return "Report copied. Review it before sharing.";
 	}
 
 	private static boolean isBlockedScreen(final Screen screen) {

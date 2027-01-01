@@ -17,7 +17,7 @@ import net.minecraft.network.chat.MutableComponent;
 import org.teavm.jso.JSBody;
 
 public class RelaysScreen extends Screen {
-	private static final Component TITLE = Component.literal("中继");
+	private static final Component TITLE = Component.literal("Relays");
 	private static final int GREY = -6250336;
 	private static final int ROW = 22;
 	private static final int CELL = 150;
@@ -66,7 +66,7 @@ public class RelaysScreen extends Screen {
 		int right = this.width / 2 + 5;
 
 		this.autoButton = this.addRenderableWidget(
-			Button.builder(Component.literal("自动"), button -> this.pick(RelayStore.AUTO)).bounds(left, 32, 310, 20).build());
+			Button.builder(Component.literal("Auto"), button -> this.pick(RelayStore.AUTO)).bounds(left, 32, 310, 20).build());
 
 		List<String> all = WebRelays.all();
 		int builtins = WebRelays.builtins();
@@ -78,7 +78,7 @@ public class RelaysScreen extends Screen {
 			int x = i % 2 == 0 ? left : right;
 			int y = top + (i / 2) * ROW;
 			boolean custom = RelayStore.isCustom(relay, builtins, customs);
-			Button select = Button.builder(Component.literal("中继 " + (i + 1)), button -> this.pick(relay))
+			Button select = Button.builder(Component.literal("Relay " + (i + 1)), button -> this.pick(relay))
 				.bounds(x, y, custom ? CELL - 22 : CELL, 20).build();
 			this.addRenderableWidget(select);
 			this.rowRelays.add(relay);
@@ -95,14 +95,14 @@ public class RelaysScreen extends Screen {
 		}
 
 		int addY = this.height - 52;
-		this.urlEdit = new EditBox(this.font, left, addY, 252, 20, Component.literal("中继地址"));
+		this.urlEdit = new EditBox(this.font, left, addY, 252, 20, Component.literal("Relay address"));
 		this.urlEdit.setMaxLength(384);
 		this.urlEdit.setHint(Component.literal("Add a relay: https://host").withColor(GREY));
 		this.addRenderableWidget(this.urlEdit);
-		this.addRenderableWidget(Button.builder(Component.literal("添加"), button -> this.addTyped()).bounds(left + 256, addY, 54, 20).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Add"), button -> this.addTyped()).bounds(left + 256, addY, 54, 20).build());
 
 		this.transportButton = this.addRenderableWidget(
-			Button.builder(Component.literal("方式"), button -> this.cycleTransport()).bounds(left, this.height - 28, 150, 20).build());
+			Button.builder(Component.literal("Method"), button -> this.cycleTransport()).bounds(left, this.height - 28, 150, 20).build());
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
 			.bounds(right, this.height - 28, 150, 20).build());
 		this.refreshLabels(true);
@@ -138,9 +138,9 @@ public class RelaysScreen extends Screen {
 
 	private static Component transportLabel(final String mode, final boolean fallback) {
 		if (RelayTransport.AUTO.equals(mode) && fallback) {
-			return Component.literal("方式：自动（方式 2）");
+			return Component.literal("Method: Auto (Method 2)");
 		}
-		return Component.literal("方式：" + RelayTransport.label(mode));
+		return Component.literal("Method: " + RelayTransport.label(mode));
 	}
 
 	private void refreshLabels(final boolean readStorage) {
@@ -157,7 +157,7 @@ public class RelaysScreen extends Screen {
 		if (!selected.equals(this.lastSelected) || !using.equals(this.lastUsing)) {
 			this.lastSelected = selected;
 			this.lastUsing = using;
-			this.autoButton.setMessage(mark(Component.literal("自动" + (using.isEmpty() ? "" : " (" + using + ")")), selected.isEmpty()));
+			this.autoButton.setMessage(mark(Component.literal("Auto" + (using.isEmpty() ? "" : " (" + using + ")")), selected.isEmpty()));
 		}
 		for (int i = 0; i < this.rowButtons.size(); i++) {
 			String relay = this.rowRelays.get(i);
@@ -171,7 +171,7 @@ public class RelaysScreen extends Screen {
 			this.rowLastPing.set(i, ping);
 			this.rowLastChosen.set(i, chosen);
 			Button button = this.rowButtons.get(i);
-			MutableComponent label = Component.literal("中继 " + (i + 1));
+			MutableComponent label = Component.literal("Relay " + (i + 1));
 			if (RelayStore.STATUS_OK.equals(status) && ping > 0) {
 				label.append(Component.literal("  " + ping + " ms").withColor(pingColor(ping)));
 			} else if (RelayStore.STATUS_CHECKING.equals(status)) {

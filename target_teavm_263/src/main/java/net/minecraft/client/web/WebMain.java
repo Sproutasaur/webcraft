@@ -222,8 +222,6 @@ public class WebMain {
 
 	private static final String KEY_DEFAULTS = "minecraft_web:defaults";
 	private static final String FAST_DEFAULTS_VERSION = "3";
-	private static final String KEY_LANG_DEFAULT = "minecraft_web:lang_zh_cn_default";
-	private static final String LANG_DEFAULT_VERSION = "1";
 
 	private static void applyFastDefaults(final net.minecraft.client.Options options) {
 		options.renderDistance().set(4);
@@ -278,41 +276,13 @@ public class WebMain {
 			+ "weatherRadius:5\n";
 	}
 
-
-	private static String defaultChineseOptions(String options) {
-		String[] lines = options.split("\\n", -1);
-		boolean found = false;
-		for (int i = 0; i < lines.length; i++) {
-			if (lines[i].startsWith("lang:")) {
-				found = true;
-				if (lines[i].trim().equals("lang:en_us")) {
-					lines[i] = "lang:zh_cn";
-				}
-			}
-		}
-		String result = String.join("\n", lines);
-		if (!found) {
-			result = result.isEmpty() ? "lang:zh_cn" : result + (result.endsWith("\n") ? "" : "\n") + "lang:zh_cn\n";
-		}
-		return result;
-	}
-
 	private static void boot(HTMLCanvasElement canvas) {
 		long t = System.currentTimeMillis();
 		try {
 			File optionsFile = new File("/options.txt");
-			String savedOptions = net.minecraft.client.OptionsStorage.read(optionsFile);
-			boolean firstRun = savedOptions == null;
+			boolean firstRun = net.minecraft.client.OptionsStorage.read(optionsFile) == null;
 			if (firstRun) {
 				net.minecraft.client.OptionsStorage.write(optionsFile, seedFastOptions());
-			} else if (!LANG_DEFAULT_VERSION.equals(lsGet(KEY_LANG_DEFAULT))) {
-				String withChinese = defaultChineseOptions(savedOptions);
-				if (!withChinese.equals(savedOptions)) {
-					net.minecraft.client.OptionsStorage.write(optionsFile, withChinese);
-				}
-			}
-			if (!LANG_DEFAULT_VERSION.equals(lsGet(KEY_LANG_DEFAULT))) {
-				lsSet(KEY_LANG_DEFAULT, LANG_DEFAULT_VERSION);
 			}
 			Minecraft.allowOfflineProfileKeys = true;
 			Minecraft.web263MaxTicksPerFrame = Math.max(1, Math.min(10, queryInt("maxticks", 4)));

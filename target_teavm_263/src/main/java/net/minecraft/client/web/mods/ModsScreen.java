@@ -82,17 +82,17 @@ import org.teavm.jso.typedarrays.Float64Array;
  * Enable/disable toggles are staged in memory with zero stutter and applied once on Done/Esc.
  */
 public class ModsScreen extends Screen {
-	private static final Component TITLE = Component.literal("模组");
+	private static final Component TITLE = Component.literal("Mods");
 	private static final Component INSTALLED_SEARCH_HINT =
-		Component.literal("搜索已安装模组...").withStyle(EditBox.SEARCH_HINT_STYLE);
+		Component.literal("Search installed mods...").withStyle(EditBox.SEARCH_HINT_STYLE);
 	private static final Component MODRINTH_SEARCH_HINT =
-		Component.literal("搜索 Modrinth 模组或粘贴链接...").withStyle(EditBox.SEARCH_HINT_STYLE);
+		Component.literal("Search Modrinth mods or paste URL...").withStyle(EditBox.SEARCH_HINT_STYLE);
 	private static final Component MODPACKS_SEARCH_HINT =
-		Component.literal("搜索 Modrinth 整合包或粘贴链接...").withStyle(EditBox.SEARCH_HINT_STYLE);
+		Component.literal("Search Modrinth modpacks or paste URL...").withStyle(EditBox.SEARCH_HINT_STYLE);
 	private static final String EMPTY_HINT =
-		"将 .jar、.mrpack、.js 或 .mcmod.zip 拖到这里，或浏览 Modrinth";
-	private static final String EMPTY_HINT_LINE_1 = "将 .jar、.mrpack、.js 或 .mcmod.zip 拖到这里";
-	private static final String EMPTY_HINT_LINE_2 = "或者切换到上方的“浏览模组 / 整合包”";
+		"Drop a .jar, .mrpack, .js, or .mcmod.zip here, or browse Modrinth";
+	private static final String EMPTY_HINT_LINE_1 = "Drop a .jar, .mrpack, .js, or .mcmod.zip here";
+	private static final String EMPTY_HINT_LINE_2 = "or switch to Browse Mods / Modpacks above";
 
 	// Verified RGBA vanilla pack fallback icon (present in site/assets_index.json.gz)
 	private static final Identifier DEFAULT_MOD_ICON =
@@ -142,9 +142,9 @@ public class ModsScreen extends Screen {
 	private static final Set<String> MOD_ICON_TRIED = new HashSet<>();
 
 	private enum InstalledFilter {
-		ALL("全部"),
-		ENABLED("已启用"),
-		DISABLED("已禁用");
+		ALL("All"),
+		ENABLED("Enabled"),
+		DISABLED("Disabled");
 
 		final String label;
 
@@ -154,10 +154,10 @@ public class ModsScreen extends Screen {
 	}
 
 	private enum SortMode {
-		DOWNLOADS("downloads", "下载量"),
-		RELEVANCE("relevance", "相关度"),
-		UPDATED("updated", "已更新"),
-		NEWEST("newest", "最新");
+		DOWNLOADS("downloads", "Downloads"),
+		RELEVANCE("relevance", "Relevance"),
+		UPDATED("updated", "Updated"),
+		NEWEST("newest", "Newest");
 
 		final String key;
 		final String label;
@@ -169,9 +169,9 @@ public class ModsScreen extends Screen {
 	}
 
 	private enum BrowseFilter {
-		COMPAT("兼容", "兼容", "any"),
-		MC_263("MC 26.2", "兼容", "26.2"),
-		ALL("全部", "all", "any");
+		COMPAT("Compat", "compatible", "any"),
+		MC_263("MC 26.2", "compatible", "26.2"),
+		ALL("All", "all", "any");
 
 		final String label;
 		final String loader;
@@ -185,21 +185,21 @@ public class ModsScreen extends Screen {
 	}
 
 	private enum BrowseCategory {
-		ALL("", "分类"),
-		OPTIMIZATION("optimization", "优化"),
-		UTILITY("utility", "实用"),
-		WORLDGEN("worldgen", "世界生成"),
-		LIBRARY("library", "前置库"),
-		TECHNOLOGY("technology", "科技"),
-		MAGIC("magic", "魔法"),
-		DECORATION("decoration", "装饰"),
-		ADVENTURE("adventure", "冒险"),
-		EQUIPMENT("equipment", "装备"),
-		LIGHTWEIGHT("lightweight", "轻量"),
-		MULTIPLAYER("multiplayer", "多人"),
-		CHALLENGING("challenging", "硬核"),
-		KITCHEN_SINK("kitchen-sink", "综合"),
-		QUESTS("quests", "任务");
+		ALL("", "Category"),
+		OPTIMIZATION("optimization", "Optimize"),
+		UTILITY("utility", "Utility"),
+		WORLDGEN("worldgen", "Worldgen"),
+		LIBRARY("library", "Library"),
+		TECHNOLOGY("technology", "Tech"),
+		MAGIC("magic", "Magic"),
+		DECORATION("decoration", "Decor"),
+		ADVENTURE("adventure", "Adventure"),
+		EQUIPMENT("equipment", "Gear"),
+		LIGHTWEIGHT("lightweight", "Light"),
+		MULTIPLAYER("multiplayer", "Multi"),
+		CHALLENGING("challenging", "Hard"),
+		KITCHEN_SINK("kitchen-sink", "Kitchen"),
+		QUESTS("quests", "Quests");
 
 		static final BrowseCategory[] MOD_VALUES = {
 			ALL, OPTIMIZATION, UTILITY, WORLDGEN, LIBRARY, TECHNOLOGY, MAGIC, DECORATION, ADVENTURE, EQUIPMENT
@@ -354,9 +354,9 @@ public class ModsScreen extends Screen {
 		this.mrDoneButton = null;
 
 		int installedCount = WebMods.listMods().size();
-		this.installedTabDef = new StubTab(Component.literal("已安装 (" + installedCount + ")"));
-		this.modrinthTabDef = new StubTab(Component.literal("浏览模组"));
-		this.modpacksTabDef = new StubTab(Component.literal("整合包"));
+		this.installedTabDef = new StubTab(Component.literal("Installed (" + installedCount + ")"));
+		this.modrinthTabDef = new StubTab(Component.literal("Browse Mods"));
+		this.modpacksTabDef = new StubTab(Component.literal("Modpacks"));
 		TabManager tabManager = new TabManager(
 			w -> {},
 			w -> {},
@@ -405,7 +405,7 @@ public class ModsScreen extends Screen {
 		this.installedFilterButton = toolbar.addChild(
 			CycleButton.<InstalledFilter>builder(m -> Component.literal(m.label), this.installedFilterMode)
 				.withValues(InstalledFilter.values())
-				.create(0, 0, filterW, 20, Component.literal("显示"), (b, v) -> {
+				.create(0, 0, filterW, 20, Component.literal("Show"), (b, v) -> {
 					this.installedFilterMode = v;
 					if (this.modList != null) {
 						WebMods.InstalledMod cur = this.selectedMod();
@@ -430,18 +430,18 @@ public class ModsScreen extends Screen {
 			Button.builder(Component.literal("Disable"), b -> this.toggleSelectedMod())
 				.width(bw).build());
 		this.configureButton = row1.addChild(
-			Button.builder(Component.literal("配置..."), b -> this.configureSelectedMod())
+			Button.builder(Component.literal("Configure..."), b -> this.configureSelectedMod())
 				.width(bw).build());
 		this.removeButton = row1.addChild(
-			Button.builder(Component.literal("移除"), b -> this.removeSelectedMod())
+			Button.builder(Component.literal("Remove"), b -> this.removeSelectedMod())
 				.width(bw).build());
 
 		LinearLayout row2 = footer.addChild(LinearLayout.horizontal().spacing(btnGap));
 		this.addModButton = row2.addChild(
-			Button.builder(Component.literal("添加模组..."), b -> this.chooseMod())
+			Button.builder(Component.literal("Add Mod..."), b -> this.chooseMod())
 				.width(bw).build());
 		this.actionButton = row2.addChild(
-			Button.builder(Component.literal("解压整合包"), b -> this.onActionButton())
+			Button.builder(Component.literal("Extract Pack"), b -> this.onActionButton())
 				.width(bw).build());
 		this.doneButton = row2.addChild(
 			Button.builder(CommonComponents.GUI_DONE, b -> this.commitAndClose())
@@ -464,7 +464,7 @@ public class ModsScreen extends Screen {
 			LinearLayout.horizontal().spacing(gap),
 			s -> s.paddingTop(24).alignVerticallyMiddle());
 		this.searchBox = toolbar.addChild(
-			new EditBox(this.font, 0, 0, searchW, 20, Component.literal(isPacks ? "搜索整合包" : "搜索 Modrinth")));
+			new EditBox(this.font, 0, 0, searchW, 20, Component.literal(isPacks ? "Search Modpacks" : "Search Modrinth")));
 		this.searchBox.setMaxLength(160);
 		this.searchBox.setValue(state.searchQuery);
 		this.searchBox.setHint(isPacks ? MODPACKS_SEARCH_HINT : MODRINTH_SEARCH_HINT);
@@ -475,7 +475,7 @@ public class ModsScreen extends Screen {
 			CycleButton.<BrowseCategory>builder(c -> Component.literal(c.label), state.category)
 				.withValues(allowedCats)
 				.displayOnlyValue()
-				.create(0, 0, catW, 20, Component.literal("分类"), (b, val) -> {
+				.create(0, 0, catW, 20, Component.literal("Category"), (b, val) -> {
 					BrowseState st = this.activeBrowse();
 					st.category = val;
 					this.startModrinthSearch(false, false);
@@ -485,7 +485,7 @@ public class ModsScreen extends Screen {
 			CycleButton.<BrowseFilter>builder(f -> Component.literal(f.label), state.filterMode)
 				.withValues(BrowseFilter.values())
 				.displayOnlyValue()
-				.create(0, 0, filterW, 20, Component.literal("筛选"), (b, val) -> {
+				.create(0, 0, filterW, 20, Component.literal("Filter"), (b, val) -> {
 					BrowseState st = this.activeBrowse();
 					st.filterMode = val;
 					this.startModrinthSearch(false, false);
@@ -495,7 +495,7 @@ public class ModsScreen extends Screen {
 			CycleButton.<SortMode>builder(m -> Component.literal(m.label), state.sortMode)
 				.withValues(SortMode.values())
 				.displayOnlyValue()
-				.create(0, 0, sortW, 20, Component.literal("排序"), (b, val) -> {
+				.create(0, 0, sortW, 20, Component.literal("Sort"), (b, val) -> {
 					BrowseState st = this.activeBrowse();
 					st.sortMode = val;
 					st.userPinnedSort = true;
@@ -514,18 +514,18 @@ public class ModsScreen extends Screen {
 			s -> s.paddingTop(18).alignHorizontallyCenter());
 
 		this.mrInstallButton = footer.addChild(
-			Button.builder(Component.literal("安装"), b -> this.quickInstallHit(this.selectedHit()))
+			Button.builder(Component.literal("Install"), b -> this.quickInstallHit(this.selectedHit()))
 				.width(bw).build());
 		this.mrDetailsButton = footer.addChild(
-			Button.builder(Component.literal("详情..."), b -> this.openSelectedDetails())
+			Button.builder(Component.literal("Details..."), b -> this.openSelectedDetails())
 				.width(bw).build());
 		if (isPacks) {
 			this.mrAddPackButton = footer.addChild(
-				Button.builder(Component.literal("添加 .mrpack"), b -> this.chooseMod())
+				Button.builder(Component.literal("Add .mrpack"), b -> this.chooseMod())
 					.width(bw).build());
 		}
 		this.mrRefreshButton = footer.addChild(
-			Button.builder(Component.literal("刷新"), b -> {
+			Button.builder(Component.literal("Refresh"), b -> {
 				ModrinthClient.clearFailedThumbnails();
 				ModrinthClient.clearSearchCache();
 				this.startModrinthSearch(false, true);
@@ -661,7 +661,7 @@ public class ModsScreen extends Screen {
 			return;
 		}
 		int count = WebMods.listMods().size();
-		Component label = Component.literal("已安装 (" + count + ")");
+		Component label = Component.literal("Installed (" + count + ")");
 		if (!this.tabNavigationBar.children().isEmpty()
 				&& this.tabNavigationBar.children().get(0) instanceof TabButton btn) {
 			btn.setMessage(label);
@@ -821,12 +821,12 @@ public class ModsScreen extends Screen {
 						mc.gui.setScreen(back);
 					}
 				},
-				Component.literal("重载以应用模组更改？"),
+				Component.literal("Reload to apply mod changes?"),
 				Component.literal(inWorld
 					? "Java mods start together with the game. Your world is saved first, then the game reloads with the mods you chose."
 					: "Java mods start together with the game. Reload now to start or stop the mods you changed."),
-				Component.literal(inWorld ? "保存并重载" : "立即重载"),
-				Component.literal("稍后")));
+				Component.literal(inWorld ? "Save & Reload" : "Reload Now"),
+				Component.literal("Later")));
 			return;
 		}
 		this.minecraft.gui.setScreen(this.lastScreen);
@@ -951,17 +951,17 @@ public class ModsScreen extends Screen {
 			int modCount = this.pendingRemovals.size();
 			String msgStr;
 			if (packCount > 0 && modCount > 0) {
-				msgStr = (packCount == 1 ? "1 个整合包" : (packCount + " 个整合包"))
-					+ " and " + (modCount == 1 ? "1 个模组" : (modCount + " 个模组"))
+				msgStr = (packCount == 1 ? "1 modpack" : (packCount + " modpacks"))
+					+ " and " + (modCount == 1 ? "1 mod" : (modCount + " mods"))
 					+ " are staged for removal. Apply all removals in one batch before closing?";
 			} else if (packCount > 0) {
 				msgStr = packCount == 1
-					? "1 个整合包已标记移除，关闭前应用此移除？"
+					? "1 modpack is staged for removal. Apply this removal before closing?"
 					: (packCount + " modpacks are staged for removal. Apply all removals in one batch before closing?");
 			} else {
 				msgStr = modCount == 1
-					? "1 个模组已标记移除，关闭前应用此移除？"
-					: (modCount + " 个模组已标记移除，关闭前批量应用所有移除？");
+					? "1 mod is staged for removal. Apply this removal before closing?"
+					: (modCount + " mods are staged for removal. Apply all removals in one batch before closing?");
 			}
 			this.minecraft.gui.setScreen(new ConfirmScreen(
 				confirmed -> {
@@ -978,8 +978,8 @@ public class ModsScreen extends Screen {
 				},
 				Component.literal("Pending Mod Removals"),
 				Component.literal(msgStr),
-				Component.literal("应用并关闭"),
-				Component.literal("放弃")));
+				Component.literal("Apply & Close"),
+				Component.literal("Discard")));
 			return;
 		}
 		this.commitAndClose();
@@ -1138,7 +1138,7 @@ public class ModsScreen extends Screen {
 
 		if (loadMore) {
 			state.loadingMore = true;
-			state.status = "正在加载更多 " + state.itemNounPlural + "...";
+			state.status = "Loading more " + state.itemNounPlural + "...";
 			state.statusColor = COLOR_MUTED;
 			if (this.modrinthList != null && this.activeBrowse() == state) {
 				this.modrinthList.rebuildFromState(false);
@@ -1155,8 +1155,8 @@ public class ModsScreen extends Screen {
 			state.hasMore = false;
 			state.fallbackNote = "";
 			state.status = q.isEmpty()
-				? ("正在加载 Modrinth " + state.itemNounPlural + "...")
-				: ("正在搜索 Modrinth " + state.itemNounPlural + " for \"" + q + "\"...");
+				? ("Loading Modrinth " + state.itemNounPlural + "...")
+				: ("Searching Modrinth " + state.itemNounPlural + " for \"" + q + "\"...");
 			state.statusColor = COLOR_MUTED;
 			if (this.modrinthList != null && this.activeBrowse() == state) {
 				this.modrinthList.rebuildFromState(true);
@@ -1208,12 +1208,12 @@ public class ModsScreen extends Screen {
 						state.statusColor = COLOR_ERROR;
 					} else {
 						state.status = q.isEmpty()
-							? ("No " + state.itemNounPlural + " 个结果")
+							? ("No " + state.itemNounPlural + " found")
 							: ("No " + state.itemNounPlural + " matched \"" + q + "\"");
 						state.statusColor = COLOR_AMBER;
 					}
 				} else {
-					String countStr = "显示 " + state.hits.size() + " / "
+					String countStr = "Showing " + state.hits.size() + " of "
 						+ ModrinthClient.formatCount(state.totalHits) + " " + state.itemNounPlural;
 					if (!state.fallbackNote.isEmpty()) {
 						state.status = countStr + " · " + state.fallbackNote;
@@ -1277,7 +1277,7 @@ public class ModsScreen extends Screen {
 		this.mrInstallingTitle = title;
 		this.mrInstallStatus = hit.isModpack()
 			? ("Preparing modpack " + this.mrInstallingTitle + "...")
-			: ("正在解析依赖：" + this.mrInstallingTitle + "...");
+			: ("Resolving dependencies for " + this.mrInstallingTitle + "...");
 		this.mrInstallStatusColor = COLOR_AQUA;
 		this.updateModrinthButtons();
 
@@ -1314,14 +1314,14 @@ public class ModsScreen extends Screen {
 		boolean busyInstall = this.mrInstalling || ModrinthClient.isInstallInProgress();
 		if (this.mrInstallButton != null) {
 			if (busyInstall) {
-				this.mrInstallButton.setMessage(Component.literal("安装中..."));
+				this.mrInstallButton.setMessage(Component.literal("Installing..."));
 				this.mrInstallButton.active = false;
 			} else if (hit != null) {
 				boolean installed = ModrinthClient.isInstalled(hit);
-				this.mrInstallButton.setMessage(Component.literal(installed ? "重新安装" : "安装"));
+				this.mrInstallButton.setMessage(Component.literal(installed ? "Reinstall" : "Install"));
 				this.mrInstallButton.active = true;
 			} else {
-				this.mrInstallButton.setMessage(Component.literal("安装"));
+				this.mrInstallButton.setMessage(Component.literal("Install"));
 				this.mrInstallButton.active = false;
 			}
 		}
@@ -1508,8 +1508,8 @@ public class ModsScreen extends Screen {
 		if (!opened || (!WebMods.isBridgeModScreenActive() && !nativeOpened)) {
 			String reason = WebMods.getLastConfigScreenError();
 			this.transientStatus = (reason != null && !reason.isEmpty())
-				? ("配置不可用于 " + mod.info.name + ": " + reason)
-				: ("无法打开配置界面：" + mod.info.name + " (no screen returned)");
+				? ("Config unavailable for " + mod.info.name + ": " + reason)
+				: ("Could not open config screen for " + mod.info.name + " (no screen returned)");
 			return;
 		}
 		// Ensure JS-backed mod config screens stay hosted inside ModConfigHostScreen (while real
@@ -1595,46 +1595,46 @@ public class ModsScreen extends Screen {
 		if (this.removeButton != null) {
 			this.removeButton.active = pack != null || mod != null;
 			if (pendingPackDel || pendingDel) {
-				this.removeButton.setMessage(Component.literal("撤销移除").withColor(COLOR_AMBER));
+				this.removeButton.setMessage(Component.literal("Undo Remove").withColor(COLOR_AMBER));
 			} else {
-				this.removeButton.setMessage(Component.literal("移除"));
+				this.removeButton.setMessage(Component.literal("Remove"));
 			}
 		}
 
 		if (this.actionButton != null) {
 			if (WebMods.resolvingDependencies()) {
-				this.actionButton.setMessage(Component.literal("安装中..."));
+				this.actionButton.setMessage(Component.literal("Installing..."));
 				this.actionButton.active = false;
 			} else if (WebMods.buildReadyForReload() || WebMods.profileNeedsReload() || WebMods.engineNeedsReload()) {
 				boolean inWorld = this.minecraft != null && this.minecraft.level != null;
-				String label = inWorld ? "保存并重载" : "立即重载";
+				String label = inWorld ? "Save & Reload" : "Reload Now";
 				this.actionButton.setMessage(Component.literal(label).withColor(COLOR_ACTIVE_SOFT));
 				this.actionButton.active = true;
 			} else if (WebMods.isBuilding()) {
-				this.actionButton.setMessage(Component.literal("构建中...").withColor(COLOR_AMBER));
+				this.actionButton.setMessage(Component.literal("Building...").withColor(COLOR_AMBER));
 				this.actionButton.active = false;
 			} else if (mod != null && !pendingDel && !WebMods.getMissingExternalDepIds(mod).isEmpty()) {
-				this.actionButton.setMessage(Component.literal("安装依赖"));
+				this.actionButton.setMessage(Component.literal("Install Deps"));
 				this.actionButton.active = !ModrinthClient.isInstallInProgress();
 			} else if (mod != null && mod.canRunViaTranslator()) {
 				if (WebMods.isBuilderConnected()) {
-					this.actionButton.setMessage(Component.literal("完整烘焙"));
+					this.actionButton.setMessage(Component.literal("Full Bake"));
 					this.actionButton.active = true;
 				} else if (mod.canExtractPack()) {
-					this.actionButton.setMessage(Component.literal("解压整合包"));
+					this.actionButton.setMessage(Component.literal("Extract Pack"));
 					this.actionButton.active = true;
 				} else {
-					this.actionButton.setMessage(Component.literal("完整烘焙"));
+					this.actionButton.setMessage(Component.literal("Full Bake"));
 					this.actionButton.active = false;
 				}
 			} else if (mod != null && mod.canExtractPack()) {
-				this.actionButton.setMessage(Component.literal("解压整合包"));
+				this.actionButton.setMessage(Component.literal("Extract Pack"));
 				this.actionButton.active = true;
 			} else if (WebMods.hasFabricMods() && WebMods.isBuilderConnected()) {
-				this.actionButton.setMessage(Component.literal("完整烘焙"));
+				this.actionButton.setMessage(Component.literal("Full Bake"));
 				this.actionButton.active = true;
 			} else {
-				this.actionButton.setMessage(Component.literal("解压整合包"));
+				this.actionButton.setMessage(Component.literal("Extract Pack"));
 				this.actionButton.active = false;
 			}
 		}
@@ -1644,22 +1644,22 @@ public class ModsScreen extends Screen {
 		if (WebMods.resolvingDependencies()) return Component.literal(WebMods.status()).withColor(COLOR_AQUA);
 		String liveBuild = WebMods.buildStatus();
 		if (WebMods.isBuilding()) {
-			return Component.literal(liveBuild.isEmpty() ? "构建中..." : liveBuild).withColor(COLOR_AMBER);
+			return Component.literal(liveBuild.isEmpty() ? "Building..." : liveBuild).withColor(COLOR_AMBER);
 		}
 		if (this.transientStatus != null && !this.transientStatus.isEmpty()) {
-			int col = (this.transientStatus.startsWith("配置不可用") || this.transientStatus.startsWith("无法打开"))
+			int col = (this.transientStatus.startsWith("Config unavailable") || this.transientStatus.startsWith("Could not open"))
 				? COLOR_ERROR : COLOR_LIGHT_GRAY;
 			return Component.literal(this.transientStatus).withColor(col);
 		}
 		if (WebMods.buildReadyForReload() || WebMods.profileNeedsReload()) {
-			return Component.literal("需要重载以应用更改").withColor(COLOR_ACTIVE_SOFT);
+			return Component.literal("Reload required to apply changes").withColor(COLOR_ACTIVE_SOFT);
 		}
 		String heldMods = WebMods.engineHeldNotice();
 		if (heldMods != null) {
 			return Component.literal(heldMods).withColor(COLOR_AMBER);
 		}
 		if (WebMods.engineNeedsReload()) {
-			return Component.literal("重载以启动或停止你更改的模组").withColor(COLOR_ACTIVE_SOFT);
+			return Component.literal("Reload to start or stop the mods you changed").withColor(COLOR_ACTIVE_SOFT);
 		}
 		int packN = this.pendingModpackRemovals.size();
 		int remN = this.pendingRemovals.size();
@@ -1668,22 +1668,22 @@ public class ModsScreen extends Screen {
 			String msg;
 			if (packN > 0) {
 				StringBuilder sb = new StringBuilder();
-				sb.append(packN).append(packN == 1 ? " 个整合包" : " 个整合包");
+				sb.append(packN).append(packN == 1 ? " modpack" : " modpacks");
 				if (remN > 0) {
-					sb.append(" (").append(remN).append(remN == 1 ? " 个模组）" : " 个模组）");
+					sb.append(" (").append(remN).append(remN == 1 ? " mod)" : " mods)");
 				}
 				if (togN > 0) {
 					sb.append(", ").append(togN).append(togN == 1 ? " change" : " changes");
 				}
-				sb.append(" 项已暂存（点击“完成”后生效）");
+				sb.append(" staged (applied on Done)");
 				msg = sb.toString();
 			} else if (remN > 0 && togN > 0) {
-				msg = remN + (remN == 1 ? " 项待移除，" : " 项待移除，") + togN
-					+ (togN == 1 ? " 项更改待应用（点击“完成”后生效）" : " 项更改待应用（点击“完成”后生效）");
+				msg = remN + (remN == 1 ? " removal, " : " removals, ") + togN
+					+ (togN == 1 ? " change pending (applied on Done)" : " changes pending (applied on Done)");
 			} else if (remN > 0) {
-				msg = remN == 1 ? "1 项待移除（点击“完成”后生效）" : (remN + " 项待移除（点击“完成”后生效）");
+				msg = remN == 1 ? "1 removal pending (applied on Done)" : (remN + " removals pending (applied on Done)");
 			} else {
-				msg = togN == 1 ? "1 项待应用更改（点击“完成”后生效）" : (togN + " 项待应用更改（点击“完成”后生效）");
+				msg = togN == 1 ? "1 pending change (applied on Done)" : (togN + " pending changes (applied on Done)");
 			}
 			return Component.literal(msg).withColor((packN > 0 || remN > 0) ? COLOR_ERROR : COLOR_AMBER);
 		}
@@ -1702,7 +1702,7 @@ public class ModsScreen extends Screen {
 			return mod.runtimeError;
 		}
 		if (mod.info.kind == ModJarInspector.ModKind.INVALID) {
-			return mod.info.compatibilitySummary.isEmpty() ? "无效或无法读取的模组文件" : mod.info.compatibilitySummary;
+			return mod.info.compatibilitySummary.isEmpty() ? "Invalid or unreadable mod file" : mod.info.compatibilitySummary;
 		}
 		if ("error".equals(mod.jvmRuntimeStatus)) {
 			if (!mod.jvmRuntimeReason.isEmpty()) {
@@ -1881,7 +1881,7 @@ public class ModsScreen extends Screen {
 
 				if (state.loading && state.hits.isEmpty()) {
 					String loadingMsg = state.status.isEmpty()
-						? ("正在加载 Modrinth " + state.itemNounPlural + "...")
+						? ("Loading Modrinth " + state.itemNounPlural + "...")
 						: state.status;
 					this.addEntry(new Entry(null, loadingMsg, COLOR_MUTED, false));
 					this.setSelected(null);
@@ -1891,7 +1891,7 @@ public class ModsScreen extends Screen {
 				if (state.hits.isEmpty()) {
 					String emptyMsg = !state.status.isEmpty()
 						? state.status
-						: ("No " + state.itemNounPlural + " 个结果。");
+						: ("No " + state.itemNounPlural + " found.");
 					this.addEntry(new Entry(null, emptyMsg, state.statusColor, false));
 					this.setSelected(null);
 					this.setScrollAmount(0.0);
@@ -1908,8 +1908,8 @@ public class ModsScreen extends Screen {
 				}
 				if (state.hasMore) {
 					String moreLabel = state.loadingMore
-						? ("正在加载更多 " + state.itemNounPlural + "...")
-						: ((state.loadMoreFailed ? "重试加载更多 (" : "加载更多 (") + state.hits.size() + " / "
+						? ("Loading more " + state.itemNounPlural + "...")
+						: ((state.loadMoreFailed ? "Retry Load More (" : "Load More (") + state.hits.size() + " / "
 							+ ModrinthClient.formatCount(state.totalHits) + ")");
 					this.addEntry(new Entry(null, moreLabel, state.loadMoreFailed ? COLOR_AMBER : COLOR_AQUA, true));
 				}
@@ -2042,7 +2042,7 @@ public class ModsScreen extends Screen {
 
 				int rx = rightEdge;
 				if (this.isInstalledCached()) {
-					String inst = "已安装";
+					String inst = "Installed";
 					int iw = ModsScreen.this.font.width(inst);
 					if (rx - iw > tx + 44) {
 						rx -= iw;
@@ -2066,7 +2066,7 @@ public class ModsScreen extends Screen {
 					if (tw <= maxTitleW) {
 						graphics.text(ModsScreen.this.font, titleStr, tx, y + 3, COLOR_WHITE);
 						if (!this.hit.author.isEmpty() && maxTitleW - tw > 28) {
-							String by = " 作者：" + this.hit.author;
+							String by = " by " + this.hit.author;
 							graphics.text(ModsScreen.this.font, ModsScreen.this.fitText(by, maxTitleW - tw), tx + tw, y + 3, COLOR_MUTED);
 						}
 					} else {
@@ -2317,7 +2317,7 @@ public class ModsScreen extends Screen {
 					if (!this.emptyInstallList) {
 						graphics.centeredText(
 							ModsScreen.this.font,
-							ModsScreen.this.fitText("没有符合当前筛选的模组。", availW),
+							ModsScreen.this.fitText("No mods match the current filter.", availW),
 							centerX,
 							this.getContentYMiddle() - 4,
 							COLOR_MUTED);
@@ -2368,25 +2368,25 @@ public class ModsScreen extends Screen {
 				String stateLabel;
 				int stateColor;
 				if (pendingDel) {
-					stateLabel = "待移除";
+					stateLabel = "Pending Removal";
 					stateColor = COLOR_ERROR;
 				} else if (errMsg != null) {
-					stateLabel = "错误";
+					stateLabel = "Error";
 					stateColor = COLOR_ERROR;
 				} else if (!this.mod.isToggleable()) {
-					stateLabel = "不支持";
+					stateLabel = "Unsupported";
 					stateColor = COLOR_MUTED;
 				} else if (engineNote == WebMods.ENGINE_ROW_ASIDE) {
-					stateLabel = "未使用";
+					stateLabel = "Not used";
 					stateColor = COLOR_MUTED;
 				} else if (engineNote == WebMods.ENGINE_ROW_STARTS) {
-					stateLabel = "重载";
+					stateLabel = "Reload";
 					stateColor = COLOR_AMBER;
 				} else if (effEnabled) {
-					stateLabel = "开";
+					stateLabel = "ON";
 					stateColor = COLOR_SUCCESS;
 				} else {
-					stateLabel = "关";
+					stateLabel = "OFF";
 					stateColor = engineNote == WebMods.ENGINE_ROW_STOPS ? COLOR_AMBER : COLOR_MUTED;
 				}
 
@@ -2464,7 +2464,7 @@ public class ModsScreen extends Screen {
 					return;
 				}
 
-				String stateLabel = pendingDel ? "待移除" : "整合包";
+				String stateLabel = pendingDel ? "Pending Removal" : "Modpack";
 				int stateColor = pendingDel ? COLOR_ERROR : 0xFFAA77FF;
 				int stateW = ModsScreen.this.font.width(stateLabel);
 				int titleRight = rightEdge;
@@ -2519,12 +2519,12 @@ public class ModsScreen extends Screen {
 							}
 						}
 						this.cachedPackSummary = shared > 0
-							? ("待移除 - " + excl + " 独占 " + (excl == 1 ? "mod" : "mods") + " (" + shared + " 个共享依赖保留）- 点击“完成”")
-							: ("待移除 - " + excl + (excl == 1 ? " 个模组" : " 个模组") + " - 点击“完成”，或“撤销移除”");
+							? ("Pending removal - " + excl + " exclusive " + (excl == 1 ? "mod" : "mods") + " (" + shared + " shared kept) - click Done")
+							: ("Pending removal - " + excl + (excl == 1 ? " mod" : " mods") + " - click Done, or Undo Remove");
 					} else {
 						StringBuilder sb = new StringBuilder();
 						int modCount = pack.modFiles.size();
-						sb.append(modCount).append(modCount == 1 ? " 个模组" : " 个模组");
+						sb.append(modCount).append(modCount == 1 ? " mod" : " mods");
 						if (!pack.resourcePacks.isEmpty()) {
 							sb.append(" · ").append(pack.resourcePacks.size()).append(" RP");
 						}
@@ -2533,7 +2533,7 @@ public class ModsScreen extends Screen {
 						}
 						int shared = WebMods.getSharedModpackFileCount(pack.key());
 						if (shared > 0) {
-							sb.append(" · ").append(shared).append(" 共享");
+							sb.append(" · ").append(shared).append(" shared");
 						}
 						this.cachedPackSummary = sb.toString();
 					}
@@ -2556,10 +2556,10 @@ public class ModsScreen extends Screen {
 					String nm = this.modpack.name.isEmpty() ? this.modpack.key() : this.modpack.name;
 					boolean pending = ModsScreen.this.isPendingModpackRemoval(this.modpack);
 					return Component.translatable("narrator.select",
-						Component.literal("整合包 " + nm + (pending ? " Pending Removal" : "")));
+						Component.literal("Modpack " + nm + (pending ? " Pending Removal" : "")));
 				}
 				if (this.mod == null) {
-					return Component.literal(this.emptyInstallList ? EMPTY_HINT : "没有符合筛选的模组");
+					return Component.literal(this.emptyInstallList ? EMPTY_HINT : "No mods match filter");
 				}
 				if (ModsScreen.this.isPendingRemoval(this.mod.file)) {
 					return Component.translatable("narrator.select",
@@ -3848,7 +3848,7 @@ public class ModsScreen extends Screen {
 		private int fallbackBackH;
 
 		public ModConfigHostScreen(final @Nullable Screen parentScreen, final @Nullable String title) {
-			super(Component.literal((title == null || title.isEmpty()) ? "模组设置" : title));
+			super(Component.literal((title == null || title.isEmpty()) ? "Mod Settings" : title));
 			this.parentScreen = parentScreen;
 			this.hostTitle = this.title;
 		}
@@ -4021,12 +4021,12 @@ public class ModsScreen extends Screen {
 			String err = WebMods.getLastConfigScreenError();
 			String msg = (err != null && !err.isEmpty())
 				? err
-				: "该模组的配置界面没有可交互控件。";
+				: "This mod's config screen rendered no interactive controls.";
 			if (this.font.width(msg) > boxW - 24) {
 				msg = this.font.plainSubstrByWidth(msg, boxW - 36) + "...";
 			}
 			graphics.centeredText(this.font, msg, this.width / 2, by + 38, 0xFFB8C0CC);
-			graphics.centeredText(this.font, "按 Esc 或点击返回。", this.width / 2, by + 56, 0xFF8A94A6);
+			graphics.centeredText(this.font, "Press Esc or click Back to return.", this.width / 2, by + 56, 0xFF8A94A6);
 			int btnW = 100;
 			int btnH = 20;
 			int btnX = (this.width - btnW) / 2;
