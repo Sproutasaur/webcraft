@@ -8,6 +8,7 @@ com/mojang/math/SymmetricGroup3
 net/minecraft/CharPredicate
 net/minecraft/CrashReportCategory$Entry
 net/minecraft/CrashReportDetail
+net/minecraft/DefaultUncaughtExceptionHandler
 net/minecraft/ExitCodes
 net/minecraft/IdentifierException
 net/minecraft/ReportType
@@ -19,6 +20,7 @@ net/minecraft/advancements/AdvancementRequirements
 net/minecraft/advancements/AdvancementRequirements$Strategy
 net/minecraft/advancements/AdvancementRewards
 net/minecraft/advancements/AdvancementRewards$Builder
+net/minecraft/advancements/AdvancementTree$Listener
 net/minecraft/advancements/CriterionProgress
 net/minecraft/advancements/CriterionTriggerInstance
 net/minecraft/advancements/DisplayInfo
@@ -262,6 +264,7 @@ net/minecraft/client/data/models/model/ModelInstance
 net/minecraft/client/data/models/model/ModelLocationUtils
 net/minecraft/client/data/models/model/ModelTemplates
 net/minecraft/client/data/models/model/TexturedModel$Provider
+net/minecraft/client/gui/BundleMouseActions
 net/minecraft/client/gui/ComponentPath$Leaf
 net/minecraft/client/gui/ComponentPath$Path
 net/minecraft/client/gui/Hud$1DisplayEntry
@@ -597,6 +600,7 @@ net/minecraft/client/particle/SonicBoomParticle
 net/minecraft/client/particle/SpitParticle
 net/minecraft/client/particle/SplashParticle
 net/minecraft/client/particle/SpriteSet
+net/minecraft/client/particle/TerrainParticle$Provider
 net/minecraft/client/particle/TotemParticle
 net/minecraft/client/particle/WaterDropParticle
 net/minecraft/client/particle/WhiteAshParticle
@@ -697,6 +701,7 @@ net/minecraft/client/renderer/blockentity/BlockEntityRenderer
 net/minecraft/client/renderer/blockentity/BlockEntityRendererProvider
 net/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context
 net/minecraft/client/renderer/blockentity/BrushableBlockRenderer$1
+net/minecraft/client/renderer/blockentity/ChestRenderer
 net/minecraft/client/renderer/blockentity/ChestRenderer$1
 net/minecraft/client/renderer/blockentity/DecoratedPotRenderer$SideSprite
 net/minecraft/client/renderer/blockentity/SkullBlockRenderer$1
@@ -885,6 +890,7 @@ net/minecraft/client/renderer/special/SpecialModelRenderer
 net/minecraft/client/renderer/special/SpecialModelRenderer$BakingContext
 net/minecraft/client/renderer/special/SpecialModelRenderer$Unbaked
 net/minecraft/client/renderer/special/TridentSpecialRenderer$Unbaked
+net/minecraft/client/renderer/state/MapRenderState
 net/minecraft/client/renderer/state/gui/GlyphRenderState
 net/minecraft/client/renderer/state/gui/PanoramaRenderState
 net/minecraft/client/renderer/state/gui/pip/GuiBannerResultRenderState
@@ -1469,6 +1475,7 @@ net/minecraft/network/chat/numbers/FixedFormat
 net/minecraft/network/chat/numbers/NumberFormatType
 net/minecraft/network/chat/numbers/NumberFormatTypes
 net/minecraft/network/chat/numbers/StyledFormat
+net/minecraft/network/codec/ByteBufCodecs$32
 net/minecraft/network/codec/ByteBufCodecs$38
 net/minecraft/network/codec/IdDispatchCodec$DontDecorateException
 net/minecraft/network/codec/IdDispatchCodec$Entry
@@ -1670,6 +1677,7 @@ net/minecraft/resources/DelegatingOps
 net/minecraft/resources/RegistryDataLoader$LoaderFactory
 net/minecraft/resources/RegistryDataLoader$NetworkedRegistryData
 net/minecraft/resources/RegistryDataLoader$RegistryData
+net/minecraft/resources/RegistryFileCodec
 net/minecraft/resources/RegistryLoadTask
 net/minecraft/resources/RegistryLoadTask$PendingRegistration
 net/minecraft/resources/RegistryOps$RegistryInfoLookup
@@ -1686,6 +1694,7 @@ net/minecraft/server/ServerLinks$Entry
 net/minecraft/server/ServerLinks$UntrustedEntry
 net/minecraft/server/SuppressedExceptionCollector$LongEntry
 net/minecraft/server/SuppressedExceptionCollector$ShortEntry
+net/minecraft/server/TickTask
 net/minecraft/server/advancements/AdvancementVisibilityEvaluator
 net/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output
 net/minecraft/server/bossevents/CustomBossEvent$Packed
@@ -1980,6 +1989,7 @@ net/minecraft/server/packs/OverlayMetadataSection$OverlayEntry$IntermediateEntry
 net/minecraft/server/packs/PackMetadataResources
 net/minecraft/server/packs/PackResources
 net/minecraft/server/packs/PackResources$Filter
+net/minecraft/server/packs/PathPackResources$PathResourcesSupplier
 net/minecraft/server/packs/linkfs/LinkFileSystem$DirectoryEntry
 net/minecraft/server/packs/linkfs/PathContents
 net/minecraft/server/packs/linkfs/PathContents$DirectoryContents
@@ -1991,7 +2001,9 @@ net/minecraft/server/packs/metadata/pack/PackFormat$IntermediaryFormatHolder
 net/minecraft/server/packs/metadata/pack/PackMetadataSection
 net/minecraft/server/packs/metadata/pack/PackMetadataSection$1
 net/minecraft/server/packs/repository/BuiltInPackSource
+net/minecraft/server/packs/repository/FolderRepositorySource
 net/minecraft/server/packs/repository/KnownPack
+net/minecraft/server/packs/repository/Pack
 net/minecraft/server/packs/repository/Pack$Metadata
 net/minecraft/server/packs/repository/Pack$ResourcesSupplier
 net/minecraft/server/packs/repository/PackDetector
@@ -2328,6 +2340,7 @@ net/minecraft/world/clock/ClockNetworkState
 net/minecraft/world/clock/ClockState
 net/minecraft/world/clock/ClockTimeMarker
 net/minecraft/world/clock/PackedClockStates
+net/minecraft/world/clock/ServerClockManager
 net/minecraft/world/clock/WorldClocks
 net/minecraft/world/damagesource/CombatEntry
 net/minecraft/world/damagesource/CombatRules
@@ -3143,6 +3156,7 @@ net/minecraft/world/level/chunk/UpgradeData$BlockFixers$2
 net/minecraft/world/level/chunk/UpgradeData$BlockFixers$3
 net/minecraft/world/level/chunk/UpgradeData$BlockFixers$4
 net/minecraft/world/level/chunk/UpgradeData$BlockFixers$5
+net/minecraft/world/level/chunk/status/ChunkDependencies
 net/minecraft/world/level/chunk/status/ChunkPyramid
 net/minecraft/world/level/chunk/status/ChunkStatusTask
 net/minecraft/world/level/chunk/status/ChunkStep
@@ -3770,6 +3784,7 @@ net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$Pa
 net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$SimplePalette
 net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$StructureBlockInfo
 net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$StructureEntityInfo
+net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager
 net/minecraft/world/level/levelgen/structure/templatesystem/TagMatchTest
 net/minecraft/world/level/levelgen/structure/templatesystem/loader/TemplateSource
 net/minecraft/world/level/levelgen/structure/templatesystem/rule/blockentity/AppendLoot
@@ -4100,6 +4115,7 @@ net/minecraft/world/level/timers/TimerCallback
 net/minecraft/world/level/timers/TimerQueue$Event
 net/minecraft/world/level/timers/TimerQueue$Event$Packed
 net/minecraft/world/level/timers/TimerQueue$Packed
+net/minecraft/world/level/validation/DirectoryValidator
 net/minecraft/world/level/validation/ForbiddenSymlinkInfo
 net/minecraft/world/level/validation/PathAllowList$ConfigEntry
 net/minecraft/world/level/validation/PathAllowList$EntryType
@@ -4121,6 +4137,7 @@ net/minecraft/world/scores/ScoreboardSaveData$Packed
 net/minecraft/world/ticks/BlackholeTickAccess
 net/minecraft/world/ticks/ContainerSingleItem
 net/minecraft/world/ticks/ContainerSingleItem$BlockContainerSingleItem
+net/minecraft/world/ticks/LevelChunkTicks
 net/minecraft/world/ticks/LevelTickAccess
 net/minecraft/world/ticks/LevelTicks$PosAndContainerConsumer
 net/minecraft/world/ticks/SavedTick

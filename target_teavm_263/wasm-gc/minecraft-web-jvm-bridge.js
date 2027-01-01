@@ -20957,6 +20957,135 @@ return true;}
 console.error("[jvm-bridge] command error:",scrubSecretText(e&&e.message?e.message:String(e)));
 src.sendError(makeComponentLiteral(ctx,"Command error: "+scrubSecretText(e&&e.message?e.message:String(e))));}
 return true;};}
+function installLibCompatShims(ctx){
+var _R=ctx.regClass,_O=ctx.makeObj,rt=ctx.rt,_ND=ctx.nativeDefs;
+var NOOP=NOOP_FN,RET_T=RET_THIS,RET_N=RET_NULL,RET_1=RET_TRUE,RET_0=RET_FALSE;
+var zeroLong=function(){return makeLong(ctx,0);};
+function patchFacade(nm,methods,staticMethods){
+var ex=_ND[nm];
+if(!ex){_R(nm,{fallbackOnly:true,methods:methods||{},staticMethods:staticMethods||{}});return;}
+var mm={},sm={},k;
+if(ex.methods){for(k in ex.methods){if(_HOP.call(ex.methods,k)&&typeof ex.methods[k]==="function"){mm[k]=ex.methods[k];}}}
+if(ex.staticMethods){for(k in ex.staticMethods){if(_HOP.call(ex.staticMethods,k)&&typeof ex.staticMethods[k]==="function"){sm[k]=ex.staticMethods[k];}}}
+if(methods){for(k in methods){mm[k]=methods[k];}}
+if(staticMethods){for(k in staticMethods){sm[k]=staticMethods[k];}}
+var spec={fallbackOnly:true,methods:mm};
+if(ex.superName&&ex.superName!==_JL+"Object"){spec.superName=ex.superName;}
+if(ex.isInterface){spec.isInterface=true;}
+if(ex.interfaces&&ex.interfaces.length){spec.interfaces=ex.interfaces;}
+if(ex.statics){spec.statics=ex.statics;}
+if(ex.fields){spec.fields=ex.fields;}
+if(Object.keys(sm).length){spec.staticMethods=sm;}
+_R(nm,spec);}
+// --- JNA platform probes: the browser has no native desktop access; report a 64-bit Linux x86 host.
+if(!_ND["com/sun/jna/Platform"]){
+_R("com/sun/jna/Platform",{fallbackOnly:true,statics:{ARCH:"x86_64",RESOURCE_PREFIX:"linux-x86-64"},staticMethods:{
+isWindows:RET_0,isMac:RET_0,isLinux:RET_1,isFreeBSD:RET_0,isOpenBSD:RET_0,isSolaris:RET_0,isAIX:RET_0,isAndroid:RET_0,isMusl:RET_0,isGlibc:RET_1,
+isIntel:RET_1,isARM:RET_0,isPPC:RET_0,isSPARC:RET_0,isMIPS:RET_0,isRISCV:RET_0,is64Bit:RET_1,is32Bit:RET_0,
+getNativeLibraryResourcePrefix(){return "linux-x86-64";},resourcePrefix(){return "linux-x86-64";}}});}
+if(!_ND["com/sun/jna/Native"]){
+_R("com/sun/jna/Native",{fallbackOnly:true,staticMethods:{loadLibrary(){return null;},load(){return null;}}});}
+// --- OSHI hardware probes: fixed generic x86_64 CPU instead of native counters.
+if(!_ND["oshi/SystemInfo"]){
+_R("oshi/hardware/CentralProcessor$ProcessorIdentifier",{fallbackOnly:true,methods:{
+getName(){return "Generic x86_64";},getVendor(){return "GenuineIntel";},getVendorFreq(){return makeLong(ctx,2400000000);},
+getIdentifier(){return "Intel64 Family 6 Model 158 Stepping 10";},getMicroarchitecture(){return "";},getStepping(){return "10";},getModel(){return "158";},getFamily(){return "6";},getProcessorID(){return "0";},isCpu64bit:RET_1}});
+var oshiProcId=_O("oshi/hardware/CentralProcessor$ProcessorIdentifier",{});
+_R("oshi/hardware/CentralProcessor",{fallbackOnly:true,methods:{
+getProcessorIdentifier(){return oshiProcId;},getPhysicalProcessorCount(){return 1;},getLogicalProcessorCount(){return 4;},getPhysicalPackageCount(){return 1;},
+getProcessorCores(){return makeObjectArray(rt,"Loshi/hardware/Processor;",[]);},getMaxFreq(){return makeLong(ctx,0);},getSystemCpuLoadBetweenTicks(){return 0;},getSystemLoadAverage(){return 0;},
+getSystemUptime(){return makeLong(ctx,0);},getContextSwitches(){return makeLong(ctx,0);},getInterrupts(){return makeLong(ctx,0);}}});
+var oshiCpu=_O("oshi/hardware/CentralProcessor",{});
+_R("oshi/hardware/HardwareAbstractionLayer",{fallbackOnly:true,methods:{
+getProcessor(){return oshiCpu;},getMemory(){return null;},getSensors(){return null;},getComputerSystem(){return null;},getDisplay(){return null;},
+getNetworkIFs(){return makeObjectArray(rt,"Loshi/hardware/NetworkIF;",[]);},getDiskStores(){return makeObjectArray(rt,"Loshi/hardware/DiskStore;",[]);}}});
+var oshiHal=_O("oshi/hardware/HardwareAbstractionLayer",{});
+var oshiPlat=ctx.regEnum("oshi/PlatformEnum",["WINDOWS","LINUX","MACOS","SOLARIS","FREEBSD","OPENBSD","ANDROID","IOS","AIX","UNKNOWN"],{fallbackOnly:true,defVal:"LINUX"});
+_R("oshi/software/OperatingSystem",{fallbackOnly:true,methods:{getFamily(){return "Linux";},getManufacturer(){return "Generic";},getVersionInfo(){return "";},getProcessCount(){return 0;},getThreadCount(){return 0;},getBitness(){return "64";}}});
+var oshiOs=_O("oshi/software/OperatingSystem",{});
+_R("oshi/SystemInfo",{fallbackOnly:true,methods:{getHardware(){return oshiHal;},getCurrentPlatform(){return oshiPlat.LINUX;},getOperatingSystem(){return oshiOs;},getOperatingSystemVersion(){return null;}}});}
+// --- LWJGL platform enum and SDL keyboard helpers.
+if(!_ND["org/lwjgl/system/Platform"]){
+var lwjglPlatRef={v:null};
+var lwjglPlatS=ctx.regEnum("org/lwjgl/system/Platform",["WINDOWS","LINUX","MACOSX","FREEBSD","SOLARIS"],{fallbackOnly:true,defVal:"LINUX",staticMethods:{get(){return lwjglPlatRef.v;}}});
+lwjglPlatRef.v=lwjglPlatS.LINUX;}
+if(!_ND["com/mojang/blaze3d/platform/ClientShutdownWatchdog"]){
+_R("com/mojang/blaze3d/platform/ClientShutdownWatchdog",{fallbackOnly:true,methods:{"<init>":NOOP_FN,startShutdownWatchdog:NOOP_FN},staticMethods:{startShutdownWatchdog:NOOP_FN}});}
+// --- stb_truetype glyph metrics: no font rasterizer in the browser bridge.
+if(!_ND["org/lwjgl/stb/STBTruetype"]){
+_R("org/lwjgl/stb/STBTTFontinfo",{fallbackOnly:true});
+_R("org/lwjgl/stb/STBTruetype",{fallbackOnly:true,staticMethods:{
+stbtt_GetCodepointKernAdvance(){return 0;},stbtt_GetCodepointHMetrics:NOOP_FN,stbtt_GetCodepointBitmap:RET_N,stbtt_GetCodepointSDF:RET_N,
+stbtt_ScaleForPixelHeight(){return 1;},stbtt_ScaleForMappingEmToPixels(){return 1;},stbtt_InitFont(){return true;}}});}
+// --- OpenAL: when no WebAudio-backed binding installed (headless), expose silent no-device stubs.
+if(!_ND["org/lwjgl/openal/ALC11"]){
+_R("org/lwjgl/openal/ALCCapabilities",{fallbackOnly:true});
+_R("org/lwjgl/openal/ALCapabilities",{fallbackOnly:true});
+var alcFb={"alcOpenDevice(Ljava/lang/CharSequence;)J":zeroLong,"alcOpenDevice(Ljava/nio/ByteBuffer;)J":zeroLong,"alcCloseDevice(J)Z":RET_0,
+"alcGetCurrentContext()J":zeroLong,"alcGetContextsDevice(J)J":zeroLong,"alcMakeContextCurrent(J)Z":RET_0,"alcDestroyContext(J)V":NOOP_FN,
+"alcCreateContext(JLjava/nio/IntBuffer;)J":zeroLong,"alcCreateContext(J[I)J":zeroLong,"alcIsExtensionPresent(JLjava/lang/CharSequence;)Z":RET_0,
+"alcIsExtensionPresent(JLjava/nio/ByteBuffer;)Z":RET_0,"alcGetString(JI)Ljava/lang/String;":RET_N,"alcGetError(J)I":function(){return 1;},
+"alcGetInteger(JI)I":function(){return 0;}};
+_R("org/lwjgl/openal/ALC10",{fallbackOnly:true,staticMethods:alcFb});
+_R("org/lwjgl/openal/ALC11",{fallbackOnly:true,superName:"org/lwjgl/openal/ALC10",staticMethods:alcFb});
+_R("org/lwjgl/openal/ALC",{fallbackOnly:true,staticMethods:{createCapabilities:RET_N}});
+_R("org/lwjgl/openal/AL10",{fallbackOnly:true,staticMethods:{"alGetError()I":function(){return 0;},"alGetString(I)Ljava/lang/String;":RET_N,"alIsExtensionPresent(Ljava/lang/CharSequence;)Z":RET_0}});
+_R("org/lwjgl/openal/AL11",{fallbackOnly:true,superName:"org/lwjgl/openal/AL10"});
+_R("org/lwjgl/openal/AL",{fallbackOnly:true,staticMethods:{"createCapabilities(Lorg/lwjgl/openal/ALCCapabilities;)Lorg/lwjgl/openal/ALCapabilities;":RET_N,setCurrentThread:NOOP_FN}});
+_R("org/lwjgl/openal/EXTThreadLocalContext",{fallbackOnly:true,staticMethods:{"alcSetThreadContext(J)Z":RET_0,"alcGetThreadContext()J":zeroLong}});}
+// --- SpongePowered Mixin bootstrap/registry entry points mods touch at runtime.
+if(!_ND["org/spongepowered/asm/mixin/Mixins"]){
+_R("org/spongepowered/asm/mixin/Mixins",{fallbackOnly:true,staticMethods:{addConfiguration:NOOP_FN,registerConfiguration:NOOP_FN,registerErrorHandlerClass:NOOP_FN,
+getConfigurations(){return makeObjectArray(rt,"Lorg/spongepowered/asm/mixin/MixinEnvironment;",[]);},getAllConfigurations(){return makeObjectArray(rt,"Lorg/spongepowered/asm/mixin/MixinEnvironment;",[]);}}});
+_R("org/spongepowered/asm/launch/MixinBootstrap",{fallbackOnly:true,statics:{VERSION:"0.8.5"},staticMethods:{getVersion(){return "0.8.5";},init:NOOP_FN}});}
+// --- json5 (de.marhali) minimal value model used for config read/write.
+if(!_ND["de/marhali/json5/Json5Element"]){
+_R("de/marhali/json5/Json5Element",{fallbackOnly:true,methods:{add(){return this;},getAsString(){return "";},toString(){return "{}";}}});
+_R("de/marhali/json5/Json5Object",{fallbackOnly:true,superName:"de/marhali/json5/Json5Element",methods:{"<init>"(){this._m={};},
+add(k,v){this._m[toJsStr(k)]=v;return this;},get(k){return this._m[toJsStr(k)]||null;},has(k){return _HOP.call(this._m,toJsStr(k));},
+toString(){try{return JSON.stringify(this._m);}catch(e){return "{}";}}}});
+_R("de/marhali/json5/Json5Array",{fallbackOnly:true,superName:"de/marhali/json5/Json5Element",methods:{"<init>"(){this._a=[];},add(v){this._a.push(v);return this;}}});
+_R("de/marhali/json5/Json5Primitive",{fallbackOnly:true,superName:"de/marhali/json5/Json5Element",staticMethods:{
+fromNumber(n){var o=_O("de/marhali/json5/Json5Primitive",{});o._v=n;return o;},fromString(s){var o=_O("de/marhali/json5/Json5Primitive",{});o._v=toJsStr(s);return o;}},
+methods:{getAsString(){return String(this._v);},getAsNumber(){return typeof this._v==="number"?this._v:0;},getAsDouble(){return typeof this._v==="number"?this._v:0;},getAsBoolean(){return !!this._v;}}});
+_R("de/marhali/json5/config/Json5Options$Builder",{fallbackOnly:true,methods:{"<init>"(){},prettyPrinting(){return this;},writeComments(){return this;},spacesForIndentation(){return this;},quoteSingle(){return this;},build(){return _O("de/marhali/json5/config/Json5Options",{});}}});
+_R("de/marhali/json5/config/Json5Options",{fallbackOnly:true,staticMethods:{builder(){return _O("de/marhali/json5/config/Json5Options$Builder",{});}}});}
+// --- JMX / java.lang.management: metrics mods register MBeans; keep them in-memory no-ops.
+patchFacade("javax/management/MBeanServer",{registerMBean(a,on){return on||null;},unregisterMBean:NOOP_FN,getAttribute:RET_N,getObjectInstance:RET_N,isRegistered:RET_1,getMBeanCount(){return 0;}});
+patchFacade("javax/management/ObjectName",{getCanonicalName(){return this._name||"";},toString(){return this._name||"";}},{getInstance(s){var o=_O("javax/management/ObjectName",{});o._name=toJsStr(s);return o;}});
+patchFacade("java/lang/management/ManagementFactory",null,{getPlatformMBeanServer(){return _O("javax/management/MBeanServer",{});},getRuntimeMXBean:RET_N});
+// --- java.lang.foreign (FFM) native interop is unavailable in the browser.
+patchFacade("java/lang/foreign/MemorySegment",null,null);
+patchFacade("java/lang/foreign/SymbolLookup",{findOrThrow(){return _O("java/lang/foreign/MemorySegment",{});},find(){return _O("java/util/Optional",{});}},{loaderLookup(){return _O("java/lang/foreign/SymbolLookup",{});},libraryLookup(){return _O("java/lang/foreign/SymbolLookup",{});}});
+patchFacade("java/lang/foreign/Arena",{allocateFrom(){return _O("java/lang/foreign/MemorySegment",{});},allocate(){return _O("java/lang/foreign/MemorySegment",{});},close:NOOP_FN},{global(){return _O("java/lang/foreign/Arena",{});},ofAuto(){return _O("java/lang/foreign/Arena",{});}});
+patchFacade("java/lang/foreign/Linker",{defaultLookup(){return _O("java/lang/foreign/SymbolLookup",{});},downcallHandle:RET_N,option(){return this;}},{nativeLinker(){return _O("java/lang/foreign/Linker",{});}});
+patchFacade("java/nio/file/FileSystem",{"supportedFileAttributeViews()Ljava/util/Set;":function(){return _O(_JU+"HashSet",{_arr:[]});},isOpen:RET_1,close:NOOP_FN});
+if(!rt._engine){
+// --- 26.3-era vanilla members mods compile against that the 26.2 JS runtime lacks.
+if(!_ND["net/minecraft/advancements/AdvancementTree$Listener"]){
+_R("net/minecraft/advancements/AdvancementTree$Listener",{fallbackOnly:true,isInterface:true,methods:{onAddAdvancementRoot:NOOP_FN,onRemoveAdvancementRoot:NOOP_FN,onAddAdvancementTask:NOOP_FN,onRemoveAdvancementTask:NOOP_FN,onAdvancementsCleared:NOOP_FN}});}
+if(!_ND["com/mojang/blaze3d/vertex/QuadInstance"]){
+_R("com/mojang/blaze3d/vertex/QuadInstance",{fallbackOnly:true,methods:{"<init>"(){this._c=0;this._l=0;this._o=0;},
+getColor(){return this._c|0;},getLightCoords(){return this._l|0;},getLightCoordsWithEmission(){return this._l|0;},overlayCoords(){return this._o|0;},
+setColor(i,c){if(arguments.length>1){this._c=toInt(c);}},setLightCoords(i,l){if(arguments.length>1){this._l=toInt(l);}},setOverlayCoords(i,o){if(arguments.length>1){this._o=toInt(o);}},
+multiplyColor(c){this._c=toInt(c);},scaleColor(f){}}});}
+if(!_ND["net/minecraft/client/renderer/DynamicGpuDataStorage"]){
+_R("net/minecraft/client/renderer/DynamicGpuDataStorage",{fallbackOnly:true,methods:{"<init>"(){},close:NOOP_FN,endFrame:NOOP_FN}});
+_R("net/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData",{fallbackOnly:true,methods:{"<init>"(){}}});
+_R("net/minecraft/client/renderer/DynamicGpuDataStorageMapped",{fallbackOnly:true,methods:{"<init>"(){},endFrame:NOOP_FN,close:NOOP_FN}});}
+if(!_ND["net/minecraft/world/level/chunk/ChunkGenerator"]){
+_R("net/minecraft/world/level/chunk/ChunkGenerator",{fallbackOnly:true,methods:{getSeaLevel(){return 63;},getMinY(){return 0;},getHeight(){return 384;},getSpawnHeight(){return 64;},getBiomeSource:RET_N,getGenerationSettings:RET_N}});}
+var bareCompat=["net/minecraft/world/item/component/CookingFuel","net/minecraft/world/food/VillagerFood","net/minecraft/world/item/component/ContainerComponent",
+"net/minecraft/world/level/levelgen/synth/Noise","net/minecraft/world/level/storage/loot/entries/SingleEntryContainerBase","net/minecraft/core/registries/codec/HolderSetCodec",
+"net/minecraft/world/level/storage/loot/providers/number/floats/ResolvableFloat$Constant","net/minecraft/server/packs/AbstractPackMetadataResources",
+"net/minecraft/client/ClientClockManager$ClientClockInstance","net/minecraft/world/entity/LivingEntity$SwingState","com/mojang/authlib/properties/PropertyMap"];
+for(var bci=0;bci<bareCompat.length;bci++){if(!_ND[bareCompat[bci]]){_R(bareCompat[bci],{fallbackOnly:true});}}
+if(!_ND["com/mojang/serialization/Codec$ResultFunction"]){_R("com/mojang/serialization/Codec$ResultFunction",{fallbackOnly:true,isInterface:true});}
+if(!_ND["net/minecraft/world/level/levelgen/synth/NoiseStack"]){
+_R("net/minecraft/world/level/levelgen/synth/NoiseStack$Builder",{fallbackOnly:true,methods:{"<init>"(){},build(){return _O("net/minecraft/world/level/levelgen/synth/NoiseStack",{});}}});
+_R("net/minecraft/world/level/levelgen/synth/NoiseStack",{fallbackOnly:true,methods:{"<init>"(){},sample(){return 0;},getValue(){return 0;}},staticMethods:{builder(){return _O("net/minecraft/world/level/levelgen/synth/NoiseStack$Builder",{});}}});}
+}
+}
 function installModEcosystemShims(ctx,forgeOnly){var _R=ctx.regClass,_O=ctx.makeObj,_SF=ctx.setStaticField,_ND=ctx.nativeDefs;
 var rt=ctx.rt;
 var NOOP=NOOP_FN,RET_T=RET_THIS,RET_N=RET_NULL,RET_1=RET_TRUE,RET_0=RET_FALSE;
@@ -27512,6 +27641,7 @@ _R("org/lwjgl/glfw/GLFW",{
 statics:GLFW_KEYS,
 staticMethods:{
 ...glfwMethods,
+glfwGetCurrentContext(){return makeLong(ctx,1);},
 glfwCreateStandardCursor(shape){return makeLong(ctx,GLFW_CURSOR_HANDLES[toInt(shape)-221185]||0);},
 glfwCreateCursor(image,x,y){
 if(!image){return makeLong(ctx,0);}
@@ -40415,6 +40545,7 @@ _R(_MN+"chat/contents/objects/AtlasSprite",{statics:{DEFAULT_ATLAS:parseIdentifi
 _R(_B3+"platform/TextInputManager",{methods:{startTextInput:NOOP_FN,stopTextInput:NOOP_FN,updateTextInputArea:NOOP_FN,isTextInputActive:RET_FALSE}});
 _R("org/lwjgl/sdl/SDLKeyboard",{staticMethods:{
 SDL_ClearComposition:RET_TRUE,SDL_StartTextInput:RET_TRUE,SDL_StopTextInput:RET_TRUE,SDL_TextInputActive:RET_FALSE,
+SDL_GetKeyFromScancode(){return 0;},SDL_GetKeyName(){return "";},SDL_GetScancodeFromKey(){return 0;},
 SDL_GetKeyboardState(){
 if(!ctx._sdlKbState){ctx._sdlKbState=ctx.makeByteBufferFromU8(new Uint8Array(512),true,true);}
 return ctx._sdlKbState;}}});
@@ -43655,6 +43786,7 @@ toString(idx,len){
 if(arguments.length>=2&&typeof idx==="number"){
 return VFS.decodeUtf8(this._u8.subarray(toInt(idx),toInt(idx)+toInt(len)));}
 return "ByteBuf(ridx="+(this._rIdx|0)+", widx="+(this._wIdx|0)+", cap="+(this._u8?this._u8.length:0)+")";}};
+nettyBbMethods["hasMemoryAddress()Z"]=function(){return false;};
 _R("io/netty/buffer/ByteBuf",{methods:nettyBbMethods});
 _R("io/netty/buffer/ByteBufUtil",{
 staticMethods:{
@@ -69503,6 +69635,7 @@ installOpenAL(ctx);
 installJavaUtil(ctx);
 installGsonAndLoggers(ctx);
 installFabricAndBrigadier(ctx);
+installLibCompatShims(ctx);
 if(rt._engine){
 installBrowserCursors(ctx,{});
 installEngineAccount(ctx);
