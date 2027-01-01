@@ -114,6 +114,7 @@ jobs:
               (f"https://repo1.maven.org/maven2/org/ow2/asm/asm/{asm_ver}/asm-{asm_ver}.jar", f"asm-{asm_ver}.jar"),
               (f"https://repo1.maven.org/maven2/org/ow2/asm/asm-commons/{asm_ver}/asm-commons-{asm_ver}.jar", f"asm-commons-{asm_ver}.jar"),
               (f"https://repo1.maven.org/maven2/org/ow2/asm/asm-tree/{asm_ver}/asm-tree-{asm_ver}.jar", f"asm-tree-{asm_ver}.jar"),
+              (f"https://repo1.maven.org/maven2/org/ow2/asm/asm-analysis/{asm_ver}/asm-analysis-{asm_ver}.jar", f"asm-analysis-{asm_ver}.jar"),
               (f"https://repo1.maven.org/maven2/org/ow2/asm/asm-util/{asm_ver}/asm-util-{asm_ver}.jar", f"asm-util-{asm_ver}.jar"),
               ("https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5%2Bmixin.0.8.7/sponge-mixin-0.17.5%2Bmixin.0.8.7.jar", "sponge-mixin-0.17.5+mixin.0.8.7.jar"),
               ("https://maven.fabricmc.net/io/github/llamalad7/mixinextras-fabric/0.5.5/mixinextras-fabric-0.5.5.jar", "mixinextras-fabric-0.5.5.jar"),
