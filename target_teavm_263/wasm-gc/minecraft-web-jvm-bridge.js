@@ -1988,6 +1988,10 @@ function fireHooks(ctx,hookName,payload){
 if(!ctx){return payload;}
 if(ctx._hasForgePendingWork&&typeof ctx._drainForgePendingWork==="function"){
 ctx._drainForgePendingWork();}
+if(ctx._spCtorPending&&(hookName==="serverPlayerJoin"||hookName==="clientStarted"||hookName==="worldJoin")){
+ctx._spCtorPending=false;
+if(typeof ctx._ensureServerPlayerCtorMixins==="function"&&ctx._serverPlayerSingleton&&!ctx._serverPlayerSingleton._spCtorRan){
+try{ctx._ensureServerPlayerCtorMixins(ctx._serverPlayerSingleton);}catch(_eSpf){}}}
 if(ctx._hasClientStartedPending&&
 (hookName==="clientStarted"||hookName==="serverStart"||hookName==="worldJoin")&&
 typeof ctx._drainClientStarted==="function"){
@@ -2021,7 +2025,7 @@ if(typeof ctx._runResourceReloadListeners==="function"){
 try{ctx._runResourceReloadListeners(ctx,"SERVER_DATA");}catch(eSdr){logHookErrorOnce(ctx,"resourceReload","",eSdr);}}
 if(typeof ctx._ensureLevelCtorMixins==="function"){ctx._ensureLevelCtorMixins("server");}
 if(typeof ctx._ensureChunkMapCtorMixins==="function"){ctx._ensureChunkMapCtorMixins();}
-if(typeof ctx._ensureServerPlayerCtorMixins==="function"){ctx._ensureServerPlayerCtorMixins(getServerPlayerInstance(ctx));}}
+}
 else if(hookName==="serverPlayerJoin"){
 if(typeof ctx._ensureServerPlayerCtorMixins==="function"){ctx._ensureServerPlayerCtorMixins((payload&&(payload.serverPlayer||payload.player))||getServerPlayerInstance(ctx));}}}
 else if(c0===104&&hookName==="hudRender"&&typeof ctx._ensurePlayerTabOverlayCtorMixins==="function"){
@@ -21079,6 +21083,29 @@ _R("net/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData",{fallbac
 _R("net/minecraft/client/renderer/DynamicGpuDataStorageMapped",{fallbackOnly:true,methods:{"<init>"(){},endFrame:NOOP_FN,close:NOOP_FN}});}
 if(!_ND["net/minecraft/world/level/chunk/ChunkGenerator"]){
 _R("net/minecraft/world/level/chunk/ChunkGenerator",{fallbackOnly:true,methods:{getSeaLevel(){return 63;},getMinY(){return 0;},getHeight(){return 384;},getSpawnHeight(){return 64;},getBiomeSource:RET_N,getGenerationSettings:RET_N}});}
+/*batch3-facades-v1*/
+patchFacade(_MC+"server/IntegratedServer",{getStructureTemplateManager(){return this._structureTemplateManager||(this._structureTemplateManager=_O(_M+"world/level/levelgen/structure/templatesystem/StructureTemplateManager",{_server:this}));}});
+patchFacade(_MO+"registries/BuiltInRegistries",null,{registerSimple(key,bootstrap){
+var reg=null;
+try{
+var loc=null;
+if(key&&typeof key.location==="function"){loc=key.location();}
+else if(key&&typeof key.registry==="function"){loc=key.registry();}
+else if(key&&key._loc){loc=key._loc;}
+var id=loc?String(loc._path||loc.path||toJsStr(loc)):"";
+if(id){var nm=id.toUpperCase().replace(/-/g,"_").replace(/^MINECRAFT[:_]/,"");var st=_ND[_MO+"registries/BuiltInRegistries"].statics;reg=st&&(st[nm]||st[id.toUpperCase()]);}
+if(!reg&&key&&typeof key._registry==="object"){reg=key._registry;}
+}catch(_eRs){}
+if(!reg){var st2=_ND[_MO+"registries/BuiltInRegistries"].statics;reg=st2&&st2.REGISTRY;}
+if(bootstrap&&reg){
+try{if(typeof bootstrap==="function"){bootstrap(reg);}else{rt.invokeInterface(bootstrap,"apply","(Lnet/minecraft/core/Registry;)Ljava/lang/Object;",[reg]);}}catch(_eRb){
+try{rt.invokeInterface(bootstrap,"register","(Lnet/minecraft/core/Registry;)Ljava/lang/Object;",[reg]);}catch(_eRb2){}}}
+return reg;}});
+patchFacade(_MN+"protocol/game/ClientboundLevelChunkWithLightPacket",{lightData(){return this._lightData||(this._lightData=_O(_MN+"protocol/game/ClientboundLightUpdatePacketData",{}));},getLightData(){return this.lightData();}});
+patchFacade(_M+"util/Util",null,{getFilenameFormattedDateTime(){var d=new Date();function p2(n){return(n<10?"0":"")+n;}return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"_"+p2(d.getHours())+"-"+p2(d.getMinutes())+"-"+p2(d.getSeconds());}});
+patchFacade("io/netty/util/internal/PlatformDependent",null,{isJ9Jvm:RET_0});
+patchFacade("io/netty/util/internal/SystemPropertyUtil",null,{get(a,b){return b!==undefined?b:"";}});
+patchFacade("oshi/hardware/CentralProcessor",{getPhysicalProcessors(){return 1;}});
 var bareCompat=["net/minecraft/world/item/component/CookingFuel","net/minecraft/world/food/VillagerFood","net/minecraft/world/item/component/ContainerComponent",
 "net/minecraft/world/level/levelgen/synth/Noise","net/minecraft/world/level/storage/loot/entries/SingleEntryContainerBase",
 "net/minecraft/world/level/storage/loot/providers/number/floats/ResolvableFloat$Constant","net/minecraft/server/packs/AbstractPackMetadataResources",
@@ -28730,7 +28757,7 @@ function getServerPlayerInstance(ctx){
 if(!ctx._serverPlayerSingleton){
 ctx._serverPlayerSingleton=ctx.makeObj(_MS+"level/ServerPlayer",{});}
 if(typeof ctx._ensureServerPlayerCtorMixins==="function"&&!ctx._serverPlayerSingleton._spCtorRan){
-ctx._ensureServerPlayerCtorMixins(ctx._serverPlayerSingleton);}
+ctx._spCtorPending=true;}
 return ctx._serverPlayerSingleton;}
 function getLevelInstance(ctx){
 if(ctx&&ctx._clientStartingPreWorld){return null;}
@@ -50459,7 +50486,10 @@ get(){return this._connection||(this._connection=_O(_MS+"network/ServerGamePacke
 set(v){this._connection=v;}},
 stats:{
 get(){return this._stats||(this._stats=_O(_M+"stats/ServerStatsCounter",{}));},
-set(v){this._stats=v;}}},
+set(v){this._stats=v;}},
+recipeBook:{
+get(){return this._recipeBook||(this._recipeBook=_O(_M+"stats/ServerRecipeBook",{}));},
+set(v){this._recipeBook=v;}}},
 methods:{
 getCapability(cap){if(cap&&cap.__cls==="net/minecraftforge/common/capabilities/Capability"){return ctx._getFgLazyOptEmpty?ctx._getFgLazyOptEmpty():null;}return null;},
 "getCapability(Lnet/minecraftforge/common/capabilities/Capability;)Lnet/minecraftforge/common/util/LazyOptional;"(){return ctx._getFgLazyOptEmpty?ctx._getFgLazyOptEmpty():null;},
@@ -65496,7 +65526,7 @@ case MP_ENTITY_TYPE:{
 var etS=ctx.nativeDefs[_ME+"EntityType"]&&ctx.nativeDefs[_ME+"EntityType"].statics;
 val=(ev&&ev.entityTypeObj)||(etS&&etS.PLAYER)||ctx.makeObj(_ME+"EntityType",{_id:"minecraft:marker"});break;}
 case MP_LOCAL_REF:
-val=acquireSharedRef(ctx,ev,sKey,"com/llamalad7/mixinextras/sugar/ref/LocalRef",(ev&&ev.value!==undefined)?ev.value:null);break;
+val=acquireSharedRef(ctx,ev,sKey,"com/llamalad7/mixinextras/sugar/ref/LocalRef",(ev&&ev.value!==undefined)?ev.value:(ev&&ev._ctorReceiver?makeJavaList(ctx,[]):null));break;
 case MP_LOCAL_INT_REF:
 val=acquireSharedRef(ctx,ev,sKey,"com/llamalad7/mixinextras/sugar/ref/LocalIntRef",0);break;
 case MP_LOCAL_SHORT_REF:
