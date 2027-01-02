@@ -64337,7 +64337,7 @@ if(annKind==="ModifyArg"&&atVal==="INVOKE"&&atTarget){
 // Arguments of draw calls inside engine-drawn methods only change what the engine already draws natively.
 var drawOnly=atTarget.owner===_B3+"vertex/PoseStack"||atTarget.owner===_MG+"GuiGraphicsExtractor"||atTarget.owner===_MG+"GuiGraphics";
 if(drawOnly||atTarget.owner.indexOf("java/util/")===0||atTarget.owner===_ME+"LivingEntity"){
-return{hookName:MIXIN_CALLSITE_SKIP,ordinal:-1,drawOnly:drawOnly};}}
+return{hookName:MIXIN_CALLSITE_SKIP,ordinal:-1,drawOnly:true};}}
 if((annKind==="WrapOperation"||annKind==="WrapWithCondition"||annKind==="Redirect")&&(atVal==="INVOKE"||atVal==="FIELD")&&atTarget){
 if(atTarget.owner.indexOf("java/util/")===0||
 atTarget.owner.indexOf("java/lang/")===0||
