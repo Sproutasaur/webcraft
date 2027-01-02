@@ -5305,15 +5305,14 @@ _R(_JI+"EOFException",{superName:_JI+"IOException",methods:{"<init>"(m){this.det
 _R(_JI+"DataInput",{isInterface:true});
 /* Only these are read around: a stream that just holds its bytes, and a wrapper that adds nothing of its own.
    Any other stream (a subclass, a pushback stream, one of a mod) is asked through its own methods, as the JDK does. */
-var STREAM_PLAIN={},STREAM_PASS={};
+
 STREAM_PLAIN[_JI+"ByteArrayInputStream"]=STREAM_PLAIN[_JI+"FileInputStream"]=true;
 STREAM_PASS[_JI+"FilterInputStream"]=STREAM_PASS[_JI+"BufferedInputStream"]=STREAM_PASS[_JI+"DataInputStream"]=true;
 function streamSource(self){
 var src=self._in||self;
 while(src._in&&STREAM_PASS[src.__cls]===true){src=src._in;}
 return src;}
-function streamPlain(src){
-return!!src._bytes&&typeof src._pos==="number"&&(src.__cls===undefined||STREAM_PLAIN[src.__cls]===true);}
+
 function streamReadByte(self){
 if(!self){return-1;}
 var src=streamSource(self);
@@ -5458,19 +5457,7 @@ var n=rt.invokeVirtual(r,"read","([CII)I",[cb,0,8192])|0;
 if(n<0){break;}
 for(var i=0;i<n;i++){out+=String.fromCharCode(a[i]);}}
 return out;}
-function ioReadAllBytesU8(ins){
-if(!ins){return new Uint8Array(0);}
-if(streamPlain(ins)){
-var p0=ins._pos|0;
-var sl=ins._bytes.subarray(p0);
-ins._pos=ins._bytes.length;
-return sl instanceof Uint8Array?sl.slice():new Uint8Array(sl);}
-var arr=unwrapArray(rt.invokeVirtual(ins,"readAllBytes","()[B",[]))||[];
-if(arr instanceof Uint8Array){return arr.slice();}
-if(arr instanceof Int8Array){return new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength).slice();}
-var u8=new Uint8Array(arr.length);
-for(var i=0;i<arr.length;i++){u8[i]=arr[i]&0xff;}
-return u8;}
+
 // java.io / java.nio.file write semantics. A file opens (create, truncate unless appending) when the
 // writer or stream is built; flush adds only what was written since the last flush. Stream and writer
 // bases dispatch virtually the way the JDK does (OutputStream funnels into write(I), Writer into
@@ -6745,34 +6732,7 @@ var copyOptStatics=ctx.regEnum(_JN+"file/StandardCopyOption",["REPLACE_EXISTING"
 filesStatics.createFile=function(p){
 VFS.writeString(pStr(p),"",false);
 return p&&p._path?p:makePathObj(pStr(p));};
-function readInputStreamAllBytes(src){
-if(!src||typeof src!=="object"){return null;}
-if(streamPlain(src)){
-var p0=src._pos|0;
-var sl=src._bytes.subarray(p0);
-src._pos=src._bytes.length;
-return sl instanceof Uint8Array?sl.slice():new Uint8Array(sl);}
-if(src.__cls&&rt&&typeof rt.invokeVirtual==="function"){
-return ioReadAllBytesU8(src);}
-if(src._bytes&&(src._bytes instanceof Uint8Array||ArrayBuffer.isView(src._bytes))){
-var p1=src._pos|0;
-var out0=new Uint8Array(src._bytes.buffer,src._bytes.byteOffset+p1,Math.max(0,src._bytes.byteLength-p1)).slice();
-src._pos=src._bytes.byteLength;
-return out0;}
-if(typeof src.readAllBytes==="function"){
-var r0=src.readAllBytes();
-if(r0!==null&&r0!==undefined){
-var a0=unwrapArray(r0);
-if(a0 instanceof Uint8Array){return a0.slice();}
-if(a0 instanceof Int8Array){return new Uint8Array(a0.buffer,a0.byteOffset,a0.byteLength).slice();}
-var o0=new Uint8Array(a0?a0.length:0);
-if(a0){for(var i0=0;i0<a0.length;i0++){o0[i0]=a0[i0]&0xff;}}
-return o0;}}
-if(typeof src.read==="function"){
-var chunks=[],b0;
-while((b0=toInt(src.read()))>=0){chunks.push(b0&0xff);}
-return new Uint8Array(chunks);}
-return null;}
+
 // As the JDK's: REPLACE_EXISTING is the one option; without it a target that is there is an error, with it an
 // empty directory there gives way to the file (a mod may have made one by that name), and the stream is read
 // only once the target is clear.
@@ -7209,6 +7169,50 @@ staticMethods:{
 open(p,opts){return makeFileChannelObj(p,opts);}}});}
 // Both engines call the same OpenAL device as the TeaVM channel. Use the
 // translator's NIO copy operations for sliced, non-native order and Wasm buffers.
+var STREAM_PLAIN={},STREAM_PASS={};
+function streamPlain(src){
+return!!src._bytes&&typeof src._pos==="number"&&(src.__cls===undefined||STREAM_PLAIN[src.__cls]===true);}
+function ioReadAllBytesU8(ins){
+if(!ins){return new Uint8Array(0);}
+if(streamPlain(ins)){
+var p0=ins._pos|0;
+var sl=ins._bytes.subarray(p0);
+ins._pos=ins._bytes.length;
+return sl instanceof Uint8Array?sl.slice():new Uint8Array(sl);}
+var arr=unwrapArray(rt.invokeVirtual(ins,"readAllBytes","()[B",[]))||[];
+if(arr instanceof Uint8Array){return arr.slice();}
+if(arr instanceof Int8Array){return new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength).slice();}
+var u8=new Uint8Array(arr.length);
+for(var i=0;i<arr.length;i++){u8[i]=arr[i]&0xff;}
+return u8;}
+function readInputStreamAllBytes(src){
+if(!src||typeof src!=="object"){return null;}
+if(streamPlain(src)){
+var p0=src._pos|0;
+var sl=src._bytes.subarray(p0);
+src._pos=src._bytes.length;
+return sl instanceof Uint8Array?sl.slice():new Uint8Array(sl);}
+if(src.__cls&&rt&&typeof rt.invokeVirtual==="function"){
+return ioReadAllBytesU8(src);}
+if(src._bytes&&(src._bytes instanceof Uint8Array||ArrayBuffer.isView(src._bytes))){
+var p1=src._pos|0;
+var out0=new Uint8Array(src._bytes.buffer,src._bytes.byteOffset+p1,Math.max(0,src._bytes.byteLength-p1)).slice();
+src._pos=src._bytes.byteLength;
+return out0;}
+if(typeof src.readAllBytes==="function"){
+var r0=src.readAllBytes();
+if(r0!==null&&r0!==undefined){
+var a0=unwrapArray(r0);
+if(a0 instanceof Uint8Array){return a0.slice();}
+if(a0 instanceof Int8Array){return new Uint8Array(a0.buffer,a0.byteOffset,a0.byteLength).slice();}
+var o0=new Uint8Array(a0?a0.length:0);
+if(a0){for(var i0=0;i0<a0.length;i0++){o0[i0]=a0[i0]&0xff;}}
+return o0;}}
+if(typeof src.read==="function"){
+var chunks=[],b0;
+while((b0=toInt(src.read()))>=0){chunks.push(b0&0xff);}
+return new Uint8Array(chunks);}
+return null;}
 function installOpenAL(ctx){
 	const binding = root.WebcraftOpenAL;
 	if (!binding) return;
@@ -21076,10 +21080,11 @@ _R("net/minecraft/client/renderer/DynamicGpuDataStorageMapped",{fallbackOnly:tru
 if(!_ND["net/minecraft/world/level/chunk/ChunkGenerator"]){
 _R("net/minecraft/world/level/chunk/ChunkGenerator",{fallbackOnly:true,methods:{getSeaLevel(){return 63;},getMinY(){return 0;},getHeight(){return 384;},getSpawnHeight(){return 64;},getBiomeSource:RET_N,getGenerationSettings:RET_N}});}
 var bareCompat=["net/minecraft/world/item/component/CookingFuel","net/minecraft/world/food/VillagerFood","net/minecraft/world/item/component/ContainerComponent",
-"net/minecraft/world/level/levelgen/synth/Noise","net/minecraft/world/level/storage/loot/entries/SingleEntryContainerBase","net/minecraft/core/registries/codec/HolderSetCodec",
+"net/minecraft/world/level/levelgen/synth/Noise","net/minecraft/world/level/storage/loot/entries/SingleEntryContainerBase",
 "net/minecraft/world/level/storage/loot/providers/number/floats/ResolvableFloat$Constant","net/minecraft/server/packs/AbstractPackMetadataResources",
 "net/minecraft/client/ClientClockManager$ClientClockInstance","net/minecraft/world/entity/LivingEntity$SwingState","com/mojang/authlib/properties/PropertyMap"];
 for(var bci=0;bci<bareCompat.length;bci++){if(!_ND[bareCompat[bci]]){_R(bareCompat[bci],{fallbackOnly:true});}}
+if(!_ND["net/minecraft/core/registries/codec/HolderSetCodec"]){_R("net/minecraft/core/registries/codec/HolderSetCodec",{fallbackOnly:true,staticMethods:{"create()":function(key,codec){return arguments.length>=2?codec:null;},create:function(key,codec){return arguments.length>=2?codec:null;},fieldOf:function(){return null;}}});}
 if(!_ND["com/mojang/serialization/Codec$ResultFunction"]){_R("com/mojang/serialization/Codec$ResultFunction",{fallbackOnly:true,isInterface:true});}
 if(!_ND["net/minecraft/world/level/levelgen/synth/NoiseStack"]){
 _R("net/minecraft/world/level/levelgen/synth/NoiseStack$Builder",{fallbackOnly:true,methods:{"<init>"(){},build(){return _O("net/minecraft/world/level/levelgen/synth/NoiseStack",{});}}});
