@@ -64332,7 +64332,7 @@ if(canonicalTarget===_MS+"MinecraftServer"&&m==="createLevels"&&atVal==="INVOKE"
 atTarget.owner===_JU+"Map"&&atTarget.name==="put"&&(annKind==="ModifyArg"||annKind==="ModifyArgs")){
 return{hookName:"serverLevelPut",ordinal:atOrd};}
 if(annKind==="ModifyArgs"){
-return{hookName:MIXIN_CALLSITE_SKIP,ordinal:-1};}
+return{hookName:MIXIN_CALLSITE_SKIP,ordinal:-1,drawOnly:true};}
 if(annKind==="ModifyArg"&&atVal==="INVOKE"&&atTarget){
 // Arguments of draw calls inside engine-drawn methods only change what the engine already draws natively.
 var drawOnly=atTarget.owner===_B3+"vertex/PoseStack"||atTarget.owner===_MG+"GuiGraphicsExtractor"||atTarget.owner===_MG+"GuiGraphics";
@@ -64343,7 +64343,7 @@ if(atTarget.owner.indexOf("java/util/")===0||
 atTarget.owner.indexOf("java/lang/")===0||
 atTarget.owner.indexOf("it/unimi/dsi/fastutil/")===0||
 atTarget.owner===_B3+"vertex/PoseStack"){
-return{hookName:MIXIN_CALLSITE_SKIP,ordinal:-1};}}
+return{hookName:MIXIN_CALLSITE_SKIP,ordinal:-1,drawOnly:true};}}
 return null;}
 function resolveSharedMixinTargetObject(ctx,canonicalTarget){
 if(canonicalTarget===_MC+"Minecraft"){return getMinecraftInstance(ctx);}
